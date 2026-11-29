@@ -12,6 +12,10 @@ GitHub Pages で「実装の見た目」をログイン不要・サーバー不�
   Web フォントは Google Fonts 参照のため、オンライン環境で正しく表示される。
 
 実行: ``uv run python tools/export_static_preview.py``
+
+``--seed-only`` を付けると、DB の作り直しと HTML の書き出しをせず、いまの DB に
+デモデータ（``tools/demo_data.py``）を足すだけにする。通常の実行は ``db.sqlite3`` を
+削除して作り直すので、手元のデータを残したいときは ``--seed-only`` を使う。
 """
 
 from __future__ import annotations
@@ -20,7 +24,6 @@ import os
 import re
 import shutil
 import sys
-from datetime import date, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -37,7 +40,8 @@ django.setup()
 
 from django.core.management import call_command  # noqa: E402
 from django.test import Client  # noqa: E402
-from django.utils import timezone  # noqa: E402
+
+from tools.demo_data import seed_demo_data  # noqa: E402
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 OUT_DIR = BASE_DIR / "docs" / "preview"
@@ -63,330 +67,27 @@ def reset_db() -> None:
     call_command("loaddata", "monthly_advices_seed", verbosity=0)
 
 
-def _dummy_photo(rgb: tuple[int, int, int]):
-    """プレビュー用のダミー写真（単色 + 樹形のような図形）を生成する。"""
-    from io import BytesIO
+def seed_only() -> None:
+    """DB を作り直さず、いまの DB にデモデータを足す（既にある分は作らない）。"""
+    from apps.bonsai.models import BonsaiPlant, BonsaiSpecies
+    from apps.logs.models import CareLog
 
-    from django.core.files.base import ContentFile
-    from PIL import Image, ImageDraw
-
-    image = Image.new("RGB", (960, 960), rgb)
-    draw = ImageDraw.Draw(image)
-    draw.rectangle((0, 780, 960, 960), fill=(196, 180, 160))  # 鉢
-    draw.rectangle((440, 420, 520, 800), fill=(92, 68, 48))  # 幹
-    for cx, cy, r in [(480, 360, 210), (330, 470, 130), (640, 470, 140)]:
-        draw.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(58, 110, 62))
-    buf = BytesIO()
-    image.save(buf, format="JPEG", quality=85)
-    return ContentFile(buf.getvalue(), name="demo.jpg")
-
-
-def seed_demo_data():
-    from django.contrib.auth import get_user_model
-
-    from apps.articles.models import (
-        ArticleCategory,
-        ArticleSpeciesRelation,
-        ArticleStatus,
-        HelpArticle,
+    call_command("migrate", "--noinput", verbosity=0)
+    if not BonsaiSpecies.objects.exists():
+        call_command("loaddata", "bonsai_species_seed", "monthly_advices_seed", verbosity=0)
+    user, _plants, _all_species = seed_demo_data()
+    print(
+        f"デモデータを投入しました: {user.email} / "
+        f"盆栽 {BonsaiPlant.objects.filter(user=user).count()} 鉢 / "
+        f"作業ログ {CareLog.objects.filter(user=user).count()} 件"
     )
-    from apps.bonsai.models import (
-        BonsaiMedia,
-        BonsaiPlant,
-        BonsaiSpecies,
-        HealthStatus,
-        Tag,
-    )
-    from apps.logs.models import (
-        CareLog,
-        Fertilizer,
-        FertilizerForm,
-        HealthEvaluation,
-        Pesticide,
-        PesticideCategory,
-        PesticideFormulation,
-        Weather,
-    )
-    from apps.schedules.models import (
-        CareSchedule,
-        CompletionSourceType,
-        RepeatType,
-        TaskType,
-    )
-    from apps.schedules.services import mark_todo_done
-
-    User = get_user_model()
-    user = User.objects.create_user(
-        email="demo@example.com",
-        password="demo-preview-pass",  # noqa: S106
-        display_name="デモ太郎",
-    )
-
-    species = {s.slug: s for s in BonsaiSpecies.objects.all()}
-    kuro = species.get("kuromatsu")
-    momiji = species.get("kaede") or species.get("momiji") or species.get("yamamomiji")
-    # フォールバック: 任意の品種を割り当てる
-    others = list(species.values())
-
-    today = timezone.localdate()
-
-    plants = []
-    plant_specs = [
-        (
-            "黒松 太郎",
-            kuro or (others[0] if others else None),
-            HealthStatus.GOOD,
-            date(2021, 5, 10),
-            "実生3年。芽摘みで樹勢を調整中。",
-        ),
-        (
-            "もみじ 花子",
-            momiji or (others[1] if len(others) > 1 else None),
-            HealthStatus.WATCH,
-            date(2022, 3, 20),
-            "葉やけ気味。半日陰に移動して様子見。",
-        ),
-        (
-            "五葉松 次郎",
-            species.get("goyomatsu") or (others[2] if len(others) > 2 else None),
-            HealthStatus.GOOD,
-            date(2020, 11, 1),
-            "棚の主役。針金で枝順を整えた。",
-        ),
-    ]
-    for name, sp, health, acquired, notes in plant_specs:
-        plants.append(
-            BonsaiPlant.objects.create(
-                user=user,
-                species=sp,
-                name=name,
-                health_status=health,
-                acquired_at=acquired,
-                notes=notes,
-            )
-        )
-
-    # タグ（ライブラリ / 表示切替の確認用）
-    tags = {
-        name: Tag.objects.create(user=user, name=name, color=color)
-        for name, color in [("ベランダ", "#4CAF50"), ("棚上", "#8D6E63")]
-    }
-    plants[0].tags.add(tags["ベランダ"])
-    plants[1].tags.add(tags["ベランダ"])
-    plants[2].tags.add(tags["棚上"])
-
-    # 肥料マスタ（共通 + 個別）
-    Fertilizer.objects.create(
-        name="標準固形肥料（共通）",
-        form_type=FertilizerForm.SOLID,
-        n=5,
-        p=5,
-        k=5,
-        note="共通マスタの例。",
-    )
-    fertilizer = Fertilizer.objects.create(
-        user=user,
-        name="自家製油かす",
-        form_type=FertilizerForm.SOLID,
-        n=6,
-        p=3,
-        k=1,
-        is_organic=True,
-        note="春と秋に置き肥。",
-    )
-
-    # 薬剤マスタ（個別）。商品名ではなく一般名の例にとどめる
-    for name, category, formulation, dilution in [
-        (
-            "殺虫剤（乳剤）の例",
-            PesticideCategory.INSECTICIDE,
-            PesticideFormulation.EMULSION,
-            "1000倍",
-        ),
-        (
-            "殺菌剤（水和剤）の例",
-            PesticideCategory.FUNGICIDE,
-            PesticideFormulation.WETTABLE_POWDER,
-            "1000倍",
-        ),
-        ("石灰硫黄合剤", PesticideCategory.DORMANT, PesticideFormulation.LIQUID, "20〜40倍"),
-    ]:
-        Pesticide.objects.create(
-            user=user,
-            name=name,
-            category=category,
-            formulation=formulation,
-            default_dilution=dilution,
-        )
-
-    # 写真（成長比較・ギャラリー確認用にダミー画像を生成）
-    for offset_days, caption, rgb in [
-        (540, "入手直後", (120, 150, 110)),
-        (240, "半年後の姿", (90, 140, 95)),
-        (20, "芽摘み後", (60, 120, 80)),
-    ]:
-        media = BonsaiMedia.objects.create(
-            bonsai=plants[0],
-            image_original=_dummy_photo(rgb),
-            taken_at=today - timedelta(days=offset_days),
-            caption=caption,
-        )
-    plants[0].cover_media = media
-    plants[0].save(update_fields=["cover_media"])
-
-    # スケジュール（当月に次回予定が来るもの）
-    watering_schedule = CareSchedule.objects.create(
-        bonsai=plants[0],
-        user=user,
-        task_type=TaskType.WATERING,
-        title="黒松の水やり",
-        repeat_type=RepeatType.DAILY,
-        repeat_rule={"interval": 1},
-        start_date=today - timedelta(days=30),
-        next_run_at=today,
-        is_active=True,
-        notes="朝夕の2回。",
-    )
-    CareSchedule.objects.create(
-        bonsai=plants[1],
-        user=user,
-        task_type=TaskType.FERTILIZING,
-        title="もみじの置き肥",
-        repeat_type=RepeatType.MONTHLY,
-        repeat_rule={"interval": 1, "bymonthday": 1},
-        start_date=today - timedelta(days=60),
-        next_run_at=today + timedelta(days=3),
-        is_active=True,
-    )
-
-    # 作業ログ
-    log_specs = [
-        (
-            plants[0],
-            TaskType.WATERING,
-            Weather.SUNNY,
-            22.5,
-            "たっぷり灌水。",
-            HealthEvaluation.GOOD,
-            1,
-        ),
-        (
-            plants[0],
-            TaskType.BUD_PINCHING,
-            Weather.CLOUDY,
-            20.0,
-            "強い芽を元から摘んだ。",
-            HealthEvaluation.VERY_GOOD,
-            5,
-        ),
-        (
-            plants[1],
-            TaskType.OBSERVATION,
-            Weather.SUNNY,
-            24.0,
-            "葉先が少し茶色い。風通しを改善。",
-            HealthEvaluation.NORMAL,
-            8,
-        ),
-        (
-            plants[2],
-            TaskType.WIRING,
-            Weather.CLOUDY,
-            18.0,
-            "下枝にアルミ線をかけた。",
-            HealthEvaluation.GOOD,
-            12,
-        ),
-    ]
-    first_log = None
-    for bonsai, tt, weather, temp, note, ev, days_ago in log_specs:
-        log = CareLog.objects.create(
-            bonsai=bonsai,
-            user=user,
-            task_type=tt,
-            weather=weather,
-            temperature_c=temp,
-            notes=note,
-            health_evaluation=ev,
-            performed_at=timezone.now() - timedelta(days=days_ago),
-        )
-        first_log = first_log or log
-
-    # 施肥ログ（肥料参照あり）
-    CareLog.objects.create(
-        bonsai=plants[1],
-        user=user,
-        task_type=TaskType.FERTILIZING,
-        weather=Weather.CLOUDY,
-        temperature_c=21.0,
-        fertilizer=fertilizer,
-        fertilizer_amount="3粒",
-        notes="置き肥を交換。",
-        health_evaluation=HealthEvaluation.GOOD,
-        performed_at=timezone.now() - timedelta(days=3),
-    )
-
-    # ToDo の完了実績（月末レビューの達成率を 0% にしないため）
-    month_start = date(today.year, today.month, 1)
-    mark_todo_done(
-        user,
-        CompletionSourceType.SCHEDULE,
-        f"schedule:{watering_schedule.id}",
-        month_start,
-        bonsai=plants[0],
-        log=first_log,
-    )
-
-    # お役立ち記事（公開）
-    article_specs = [
-        (
-            "bonsai-watering-basics",
-            "盆栽の水やり入門",
-            "盆栽管理で最も大切な日課が水やりです。",
-            "## 基本\n\n- 土の表面が乾いたらたっぷりと\n- 朝夕の2回が目安\n\n### 季節の注意\n\n夏場は乾きやすいので回数を増やします。",
-            kuro,
-        ),
-        (
-            "repotting-guide",
-            "植え替えの基本とタイミング",
-            "2〜3年に一度の植え替えで根詰まりを防ぎます。",
-            "## 適期\n\n芽が動き出す直前の春が基本です。\n\n```\n古い土を1/3落とす\n```\n",
-            None,
-        ),
-        (
-            "pest-control",
-            "病害虫の予防と対策",
-            "早期発見・早期対処が肝心です。",
-            "## よくある害虫\n\n| 害虫 | 対策 |\n|---|---|\n| アブラムシ | 薬剤散布 |\n| ハダニ | 葉水 |\n",
-            momiji,
-        ),
-    ]
-    # (カテゴリ, 特集フラグ) を記事ごとに割り当てる
-    article_meta = {
-        "bonsai-watering-basics": (ArticleCategory.TIPS, True),
-        "repotting-guide": (ArticleCategory.TIPS, False),
-        "pest-control": (ArticleCategory.PEST, False),
-    }
-    for slug, title, summary, body, rel_sp in article_specs:
-        category, featured = article_meta.get(slug, (ArticleCategory.OTHER, False))
-        art = HelpArticle.objects.create(
-            title=title,
-            slug=slug,
-            summary=summary,
-            body=body,
-            category=category,
-            is_featured=featured,
-            status=ArticleStatus.PUBLISHED,
-            author=user,
-            published_at=timezone.now() - timedelta(days=5),
-        )
-        if rel_sp:
-            ArticleSpeciesRelation.objects.create(article=art, species=rel_sp, relevance=10)
-
-    return user, plants, list(species.values())
 
 
 def main() -> None:
+    if "--seed-only" in sys.argv[1:]:
+        seed_only()
+        return
+
     reset_db()
     user, plants, all_species = seed_demo_data()
 
@@ -403,6 +104,7 @@ def main() -> None:
         "/?range=week": "home_week.html",
         "/schedules/": "schedules.html",
         "/schedules/year/": "schedules_year.html",
+        "/schedules/viewing/": "schedules_viewing.html",
         "/schedules/review/": "schedules_review.html",
         "/logs/": "logs.html",
         "/logs/bulk/": "log_bulk_form.html",
@@ -434,7 +136,8 @@ def main() -> None:
         pages[f"/articles/{a.slug}/"] = f"article_{a.slug}.html"
     from apps.logs.models import CareLog
 
-    for i, log in enumerate(CareLog.objects.order_by("performed_at"), start=1):
+    # ログ詳細は新しい順に 12 件だけ書き出す（残りへのリンクは無効化される）
+    for i, log in enumerate(CareLog.objects.order_by("-performed_at")[:12], start=1):
         pages[f"/logs/{log.pk}/"] = f"log_{i}.html"
 
     # ログアウト状態のページ
