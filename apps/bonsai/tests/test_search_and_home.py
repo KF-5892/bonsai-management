@@ -154,3 +154,36 @@ def test_home_filters_keep_scroll_position(client, user, bonsai_species):
     assert "#viewing" not in res.context["viewing_owned_url"]
     # マイ盆栽の絞り込みでも見ごろの切替を保つ
     assert "?status=good&amp;viewing=all" in html
+
+
+# ---------------------------------------------------------------------------
+# やることの表示切替（盆栽ごと / 作業ごと）
+# ---------------------------------------------------------------------------
+def test_home_todos_switch_between_bonsai_and_task_groups(client, user):
+    month = timezone.localdate().month
+    species = BonsaiSpecies.objects.create(
+        slug="home-group-pine",
+        name="黒松",
+        monthly_tasks=[{"month": month, "task_type": "fertilizing", "description": "置き肥"}],
+    )
+    BonsaiPlant.objects.create(user=user, name="松A", species=species)
+    BonsaiPlant.objects.create(user=user, name="松B", species=species)
+    client.force_login(user)
+
+    res = client.get(reverse("bonsai:home"))
+    assert res.context["todo_group_mode"] == "bonsai"
+    assert [g.label for g in res.context["todo_groups"] if g.bonsai_id] == ["松A", "松B"]
+
+    res = client.get(reverse("bonsai:home"), {"todo_view": "task", "range": "month"})
+    assert res.context["todo_group_mode"] == "task"
+    group = next(g for g in res.context["todo_groups"] if g.label == "施肥")
+    assert [t.bonsai_name for t in group.todos] == ["松A", "松B"]
+    # 切替リンクはほかの条件を保つ
+    urls = [url for _value, _label, url in res.context["todo_group_modes"]]
+    assert all("range=month" in url for url in urls)
+
+    # 選択はやること一覧とも共有され、マイ盆栽の ?view= とは干渉しない
+    assert client.get(reverse("schedules:list")).context["group_mode"] == "task"
+    res = client.get(reverse("bonsai:home"), {"view": "species"})
+    assert res.context["todo_group_mode"] == "task"
+    assert res.context["view_mode"] == "species"

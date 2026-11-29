@@ -77,6 +77,54 @@ class Todo:
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
 
+    @property
+    def task_type_label(self) -> str:
+        """作業種別の表示名（``TaskType`` に無い値はそのまま返す）。"""
+        return task_type_label(self.task_type)
+
+    @property
+    def is_done(self) -> bool:
+        return _is_done(self)
+
+
+class TodoGroupMode:
+    """やること一覧のまとめ方。"""
+
+    BONSAI = "bonsai"  # 盆栽ごと（その盆栽に必要な作業を並べる）
+    TASK = "task"  # 作業ごと（その作業が必要な盆栽を並べる）
+
+    CHOICES = ((BONSAI, "盆栽ごと"), (TASK, "作業ごと"))
+    DEFAULT = BONSAI
+
+    @classmethod
+    def normalize(cls, value: str | None) -> str | None:
+        """有効な値ならそのまま、そうでなければ ``None`` を返す。"""
+        return value if value in (cls.BONSAI, cls.TASK) else None
+
+
+# 盆栽に紐づかない ToDo（月次アドバイスなど）をまとめるグループの見出し
+COMMON_GROUP_LABEL = "全体"
+
+
+@dataclass(slots=True)
+class TodoGroup:
+    """やること一覧の 1 グループ（1 鉢ぶん、または 1 作業ぶん）。"""
+
+    key: str
+    label: str
+    sublabel: str = ""
+    # 盆栽ごとのグループで、盆栽詳細へリンクするための ID（「全体」は ``None``）
+    bonsai_id: str | None = None
+    todos: list[Todo] = field(default_factory=list)
+
+    @property
+    def total(self) -> int:
+        return len(self.todos)
+
+    @property
+    def pending(self) -> int:
+        return sum(1 for todo in self.todos if not _is_done(todo))
+
 
 @dataclass(slots=True)
 class ViewingSeason:
@@ -117,6 +165,17 @@ DEFAULT_VIEWING_KIND_LABEL = "見ごろ"
 # ---------------------------------------------------------------------------
 # 内部ヘルパー
 # ---------------------------------------------------------------------------
+def task_type_label(value: str) -> str:
+    """作業種別の値を表示名にする。
+
+    月次アドバイスの ``category`` など ``TaskType`` に無い値はそのまま返す。
+    """
+    try:
+        return str(TaskType(value).label)
+    except ValueError:
+        return value
+
+
 def _is_viewing_task(task: dict[str, Any]) -> bool:
     return str(task.get("task_type") or "") == VIEWING_TASK_TYPE
 
@@ -143,8 +202,21 @@ def _is_done(todo: Todo) -> bool:
     return todo.completion is not None and todo.completion.get("status") == CompletionStatus.DONE
 
 
-def _species_task_ref(species_id: str, month: int, index: int) -> str:
-    return f"species_task:{species_id}:{month}:{index}"
+SPECIES_TASK_REF_PREFIX = "species_task:"
+
+
+def _species_task_ref(species_id: str, month: int, index: int, plant_id: str) -> str:
+    """品種マスタ由来の ToDo の参照キー。
+
+    同じ品種を複数鉢持っていても鉢ごとに完了を記録できるよう、盆栽 ID まで含める。
+    """
+    return f"{SPECIES_TASK_REF_PREFIX}{species_id}:{month}:{index}:{plant_id}"
+
+
+def _species_task_plant_id(source_ref: str) -> str | None:
+    """品種マスタ由来の参照キーから盆栽 ID を取り出す（盆栽 ID の無い旧形式は ``None``）。"""
+    parts = source_ref.removeprefix(SPECIES_TASK_REF_PREFIX).split(":")
+    return parts[3] if len(parts) == 4 else None
 
 
 def _schedule_ref(schedule_id: str) -> str:
@@ -225,7 +297,7 @@ def compose_monthly_todos(user: AbstractBaseUser, year_month: date) -> list[Todo
             todos.append(
                 Todo(
                     source_type=CompletionSourceType.SPECIES_TASK,
-                    source_ref=_species_task_ref(species.id, month, index),
+                    source_ref=_species_task_ref(species.id, month, index, plant.id),
                     bonsai_id=plant.id,
                     bonsai_name=plant.name,
                     species_name=species.name,
@@ -364,7 +436,7 @@ def mark_todo_done(
     """ToDo を「完了（または skipped/pending）」としてマークする。
 
     :param log: ケアログから完了マークを行う場合の参照ログ
-    :param bonsai: 対象盆栽（species_task / schedule のときに付与すると検索が楽）
+    :param bonsai: 対象盆栽。省略しても species_task / schedule は参照キーから補う
     :param status: ``done`` / ``skipped`` / ``pending``
     """
 
@@ -383,6 +455,18 @@ def mark_todo_done(
             )
             if sched is not None:
                 bonsai = sched.bonsai
+
+    if source_type == CompletionSourceType.SPECIES_TASK and source_ref.startswith(
+        SPECIES_TASK_REF_PREFIX
+    ):
+        plant_id = _species_task_plant_id(source_ref)
+        if plant_id is None:
+            # 盆栽 ID の無い旧形式（古い画面やブックマークから届く）。対象の鉢が
+            # 分かっていれば、その鉢だけの完了として記録する
+            if bonsai is not None:
+                source_ref = f"{source_ref}:{bonsai.id}"
+        elif bonsai is None:
+            bonsai = BonsaiPlant.objects.filter(id=plant_id, user=user).first()
 
     defaults: dict[str, Any] = {
         "status": status,
@@ -426,10 +510,7 @@ class MonthlySummary:
         """
         merged: dict[str, int] = {}
         for task_type, count in self.task_type_counts.items():
-            try:
-                label = str(TaskType(task_type).label)
-            except ValueError:
-                label = task_type
+            label = task_type_label(task_type)
             # 生値が違っても同じラベルになるもの（例: "repotting" と "植え替え"）は合算する
             merged[label] = merged.get(label, 0) + count
         breakdown = list(merged.items())
@@ -481,6 +562,67 @@ def compose_yearly_summaries(user: AbstractBaseUser, year: int) -> list[MonthlyS
     十分だが、鉢数が増えた場合はキャッシュや一括クエリ化を検討する。
     """
     return [summarize_monthly_todos(user, date(year, month, 1)) for month in range(1, 13)]
+
+
+# ---------------------------------------------------------------------------
+# グループ化（盆栽ごと / 作業ごと）
+# ---------------------------------------------------------------------------
+def group_todos(todos: list[Todo], mode: str = TodoGroupMode.DEFAULT) -> list[TodoGroup]:
+    """ToDo を盆栽ごと、または作業ごとにまとめる。
+
+    - 盆栽ごと: 盆栽名の順。盆栽に紐づかないもの（月次アドバイスなど）は
+      「全体」として末尾に置く。グループ内は時期 → 作業種別の順。
+    - 作業ごと: ``TaskType`` の定義順（未定義の種別は末尾）。同じ表示名になる
+      種別は 1 グループにまとめる。グループ内は盆栽名の順で「全体」が末尾。
+
+    どちらもグループ内は未完了を先に並べる。
+    """
+    type_order = {str(TaskType(value).label): index for index, value in enumerate(TaskType.values)}
+    groups: dict[str, TodoGroup] = {}
+
+    if mode == TodoGroupMode.TASK:
+        for todo in todos:
+            label = todo.task_type_label
+            group = groups.get(label)
+            if group is None:
+                group = groups[label] = TodoGroup(key=todo.task_type, label=label)
+            group.todos.append(todo)
+        for group in groups.values():
+            group.todos.sort(
+                key=lambda t: (
+                    _is_done(t),
+                    t.bonsai_id is None,
+                    t.bonsai_name or "",
+                    t.period_start or date.max,
+                    t.title,
+                )
+            )
+        return sorted(
+            groups.values(),
+            key=lambda g: (type_order.get(g.label, len(type_order)), g.label),
+        )
+
+    for todo in todos:
+        key = todo.bonsai_id or ""
+        group = groups.get(key)
+        if group is None:
+            group = groups[key] = TodoGroup(
+                key=key,
+                label=todo.bonsai_name or COMMON_GROUP_LABEL,
+                sublabel=todo.species_name or "",
+                bonsai_id=todo.bonsai_id,
+            )
+        group.todos.append(todo)
+    for group in groups.values():
+        group.todos.sort(
+            key=lambda t: (
+                _is_done(t),
+                t.period_start or date.max,
+                type_order.get(t.task_type_label, len(type_order)),
+                t.title,
+            )
+        )
+    return sorted(groups.values(), key=lambda g: (g.bonsai_id is None, g.label, g.key))
 
 
 # ---------------------------------------------------------------------------
@@ -659,3 +801,199 @@ def compose_viewing_seasons(
 
     found.sort(key=lambda item: (not item[1].is_owned, item[0], item[1].species_name))
     return [season for _position, season in found]
+
+
+# ---------------------------------------------------------------------------
+# 見ごろカレンダー（年間の帯グラフ）
+# ---------------------------------------------------------------------------
+# 帯を描く順（花 → 実 → 紅葉）。ここに無い種別は末尾に置く
+VIEWING_KIND_ORDER = ("flower", "fruit", "foliage")
+
+
+def _kind_rank(kind: str) -> int:
+    return VIEWING_KIND_ORDER.index(kind) if kind in VIEWING_KIND_ORDER else len(VIEWING_KIND_ORDER)
+
+
+@dataclass(slots=True)
+class ViewingBar:
+    """見ごろ 1 件ぶんの帯。期間は地域補正済みの旬（0〜35）。"""
+
+    kind: str
+    kind_label: str
+    start_index: int
+    end_index: int
+    period_label: str
+    description: str
+
+    @property
+    def length(self) -> int:
+        """始まりの旬から終わりの旬までの差（1 旬だけなら 0）。"""
+        return (self.end_index - self.start_index) % JUN_PER_YEAR
+
+    @property
+    def months(self) -> set[int]:
+        """見ごろにかかる月（1〜12）。"""
+        return {
+            ((self.start_index + step) % JUN_PER_YEAR) // 3 + 1 for step in range(self.length + 1)
+        }
+
+    @property
+    def segments(self) -> list[tuple[int, int]]:
+        """36 列グリッドに描く区間 ``(開始列(1 始まり), 列数)``。
+
+        年をまたぐ見ごろは「年末まで」と「年始から」の 2 区間に分ける。
+        """
+        cells = self.length + 1
+        to_year_end = JUN_PER_YEAR - self.start_index
+        if cells <= to_year_end:
+            return [(self.start_index + 1, cells)]
+        return [(self.start_index + 1, to_year_end), (1, cells - to_year_end)]
+
+
+@dataclass(slots=True)
+class ViewingTrack:
+    """同じ種別（花 / 実 / 紅葉）の帯を 1 段にまとめたもの。"""
+
+    kind: str
+    kind_label: str
+    segments: list[tuple[int, int]]
+
+
+@dataclass(slots=True)
+class ViewingCalendarRow:
+    """見ごろカレンダーの 1 行（保有している盆栽 1 鉢、または未保有の品種）。"""
+
+    label: str
+    species_name: str
+    species_slug: str
+    bonsai_id: str | None
+    bars: list[ViewingBar] = field(default_factory=list)
+
+    @property
+    def is_owned(self) -> bool:
+        return self.bonsai_id is not None
+
+    @property
+    def tracks(self) -> list[ViewingTrack]:
+        tracks: dict[str, ViewingTrack] = {}
+        for bar in self.bars:
+            track = tracks.get(bar.kind)
+            if track is None:
+                track = tracks[bar.kind] = ViewingTrack(bar.kind, bar.kind_label, [])
+            track.segments.extend(bar.segments)
+        return list(tracks.values())
+
+
+def species_viewing_bars(
+    species: BonsaiSpecies,
+    zone: ClimateZone = ClimateZone.STANDARD,
+    adjust: int = 0,
+) -> list[ViewingBar]:
+    """品種の見ごろを、気候区分に合わせてずらした 1 年ぶんの帯にする。
+
+    花 → 実 → 紅葉、同じ種別なら早く始まる順。
+    """
+    bars: list[ViewingBar] = []
+    for entry in species.viewing_seasons or []:
+        shifted = shifted_viewing_range(entry, zone, adjust)
+        if shifted is None:
+            continue
+        start, end = shifted
+        kind = str(entry.get("kind") or "")
+        bars.append(
+            ViewingBar(
+                kind=kind,
+                kind_label=VIEWING_KIND_LABELS.get(kind, DEFAULT_VIEWING_KIND_LABEL),
+                start_index=start,
+                end_index=end,
+                period_label=format_jun_range(start, end),
+                description=str(entry.get("description", "") or ""),
+            )
+        )
+    bars.sort(key=lambda bar: (_kind_rank(bar.kind), bar.start_index))
+    return bars
+
+
+def user_viewing_bars(user: AbstractBaseUser, species: BonsaiSpecies) -> list[ViewingBar]:
+    """ユーザーの地域に合わせた、品種 1 つぶんの見ごろの帯（沖縄は空）。"""
+    zone = zone_for_region(getattr(user, "region", ""))
+    if not is_viewing_supported(zone):
+        return []
+    return species_viewing_bars(species, zone, int(getattr(user, "climate_adjust", 0) or 0))
+
+
+def compose_viewing_calendar(
+    user: AbstractBaseUser,
+    *,
+    owned_only: bool = True,
+    kind: str | None = None,
+    month: int | None = None,
+) -> list[ViewingCalendarRow]:
+    """年間の見ごろカレンダーの行を返す。
+
+    保有している盆栽は 1 鉢 1 行。``owned_only=False`` なら未保有の品種も
+    品種単位の行として後ろに足す。横に読めば「その盆栽の花・実はいつか」、
+    縦に読めば「その月に見ごろなのはどれか」が分かる。
+
+    :param kind: ``flower`` / ``fruit`` / ``foliage`` に絞る（帯も絞る）
+    :param month: その月に見ごろがかかる行だけに絞る（帯は 1 年ぶん残す）
+    :return: 保有 → 未保有、1 月から数えて早く見ごろを迎える順。
+        見ごろの情報が無い（または条件に合わない）行は含めない。
+    """
+    zone = zone_for_region(getattr(user, "region", ""))
+    if not is_viewing_supported(zone):
+        return []
+    adjust = int(getattr(user, "climate_adjust", 0) or 0)
+
+    def bars_for(species: BonsaiSpecies) -> list[ViewingBar]:
+        bars = species_viewing_bars(species, zone, adjust)
+        if kind:
+            bars = [bar for bar in bars if bar.kind == kind]
+        if month and not any(month in bar.months for bar in bars):
+            return []
+        return bars
+
+    rows: list[ViewingCalendarRow] = []
+    owned_species_ids: set[str] = set()
+    plants = BonsaiPlant.objects.filter(user=user, species__isnull=False).select_related("species")
+    bars_by_species: dict[str, list[ViewingBar]] = {}
+    for plant in plants:
+        species = plant.species
+        if species is None:
+            continue
+        owned_species_ids.add(species.id)
+        if species.id not in bars_by_species:
+            bars_by_species[species.id] = bars_for(species)
+        bars = bars_by_species[species.id]
+        if bars:
+            rows.append(
+                ViewingCalendarRow(
+                    label=plant.name,
+                    species_name=species.name,
+                    species_slug=species.slug,
+                    bonsai_id=plant.id,
+                    bars=bars,
+                )
+            )
+
+    if not owned_only:
+        for species in BonsaiSpecies.objects.exclude(id__in=owned_species_ids):
+            bars = bars_for(species)
+            if bars:
+                rows.append(
+                    ViewingCalendarRow(
+                        label=species.name,
+                        species_name="",
+                        species_slug=species.slug,
+                        bonsai_id=None,
+                        bars=bars,
+                    )
+                )
+
+    def first_start(row: ViewingCalendarRow) -> int:
+        # 月で絞っているときは、その月にかかる見ごろの始まりで並べる
+        candidates = [bar for bar in row.bars if month in bar.months] if month else row.bars
+        return min(bar.start_index for bar in candidates)
+
+    rows.sort(key=lambda row: (not row.is_owned, first_start(row), row.label))
+    return rows

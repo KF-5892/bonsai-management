@@ -1,0 +1,89 @@
+{% comment %}
+   やることのグループ表示（盆栽ごと / 作業ごと）。やること一覧とホームで共用する。
+   必要な変数: groups, group_mode, year_month
+   show_counts: 見出しに残り件数を出すか（一部だけ表示しているときは出さない）
+{% endcomment %}
+<div class="space-y-4">
+  {% for group in groups %}
+    <section class="overflow-hidden rounded-xl bg-surface-container-lowest">
+      <header class="flex items-center justify-between gap-3 bg-surface-container-high px-4 py-3">
+        <h2 class="min-w-0 flex-1 font-bold text-on-surface">
+          {% if group.bonsai_id %}
+            <a href="{% url 'bonsai:detail' pk=group.bonsai_id %}" class="hover:opacity-80">{{ group.label }}</a>
+          {% else %}
+            {{ group.label }}
+          {% endif %}
+          {% if group.sublabel %}
+            <span class="ml-1 text-xs font-medium text-on-surface-variant">{{ group.sublabel }}</span>
+          {% endif %}
+        </h2>
+        {% if show_counts %}
+          <span class="shrink-0 text-xs font-bold text-on-surface-variant">
+            {% if group.pending %}残り{{ group.pending }}件 / 全{{ group.total }}件{% else %}すべて完了{% endif %}
+          </span>
+        {% endif %}
+      </header>
+      <ul class="divide-y divide-outline-variant">
+        {% for todo in group.todos %}
+          <li class="flex items-start justify-between gap-3 p-4">
+            <div class="min-w-0 flex-1">
+              {% if group_mode == "task" %}
+                {# 作業ごと: どの盆栽に必要かを主役にする #}
+                <p class="font-bold text-on-surface">
+                  {% if todo.bonsai_id %}
+                    <a href="{% url 'bonsai:detail' pk=todo.bonsai_id %}" class="hover:opacity-80">{{ todo.bonsai_name }}</a>
+                  {% else %}
+                    全体
+                  {% endif %}
+                </p>
+                {% if todo.species_name or todo.period %}
+                  <p class="text-xs font-medium text-on-surface-variant">
+                    {{ todo.species_name|default:"" }}{% if todo.species_name and todo.period %}・{% endif %}{{ todo.period|default:"" }}
+                  </p>
+                {% endif %}
+                {% if todo.description %}
+                  <p class="mt-1 text-sm text-on-surface-variant">{{ todo.description }}</p>
+                {% elif todo.title != group.label %}
+                  <p class="mt-1 text-sm text-on-surface-variant">{{ todo.title }}</p>
+                {% endif %}
+              {% else %}
+                {# 盆栽ごと: 何の作業かを主役にする #}
+                <p class="font-bold text-on-surface">
+                  {{ todo.task_type_label }}
+                  {% if todo.period %}
+                    <span class="ml-1 text-xs font-medium text-on-surface-variant">{{ todo.period }}</span>
+                  {% endif %}
+                </p>
+                {% if todo.description %}
+                  <p class="mt-1 text-sm text-on-surface-variant">{{ todo.description }}</p>
+                {% elif todo.title != todo.task_type_label %}
+                  <p class="mt-1 text-sm text-on-surface-variant">{{ todo.title }}</p>
+                {% endif %}
+              {% endif %}
+            </div>
+            <div class="shrink-0 text-right">
+              {% if todo.is_done %}
+                <span class="inline-flex items-center gap-1 rounded-full bg-[#E8F5E9] px-2.5 py-1 text-xs font-bold text-[#2E7D32]">
+                  <span class="material-symbols-outlined text-xs" aria-hidden="true">check</span>完了
+                </span>
+              {% else %}
+                <form method="post"
+                      action="{% url 'schedules:todo_complete' source_type=todo.source_type source_ref=todo.source_ref %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="year" value="{{ year_month|date:'Y' }}">
+                  <input type="hidden" name="month" value="{{ year_month|date:'n' }}">
+                  {% if todo.bonsai_id %}
+                    <input type="hidden" name="bonsai" value="{{ todo.bonsai_id }}">
+                  {% endif %}
+                  <input type="hidden" name="task_type" value="{{ todo.task_type }}">
+                  <button type="submit"
+                          class="rounded-full bg-primary px-4 py-1.5 text-xs font-bold text-on-primary">記録する</button>
+                </form>
+              {% endif %}
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endfor %}
+</div>

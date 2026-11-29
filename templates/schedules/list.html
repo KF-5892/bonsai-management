@@ -10,6 +10,15 @@
          class="shrink-0 rounded-full bg-primary px-4 py-2 text-sm font-bold text-on-primary">+ 追加</a>
     </header>
 
+    {# 表示方法の切替（盆栽ごと / 作業ごと）。選んだ方法は次回も引き継ぐ #}
+    <div class="flex rounded-full bg-surface-container-high p-1" role="group" aria-label="表示方法">
+      {% for value, label in group_modes %}
+        <a href="?year={{ year_month|date:'Y' }}&amp;month={{ year_month|date:'n' }}{{ filter_query }}&amp;view={{ value }}"
+           {% if group_mode == value %}aria-current="true"{% endif %}
+           class="flex-1 rounded-full px-4 py-2 text-center text-sm font-bold {% if group_mode == value %}bg-primary text-on-primary shadow-sm{% else %}text-on-surface-variant{% endif %}">{{ label }}</a>
+      {% endfor %}
+    </div>
+
     {# 月切替 + 年間/レビューへの導線 #}
     <nav class="flex items-center justify-between text-sm font-bold text-primary">
       <a href="?year={{ prev_ym|date:'Y' }}&amp;month={{ prev_ym|date:'n' }}{{ filter_query }}">← {{ prev_ym|date:"Y年n月" }}</a>
@@ -69,46 +78,11 @@
       </div>
     </form>
 
-    {% if todos %}
-      <ul class="space-y-2">
-        {% for todo in todos %}
-          <li class="rounded-xl bg-surface-container-lowest p-4">
-            <div class="flex items-start justify-between gap-3">
-              <div class="min-w-0 flex-1">
-                <p class="text-xs font-medium text-on-surface-variant">
-                  {% if todo.bonsai_name %}{{ todo.bonsai_name }}{% else %}全体{% endif %}
-                  {% if todo.species_name %}・{{ todo.species_name }}{% endif %}
-                  {% if todo.period %}・{{ todo.period }}{% endif %}
-                </p>
-                <p class="font-bold text-on-surface">{{ todo.title }}</p>
-                {% if todo.description %}
-                  <p class="mt-1 text-sm text-on-surface-variant">{{ todo.description }}</p>
-                {% endif %}
-              </div>
-              <div class="shrink-0 text-right">
-                {% if todo.completion and todo.completion.status == "done" %}
-                  <span class="inline-flex items-center gap-1 rounded-full bg-[#E8F5E9] px-2.5 py-1 text-xs font-bold text-[#2E7D32]">
-                    <span class="material-symbols-outlined text-xs" aria-hidden="true">check</span>完了
-                  </span>
-                {% else %}
-                  <form method="post"
-                        action="{% url 'schedules:todo_complete' source_type=todo.source_type source_ref=todo.source_ref %}">
-                    {% csrf_token %}
-                    <input type="hidden" name="year" value="{{ year_month|date:'Y' }}">
-                    <input type="hidden" name="month" value="{{ year_month|date:'n' }}">
-                    {% if todo.bonsai_id %}
-                      <input type="hidden" name="bonsai" value="{{ todo.bonsai_id }}">
-                    {% endif %}
-                    <input type="hidden" name="task_type" value="{{ todo.task_type }}">
-                    <button type="submit"
-                            class="rounded-full bg-primary px-4 py-1.5 text-xs font-bold text-on-primary">記録する</button>
-                  </form>
-                {% endif %}
-              </div>
-            </div>
-          </li>
-        {% endfor %}
-      </ul>
+    {% if groups %}
+      <p class="text-xs font-medium text-on-surface-variant">
+        {% if group_mode == "task" %}{{ groups|length }}種類の作業{% else %}{{ groups|length }}件の対象{% endif %}・残り{{ pending_count }}件 / 全{{ todos|length }}件
+      </p>
+      {% include "schedules/_todo_groups.html" with show_counts=True %}
     {% else %}
       <p class="rounded-xl bg-surface-container-low p-4 text-center text-sm text-on-surface-variant">
         この条件に一致するやることはありません。

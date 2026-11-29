@@ -1,8 +1,9 @@
 """schedules アプリのビュー定義。
 
 - 月別スケジュール一覧（year, month クエリで切替、デフォルト: 当月）
-  作業種別 / 盆栽 / 品種 / タグでの絞り込みに対応
+  作業種別 / 盆栽 / 品種 / タグでの絞り込みと、盆栽ごと / 作業ごとの表示切替に対応
 - 年間スケジュール（12 か月の俯瞰）
+- 見ごろカレンダー（花・実・紅葉の時期を盆栽 × 月の帯グラフで俯瞰）
 - 月末レビュー（対象月の完了率と振り返り）
 - 個別スケジュール CRUD
 - ToDo 完了アクション（``mark_todo_done`` 経由）
@@ -27,15 +28,21 @@ from django.views import View
 from django.views.generic import CreateView, DeleteView, UpdateView
 
 from apps.bonsai.models import BonsaiPlant, BonsaiSpecies, Tag, TaskType
+from apps.common.regions import is_viewing_supported, zone_for_region
 from apps.logs.models import CareLog
 
 from .forms import CareScheduleForm
 from .models import CareSchedule
 from .services.todos import (
+    VIEWING_KIND_LABELS,
+    VIEWING_KIND_ORDER,
     Todo,
+    TodoGroupMode,
     compose_monthly_todos,
     compose_todos_for_range,
+    compose_viewing_calendar,
     compose_yearly_summaries,
+    group_todos,
     summarize_monthly_todos,
 )
 
@@ -134,8 +141,29 @@ def filter_todos(user: Any, todos: list[Todo], filters: dict[str, str]) -> list[
     return todos
 
 
+# やること一覧の表示方法（盆栽ごと / 作業ごと）を覚えておくセッションキー
+GROUP_MODE_SESSION_KEY = "schedules.group_mode"
+
+
+def resolve_group_mode(request: HttpRequest, param: str = "view") -> str:
+    """やることの表示方法（盆栽ごと / 作業ごと）を決める。
+
+    クエリ（既定は ``?view=``）があればそれを採用してセッションに覚え、無ければ
+    前回の選択（初回は盆栽ごと）を使う。やること一覧とホームで選択を共有する。
+    """
+    requested = TodoGroupMode.normalize(request.GET.get(param))
+    if requested is not None:
+        request.session[GROUP_MODE_SESSION_KEY] = requested
+        return requested
+    remembered = TodoGroupMode.normalize(request.session.get(GROUP_MODE_SESSION_KEY))
+    return remembered or TodoGroupMode.DEFAULT
+
+
 class ScheduleListView(LoginRequiredMixin, View):
-    """当月の ToDo 一覧（作業種別 / 盆栽 / 品種 / タグで絞り込み可）。"""
+    """当月の ToDo 一覧。
+
+    作業種別 / 盆栽 / 品種 / タグで絞り込め、盆栽ごと / 作業ごとに表示を切り替えられる。
+    """
 
     template_name = "schedules/list.html"
 
@@ -146,6 +174,7 @@ class ScheduleListView(LoginRequiredMixin, View):
         todos = compose_monthly_todos(request.user, year_month)
         filters = _read_filters(request)
         todos = filter_todos(request.user, todos, filters)
+        group_mode = resolve_group_mode(request)
 
         # 前月・次月のリンク
         if year_month.month == 1:
@@ -161,6 +190,10 @@ class ScheduleListView(LoginRequiredMixin, View):
             self.template_name,
             {
                 "todos": todos,
+                "groups": group_todos(todos, group_mode),
+                "group_mode": group_mode,
+                "group_modes": TodoGroupMode.CHOICES,
+                "pending_count": sum(1 for todo in todos if not todo.is_done),
                 "year_month": year_month,
                 "prev_ym": prev_ym,
                 "next_ym": next_ym,
@@ -239,6 +272,90 @@ class YearlyScheduleView(LoginRequiredMixin, View):
                 "summaries": summaries,
                 "current_month": today.month if today.year == year else None,
                 "task_type_labels": dict(TaskType.choices),
+            },
+        )
+
+
+class ViewingCalendarView(LoginRequiredMixin, View):
+    """見ごろカレンダー（盆栽 × 月の帯グラフ）。
+
+    横に読めば「その盆栽の花・実はいつか」、縦に読めば「その月に見ごろなのは
+    どれか」が分かる。``?kind=flower|fruit|foliage`` で種類、``?month=1..12`` で
+    その月に見ごろがかかる盆栽、``?scope=all`` で未保有の品種も含める。
+    """
+
+    template_name = "schedules/viewing.html"
+
+    def get(self, request: HttpRequest) -> HttpResponse:
+        from django.shortcuts import render
+
+        kind = request.GET.get("kind", "")
+        if kind not in VIEWING_KIND_ORDER:
+            kind = ""
+        raw_month = request.GET.get("month", "")
+        month = int(raw_month) if raw_month.isdigit() and 1 <= int(raw_month) <= 12 else 0
+        scope = "all" if request.GET.get("scope") == "all" else "owned"
+
+        def url_with(**changes: str | int) -> str:
+            # ほかの条件は保ったまま 1 項目だけ差し替える（空なら条件を外す）
+            params = {"kind": kind, "month": month, "scope": "all" if scope == "all" else ""}
+            params.update(changes)
+            query = "&".join(f"{key}={value}" for key, value in params.items() if value)
+            return f"?{query}" if query else request.path
+
+        user = request.user
+        region = getattr(user, "region", "")
+        zone = zone_for_region(region)
+        rows = compose_viewing_calendar(
+            user, owned_only=scope == "owned", kind=kind or None, month=month or None
+        )
+
+        # 絞り込んでいないときだけ、帯を出せない盆栽（品種未設定・見ごろ情報なし）を案内する
+        plants_without_viewing: list[BonsaiPlant] = []
+        if not kind and not month and is_viewing_supported(zone):
+            shown_ids = {row.bonsai_id for row in rows}
+            plants_without_viewing = [
+                plant
+                for plant in BonsaiPlant.objects.filter(user=user).order_by("name")
+                if plant.id not in shown_ids
+            ]
+
+        kind_chips = [
+            {"value": "", "label": "すべて", "url": url_with(kind=""), "active": not kind}
+        ]
+        kind_chips += [
+            {
+                "value": value,
+                "label": VIEWING_KIND_LABELS[value],
+                "url": url_with(kind=value),
+                "active": kind == value,
+            }
+            for value in VIEWING_KIND_ORDER
+        ]
+        month_chips = [{"label": "年間", "url": url_with(month=0), "active": not month}]
+        month_chips += [
+            {"label": f"{value}月", "url": url_with(month=value), "active": month == value}
+            for value in range(1, 13)
+        ]
+
+        return render(
+            request,
+            self.template_name,
+            {
+                "rows": rows,
+                "kind": kind,
+                "month": month,
+                "scope": scope,
+                "kind_chips": kind_chips,
+                "month_chips": month_chips,
+                "scope_url": url_with(scope="" if scope == "all" else "all"),
+                "months": range(1, 13),
+                # 月を選んでいればその月、そうでなければ今月の列を強調する
+                "highlight_month": month or timezone.localdate().month,
+                "plants_without_viewing": plants_without_viewing,
+                "viewing_region_set": bool(region),
+                "viewing_zone_label": zone.label,
+                "viewing_supported": is_viewing_supported(zone),
             },
         )
 

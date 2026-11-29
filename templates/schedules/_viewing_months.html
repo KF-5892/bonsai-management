@@ -1,0 +1,8 @@
+{% comment %}
+   帯グラフの月見出し（1〜12）。必要な変数: months, highlight_month
+{% endcomment %}
+<div class="grid grid-cols-12 text-center text-[10px] font-bold" aria-hidden="true">
+  {% for m in months %}
+    <span class="{% if m == highlight_month %}rounded-full bg-primary text-on-primary{% else %}text-on-surface-variant{% endif %}">{{ m }}</span>
+  {% endfor %}
+</div>

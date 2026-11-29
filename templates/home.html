@@ -68,48 +68,21 @@
         </details>
       </div>
 
+      {# 表示方法の切替（盆栽ごと / 作業ごと）。やること一覧と選択を共有する #}
+      <div class="mb-3 flex rounded-full bg-surface-container-high p-1" role="group" aria-label="表示方法">
+        {% for value, label, url in todo_group_modes %}
+          <a href="{{ url }}" {% if todo_group_mode == value %}aria-current="true"{% endif %}
+             class="flex-1 rounded-full px-4 py-2 text-center text-sm font-bold {% if todo_group_mode == value %}bg-primary text-on-primary shadow-sm{% else %}text-on-surface-variant{% endif %}">{{ label }}</a>
+        {% endfor %}
+      </div>
+
       {% if todos %}
-        <ul class="space-y-2">
-          {% for todo in todos %}
-            <li class="rounded-xl bg-surface-container-lowest p-4">
-              <div class="flex items-start justify-between gap-3">
-                <div class="min-w-0 flex-1">
-                  <p class="text-xs font-medium text-on-surface-variant">
-                    {% if todo.bonsai_name %}{{ todo.bonsai_name }}{% else %}全体{% endif %}
-                    {% if todo.species_name %}・{{ todo.species_name }}{% endif %}
-                    {% if todo.period %}・{{ todo.period }}{% endif %}
-                  </p>
-                  <p class="font-bold text-on-surface">{{ todo.title }}</p>
-                  {% if todo.description %}
-                    <p class="mt-1 text-sm text-on-surface-variant line-clamp-2">{{ todo.description }}</p>
-                  {% endif %}
-                </div>
-                <div class="shrink-0 text-right">
-                  {% if todo.completion and todo.completion.status == "done" %}
-                    <span class="inline-flex items-center gap-1 rounded-full bg-[#E8F5E9] px-2.5 py-1 text-xs font-bold text-[#2E7D32]">
-                      <span class="material-symbols-outlined text-xs" aria-hidden="true">check</span>完了
-                    </span>
-                  {% else %}
-                    <form method="post"
-                          action="{% url 'schedules:todo_complete' source_type=todo.source_type source_ref=todo.source_ref %}">
-                      {% csrf_token %}
-                      <input type="hidden" name="year" value="{{ year_month|date:'Y' }}">
-                      <input type="hidden" name="month" value="{{ year_month|date:'n' }}">
-                      {% if todo.bonsai_id %}
-                        <input type="hidden" name="bonsai" value="{{ todo.bonsai_id }}">
-                      {% endif %}
-                      <input type="hidden" name="task_type" value="{{ todo.task_type }}">
-                      <button type="submit"
-                              class="rounded-full bg-primary px-4 py-1.5 text-xs font-bold text-on-primary shadow-sm transition-transform active:scale-95">
-                        記録する
-                      </button>
-                    </form>
-                  {% endif %}
-                </div>
-              </div>
-            </li>
-          {% endfor %}
-        </ul>
+        {# 一部だけ表示しているときは、グループ見出しの件数が実態とずれるので出さない #}
+        {% if hidden_todo_count %}
+          {% include "schedules/_todo_groups.html" with groups=todo_groups group_mode=todo_group_mode show_counts=False %}
+        {% else %}
+          {% include "schedules/_todo_groups.html" with groups=todo_groups group_mode=todo_group_mode show_counts=True %}
+        {% endif %}
         {% if hidden_todo_count %}
           <a href="?todos=all{% if range_mode != 'month' %}&amp;range={{ range_mode }}{% endif %}{% if range_start and range_mode == 'custom' %}&amp;from={{ range_start|date:'Y-m-d' }}&amp;to={{ range_end|date:'Y-m-d' }}{% endif %}{% if view_mode != 'card' %}&amp;view={{ view_mode }}{% endif %}{% if viewing_scope == 'all' %}&amp;viewing=all{% endif %}"
              class="mt-2 block rounded-xl bg-surface-container-low px-4 py-3 text-center text-sm font-bold text-primary">
@@ -127,7 +100,10 @@
     {# ----- 見ごろ（開花・紅葉など。作業ではないので「やること」とは分ける） ----- #}
     <section id="viewing">
       <header class="mb-3">
-        <h2 class="text-xl font-bold text-on-surface">{{ year_month|date:"n月" }}の見ごろ</h2>
+        <div class="flex items-end justify-between gap-2">
+          <h2 class="text-xl font-bold text-on-surface">{{ year_month|date:"n月" }}の見ごろ</h2>
+          <a href="{% url 'schedules:viewing' %}" class="shrink-0 text-sm font-bold text-primary hover:opacity-80">年間で見る</a>
+        </div>
         <p class="mt-0.5 text-xs font-medium text-on-surface-variant">
           {% if viewing_scope == "all" %}すべての品種{% else %}保有している品種{% endif %}・{{ viewing_seasons|length }}件
         </p>

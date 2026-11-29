@@ -172,7 +172,8 @@ def test_compose_merges_three_sources(
     assert species_todos[0].task_type == "bud_pinching"
     assert species_todos[0].bonsai_name == "太郎"
     assert species_todos[0].source_ref.startswith("species_task:")
-    assert species_todos[0].source_ref.endswith(":4:0")  # month=4, index=0
+    # month=4, index=0。同じ品種でも鉢ごとに区別できるよう盆栽 ID で終わる
+    assert species_todos[0].source_ref.endswith(f":4:0:{species_todos[0].bonsai_id}")
 
     # ② スケジュール: is_active=True かつ next_run_at が当月の 1 件のみ
     sched_todos = by_source.get(CompletionSourceType.SCHEDULE, [])
@@ -277,3 +278,102 @@ def test_mark_todo_done_is_idempotent(user, schedule_in_month):
     )
     assert qs.count() == 1
     assert qs.get().status == CompletionStatus.SKIPPED
+
+
+# ---------------------------------------------------------------------------
+# 同じ品種を複数鉢持っているときの完了状態（鉢ごとに記録する）
+# ---------------------------------------------------------------------------
+def _species_todos(user, year_month):
+    return {
+        t.bonsai_name: t
+        for t in compose_monthly_todos(user, year_month)
+        if t.source_type == CompletionSourceType.SPECIES_TASK
+    }
+
+
+def test_completion_is_tracked_per_plant_of_the_same_species(user, species):
+    first = BonsaiPlant.objects.create(user=user, name="黒松A", species=species)
+    BonsaiPlant.objects.create(user=user, name="黒松B", species=species)
+    ym = date(2026, 4, 1)
+
+    todos = _species_todos(user, ym)
+    assert todos["黒松A"].source_ref != todos["黒松B"].source_ref
+
+    completion = mark_todo_done(user, todos["黒松A"].source_type, todos["黒松A"].source_ref, ym)
+    # 対象の鉢は参照キーから補う
+    assert completion.bonsai == first
+
+    todos = _species_todos(user, ym)
+    assert todos["黒松A"].is_done
+    assert not todos["黒松B"].is_done
+
+
+def test_legacy_species_ref_is_recorded_for_the_given_plant(user, species):
+    """盆栽 ID の無い旧形式の参照キーでも、指定した鉢だけが完了になる。"""
+    BonsaiPlant.objects.create(user=user, name="黒松A", species=species)
+    second = BonsaiPlant.objects.create(user=user, name="黒松B", species=species)
+    ym = date(2026, 4, 1)
+
+    mark_todo_done(
+        user,
+        CompletionSourceType.SPECIES_TASK,
+        f"species_task:{species.id}:4:0",
+        ym,
+        bonsai=second,
+    )
+
+    todos = _species_todos(user, ym)
+    assert todos["黒松B"].is_done
+    assert not todos["黒松A"].is_done
+
+
+def test_migration_splits_legacy_completions_per_plant(user, other_user, species):
+    """旧形式の完了は、鉢の記録があればその鉢、無ければその品種の全鉢に分ける。"""
+    from importlib import import_module
+
+    from django.apps import apps as django_apps
+
+    migration = import_module("apps.schedules.migrations.0002_per_plant_species_task_completion")
+    plant_a = BonsaiPlant.objects.create(user=user, name="黒松A", species=species)
+    plant_b = BonsaiPlant.objects.create(user=user, name="黒松B", species=species)
+    BonsaiPlant.objects.create(user=other_user, name="他人の黒松", species=species)
+    april, may = date(2026, 4, 1), date(2026, 5, 1)
+    legacy_ref = f"species_task:{species.id}:4:0"
+    # 4 月: 鉢の記録なし（これまでは 2 鉢とも完了に見えていた）
+    CareScheduleCompletion.objects.create(
+        user=user, source_type="species_task", source_ref=legacy_ref, year_month=april
+    )
+    # 5 月: 黒松B で記録した完了
+    CareScheduleCompletion.objects.create(
+        user=user,
+        source_type="species_task",
+        source_ref=legacy_ref,
+        year_month=may,
+        bonsai=plant_b,
+    )
+    # 鉢がもう無い品種の完了と、品種由来でない完了は変えない
+    CareScheduleCompletion.objects.create(
+        user=user, source_type="species_task", source_ref="species_task:gone:4:0", year_month=april
+    )
+    CareScheduleCompletion.objects.create(
+        user=user, source_type="advice", source_ref="advice:abc", year_month=april
+    )
+
+    migration.split_completions_per_plant(django_apps, None)
+    migration.split_completions_per_plant(django_apps, None)  # 2 回流しても変わらない
+
+    def refs(year_month):
+        return set(
+            CareScheduleCompletion.objects.filter(
+                user=user, year_month=year_month, source_ref__startswith=legacy_ref
+            ).values_list("source_ref", "bonsai_id")
+        )
+
+    assert refs(april) == {
+        (f"{legacy_ref}:{plant_a.id}", plant_a.id),
+        (f"{legacy_ref}:{plant_b.id}", plant_b.id),
+    }
+    assert refs(may) == {(f"{legacy_ref}:{plant_b.id}", plant_b.id)}
+    assert CareScheduleCompletion.objects.filter(source_ref="species_task:gone:4:0").exists()
+    assert CareScheduleCompletion.objects.filter(source_ref="advice:abc").exists()
+    assert CareScheduleCompletion.objects.count() == 5

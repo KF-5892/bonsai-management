@@ -208,7 +208,8 @@ class CareScheduleCompletion(models.Model):
     `source_type` / `source_ref` の組で「どの ToDo の完了か」を一意に特定する。
     `source_ref` の規約:
 
-    - ``species_task:{species_id}:{month}:{task_index}``
+    - ``species_task:{species_id}:{month}:{task_index}:{bonsai_id}``
+      （同じ品種を複数鉢持っていても、鉢ごとに完了を記録する）
     - ``schedule:{schedule_id}``
     - ``advice:{advice_id}``
     """
@@ -234,7 +235,7 @@ class CareScheduleCompletion(models.Model):
         _("参照キー"),
         max_length=200,
         help_text=_(
-            "例: species_task:{species_id}:{month}:{task_index} / "
+            "例: species_task:{species_id}:{month}:{task_index}:{bonsai_id} / "
             "schedule:{schedule_id} / advice:{advice_id}"
         ),
     )

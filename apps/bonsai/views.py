@@ -33,13 +33,18 @@ from apps.logs.models import with_task_type
 from apps.schedules.services.todos import (
     DEFAULT_VIEWING_KIND_LABEL,
     VIEWING_KIND_LABELS,
+    TodoGroupMode,
+    ViewingCalendarRow,
     compose_monthly_todos,
     compose_todos_for_range,
     compose_viewing_seasons,
     current_week_range,
     format_jun_range,
+    group_todos,
     shifted_viewing_range,
+    user_viewing_bars,
 )
+from apps.schedules.views import resolve_group_mode
 
 from .forms import BonsaiMediaForm, BonsaiPlantForm, TagForm
 from .models import (
@@ -153,7 +158,8 @@ class HomeView(LoginRequiredMixin, TemplateView):
     """ホーム画面。
 
     - 「やること」: ``compose_monthly_todos`` / ``compose_todos_for_range``
-      の結果（``?range=month|week|custom`` で期間を切替）
+      の結果（``?range=month|week|custom`` で期間を切替、
+      ``?todo_view=bonsai|task`` で盆栽ごと / 作業ごとの表示を切替）
     - 「見ごろ」: ``compose_viewing_seasons`` の結果（``?viewing=owned|all`` で
       保有品種のみ / すべての品種を切替。既定は保有品種のみ）
     - 「マイ盆栽」: ``BonsaiPlant.objects.filter(user=request.user)``
@@ -279,8 +285,22 @@ class HomeView(LoginRequiredMixin, TemplateView):
         # 多鉢だと ToDo が数十件になるため、先頭だけ見せて残りは展開リンクで表示する
         show_all = self.request.GET.get("todos") == "all"
         visible_todos = todos if show_all else todos[:HOME_TODO_LIMIT]
+        # 表示方法（盆栽ごと / 作業ごと）。``view`` はマイ盆栽の表示切替で使用済み
+        group_mode = resolve_group_mode(self.request, param="todo_view")
+
+        def group_mode_url(value: str) -> str:
+            # ほかの条件（期間・検索など）は保ったまま todo_view だけ差し替える
+            params = self.request.GET.copy()
+            params["todo_view"] = value
+            return f"?{params.urlencode()}#todos"
+
         return {
             "todos": visible_todos,
+            "todo_groups": group_todos(visible_todos, group_mode),
+            "todo_group_mode": group_mode,
+            "todo_group_modes": [
+                (value, label, group_mode_url(value)) for value, label in TodoGroupMode.CHOICES
+            ],
             "hidden_todo_count": len(todos) - len(visible_todos),
             "todos_expanded": show_all,
             "monthly_todos": monthly_todos,
@@ -343,6 +363,23 @@ class BonsaiPlantDetailView(LoginRequiredMixin, DetailView):
             for todo in compose_monthly_todos(self.request.user, year_month)
             if todo.bonsai_id == plant.id
         ]
+
+        # 概要タブ: この鉢の見ごろ（花・実・紅葉）。ユーザーの地域に合わせて補正する
+        species = plant.species
+        bars = user_viewing_bars(self.request.user, species) if species else []
+        ctx["viewing_row"] = (
+            ViewingCalendarRow(
+                label=plant.name,
+                species_name=species.name,
+                species_slug=species.slug,
+                bonsai_id=plant.id,
+                bars=bars,
+            )
+            if species and bars
+            else None
+        )
+        ctx["months"] = range(1, 13)
+        ctx["highlight_month"] = today.month
 
         ctx["recent_logs"] = (
             plant.logs.select_related("fertilizer").prefetch_related("extra_tasks").all()[:10]

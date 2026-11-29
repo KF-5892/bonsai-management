@@ -11,6 +11,7 @@ app_name = "schedules"
 urlpatterns = [
     path("", views.ScheduleListView.as_view(), name="list"),
     path("year/", views.YearlyScheduleView.as_view(), name="year"),
+    path("viewing/", views.ViewingCalendarView.as_view(), name="viewing"),
     path("review/", views.MonthlyReviewView.as_view(), name="review"),
     path("export/", views.TodoExportView.as_view(), name="export"),
     path("new/", views.CareScheduleCreateView.as_view(), name="create"),

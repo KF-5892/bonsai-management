@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}見ごろカレンダー | 盆栽管理{% endblock %}
+
+{% block content %}
+  <div class="space-y-4">
+    <header>
+      <div class="flex items-center justify-between gap-2">
+        <h1 class="text-xl font-bold text-on-surface">見ごろカレンダー</h1>
+        <a href="{% url 'schedules:year' %}" class="shrink-0 text-sm font-bold text-primary">年間スケジュールへ</a>
+      </div>
+      <p class="mt-0.5 text-xs text-on-surface-variant">
+        花・実・紅葉の時期を 1 年ぶん並べています。
+        {% if viewing_region_set %}{{ viewing_zone_label }}の目安です。{% else %}関東〜九州の平野部を基準にした目安です。{% endif %}
+        <a href="{% url 'accounts:profile' %}" class="font-bold text-primary hover:opacity-80">地域を{% if viewing_region_set %}変更{% else %}設定{% endif %}</a>
+      </p>
+    </header>
+
+    {% if not viewing_supported %}
+      <p class="rounded-xl bg-surface-container-low p-4 text-center text-sm text-on-surface-variant">
+        沖縄は本州基準の見ごろでは表せないため、目安を表示していません。
+      </p>
+    {% else %}
+      {# 種類の絞り込み（色の凡例を兼ねる） #}
+      <div class="flex gap-2 overflow-x-auto pb-1 scrollbar-hide" role="group" aria-label="見ごろの種類">
+        {% for chip in kind_chips %}
+          <a href="{{ chip.url }}" {% if chip.active %}aria-current="true"{% endif %}
+             class="flex flex-none items-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold {% if chip.active %}bg-primary text-on-primary shadow-sm{% else %}bg-surface-container-high text-on-surface-variant{% endif %}">
+            {% if chip.value %}{% include "schedules/_viewing_kind_dot.html" with kind=chip.value %}{% endif %}{{ chip.label }}
+          </a>
+        {% endfor %}
+      </div>
+
+      {# 月の絞り込み（その月に見ごろがかかる盆栽だけにする） #}
+      <div class="flex gap-2 overflow-x-auto pb-1 scrollbar-hide" role="group" aria-label="月">
+        {% for chip in month_chips %}
+          <a href="{{ chip.url }}" {% if chip.active %}aria-current="true"{% endif %}
+             class="flex-none rounded-full px-3 py-1.5 text-xs font-bold {% if chip.active %}bg-secondary-container text-on-secondary-container ring-2 ring-primary{% else %}bg-surface-container-high text-on-surface-variant{% endif %}">{{ chip.label }}</a>
+        {% endfor %}
+      </div>
+
+      <p class="text-xs font-medium text-on-surface-variant">
+        {% if month %}{{ month }}月に見ごろ{% else %}年間{% endif %}・{{ rows|length }}件
+        ・<a href="{{ scope_url }}" class="font-bold text-primary hover:opacity-80">{% if scope == "all" %}保有している盆栽だけにする{% else %}未保有の品種も表示{% endif %}</a>
+      </p>
+
+      {% if rows %}
+        <section class="rounded-xl bg-surface-container-lowest p-4">
+          <div class="flex items-center gap-2 pb-2">
+            <div class="w-24 shrink-0 text-[10px] font-bold text-on-surface-variant">盆栽 ＼ 月</div>
+            <div class="min-w-0 flex-1">{% include "schedules/_viewing_months.html" %}</div>
+          </div>
+          <ul class="divide-y divide-outline-variant/60">
+            {% for row in rows %}
+              <li class="py-3">
+                <div class="flex items-center gap-2">
+                  <div class="w-24 min-w-0 shrink-0">
+                    {% if row.bonsai_id %}
+                      <a href="{% url 'bonsai:detail' pk=row.bonsai_id %}" class="block truncate text-sm font-bold text-on-surface hover:opacity-80">{{ row.label }}</a>
+                      <span class="block truncate text-[10px] font-medium text-on-surface-variant">{{ row.species_name }}</span>
+                    {% else %}
+                      <a href="{% url 'bonsai:species_detail' slug=row.species_slug %}" class="block truncate text-sm font-bold text-on-surface hover:opacity-80">{{ row.label }}</a>
+                      <span class="block truncate text-[10px] font-medium text-on-surface-variant">未保有</span>
+                    {% endif %}
+                  </div>
+                  <div class="min-w-0 flex-1">{% include "schedules/_viewing_chart.html" %}</div>
+                </div>
+                <p class="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-on-surface-variant">
+                  {% for bar in row.bars %}
+                    <span class="inline-flex items-center gap-1">
+                      {% include "schedules/_viewing_kind_dot.html" with kind=bar.kind %}{{ bar.kind_label }}
+                      <span class="font-bold text-on-surface">{{ bar.period_label }}</span>
+                    </span>
+                  {% endfor %}
+                </p>
+              </li>
+            {% endfor %}
+          </ul>
+        </section>
+      {% else %}
+        <p class="rounded-xl bg-surface-container-low p-4 text-center text-sm text-on-surface-variant">
+          {% if kind or month %}
+            この条件に合う見ごろはありません。
+          {% elif scope == "all" %}
+            見ごろの情報がある品種がありません。
+          {% else %}
+            保有している盆栽に、見ごろの情報がある品種がありません。
+          {% endif %}
+        </p>
+      {% endif %}
+
+      {% if plants_without_viewing %}
+        <p class="text-xs text-on-surface-variant">
+          見ごろの情報がない盆栽:
+          {% for plant in plants_without_viewing %}<a href="{% url 'bonsai:detail' pk=plant.pk %}" class="font-bold text-primary hover:opacity-80">{{ plant.name }}</a>{% if not forloop.last %}、{% endif %}{% endfor %}
+        </p>
+      {% endif %}
+    {% endif %}
+  </div>
+{% endblock %}
