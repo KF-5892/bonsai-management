@@ -1,0 +1,225 @@
+
+<!DOCTYPE html>
+<html lang="ja" data-theme="moss">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="w1plGo0uhLb9QhQhMA7Qlf1yAYw4DnjgG1BgLuZksChZg12JF6GPNzFXkelzai4B">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#f6faf6">
+    <title>テーマ | 盆栽管理</title>
+
+    
+    <link rel="stylesheet" href="tailwind.css">
+    <script src="htmx.min.js"></script>
+    <script defer src="alpine.min.js"></script>
+
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+JP:wght@400;500;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="app.css">
+
+    
+  </head>
+  <body
+    class="min-h-screen bg-background font-body text-on-background antialiased"
+    hx-headers='{"X-CSRFToken": "w1plGo0uhLb9QhQhMA7Qlf1yAYw4DnjgG1BgLuZksChZg12JF6GPNzFXkelzai4B"}'
+  >
+    
+<header class="app-header fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between px-4">
+  <div class="flex items-center gap-3">
+    
+      <a
+        href="settings.html"
+        class="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-secondary-fixed text-base font-bold text-on-secondary-fixed"
+        aria-label="アカウント"
+      >
+        D
+      </a>
+    
+    <a href="home.html" class="font-headline text-xl font-bold text-on-surface">盆栽管理</a>
+  </div>
+
+  <div class="flex items-center gap-1">
+    
+      <a
+        href="#"
+        class="rounded-full p-2 text-on-surface-variant transition-colors duration-200 hover:bg-surface-container-high"
+        aria-label="検索"
+      >
+        <span class="material-symbols-outlined">search</span>
+      </a>
+      
+      <a
+        href="settings_notifications.html"
+        class="rounded-full p-2 text-on-surface-variant transition-colors duration-200 hover:bg-surface-container-high"
+        aria-label="通知設定"
+        title="通知設定"
+      >
+        <span class="material-symbols-outlined">notifications</span>
+      </a>
+    
+  </div>
+</header>
+
+
+    
+    <main class="mx-auto w-full max-w-screen-md px-4 pt-20 pb-32">
+      
+
+      
+  <div class="space-y-4">
+    <header>
+      <a href="settings.html" class="text-sm font-bold text-primary">← 設定</a>
+      <h1 class="text-xl font-bold text-on-surface">テーマ</h1>
+      <p class="mt-1 text-sm text-on-surface-variant">選ぶとその場で見た目が切り替わります。保存するとこの端末以外でも同じテーマになります。</p>
+    </header>
+
+    
+    <form method="post"
+          x-data="{ theme: 'moss', preview(key) { this.theme = key; document.documentElement.dataset.theme = key } }"
+          class="space-y-3">
+      <input type="hidden" name="csrfmiddlewaretoken" value="w1plGo0uhLb9QhQhMA7Qlf1yAYw4DnjgG1BgLuZksChZg12JF6GPNzFXkelzai4B">
+      <div class="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="テーマ">
+        
+          <label for="theme_moss"
+                 class="flex cursor-pointer items-start gap-3 rounded-xl border-2 bg-surface-container-lowest p-4 transition"
+                 :class="theme === 'moss' ? 'border-primary' : 'border-transparent'">
+            <input type="radio" name="theme" value="moss" id="theme_moss"
+                   checked
+                   @change="preview('moss')"
+                   class="mt-1 h-5 w-5 border-outline-variant text-primary focus:ring-primary">
+            <span class="min-w-0 flex-1">
+              <span class="flex items-center justify-between gap-2">
+                <span class="font-bold text-on-surface">モス</span>
+                <span class="flex gap-1" aria-hidden="true">
+                  <span class="h-4 w-4 rounded-full ring-1 ring-outline-variant" style="background-color: #f6faf6"></span><span class="h-4 w-4 rounded-full ring-1 ring-outline-variant" style="background-color: #0d631b"></span><span class="h-4 w-4 rounded-full ring-1 ring-outline-variant" style="background-color: #a3f69c"></span><span class="h-4 w-4 rounded-full ring-1 ring-outline-variant" style="background-color: #181d1a"></span>
+                </span>
+              </span>
+              <span class="mt-1 block text-sm text-on-surface-variant">やわらかな緑と大きな角丸。これまでどおりの標準テーマ。</span>
+            </span>
+          </label>
+        
+          <label for="theme_editorial"
+                 class="flex cursor-pointer items-start gap-3 rounded-xl border-2 bg-surface-container-lowest p-4 transition"
+                 :class="theme === 'editorial' ? 'border-primary' : 'border-transparent'">
+            <input type="radio" name="theme" value="editorial" id="theme_editorial"
+                   
+                   @change="preview('editorial')"
+                   class="mt-1 h-5 w-5 border-outline-variant text-primary focus:ring-primary">
+            <span class="min-w-0 flex-1">
+              <span class="flex items-center justify-between gap-2">
+                <span class="font-bold text-on-surface">和のエディトリアル</span>
+                <span class="flex gap-1" aria-hidden="true">
+                  <span class="h-4 w-4 rounded-full ring-1 ring-outline-variant" style="background-color: #f6f5f0"></span><span class="h-4 w-4 rounded-full ring-1 ring-outline-variant" style="background-color: #1d1c19"></span><span class="h-4 w-4 rounded-full ring-1 ring-outline-variant" style="background-color: #4b6b3a"></span><span class="h-4 w-4 rounded-full ring-1 ring-outline-variant" style="background-color: #d9d6cb"></span>
+                </span>
+              </span>
+              <span class="mt-1 block text-sm text-on-surface-variant">和紙色の地に明朝体の見出し。罫線で区切る雑誌のような静かな見た目。</span>
+            </span>
+          </label>
+        
+          <label for="theme_night"
+                 class="flex cursor-pointer items-start gap-3 rounded-xl border-2 bg-surface-container-lowest p-4 transition"
+                 :class="theme === 'night' ? 'border-primary' : 'border-transparent'">
+            <input type="radio" name="theme" value="night" id="theme_night"
+                   
+                   @change="preview('night')"
+                   class="mt-1 h-5 w-5 border-outline-variant text-primary focus:ring-primary">
+            <span class="min-w-0 flex-1">
+              <span class="flex items-center justify-between gap-2">
+                <span class="font-bold text-on-surface">ナイトガーデン</span>
+                <span class="flex gap-1" aria-hidden="true">
+                  <span class="h-4 w-4 rounded-full ring-1 ring-outline-variant" style="background-color: #0f1512"></span><span class="h-4 w-4 rounded-full ring-1 ring-outline-variant" style="background-color: #182019"></span><span class="h-4 w-4 rounded-full ring-1 ring-outline-variant" style="background-color: #a3f69c"></span><span class="h-4 w-4 rounded-full ring-1 ring-outline-variant" style="background-color: #ecf2ea"></span>
+                </span>
+              </span>
+              <span class="mt-1 block text-sm text-on-surface-variant">深い緑黒にガラスのパネルとライムの差し色。暗い場所でも見やすいダーク配色。</span>
+            </span>
+          </label>
+        
+          <label for="theme_utility"
+                 class="flex cursor-pointer items-start gap-3 rounded-xl border-2 bg-surface-container-lowest p-4 transition"
+                 :class="theme === 'utility' ? 'border-primary' : 'border-transparent'">
+            <input type="radio" name="theme" value="utility" id="theme_utility"
+                   
+                   @change="preview('utility')"
+                   class="mt-1 h-5 w-5 border-outline-variant text-primary focus:ring-primary">
+            <span class="min-w-0 flex-1">
+              <span class="flex items-center justify-between gap-2">
+                <span class="font-bold text-on-surface">ユーティリティ</span>
+                <span class="flex gap-1" aria-hidden="true">
+                  <span class="h-4 w-4 rounded-full ring-1 ring-outline-variant" style="background-color: #ffffff"></span><span class="h-4 w-4 rounded-full ring-1 ring-outline-variant" style="background-color: #0f7b3f"></span><span class="h-4 w-4 rounded-full ring-1 ring-outline-variant" style="background-color: #e6f4ec"></span><span class="h-4 w-4 rounded-full ring-1 ring-outline-variant" style="background-color: #111111"></span>
+                </span>
+              </span>
+              <span class="mt-1 block text-sm text-on-surface-variant">白地と単色の緑、小さな角丸。数字と一覧を詰めて見せる業務向け。</span>
+            </span>
+          </label>
+        
+          <label for="theme_auto"
+                 class="flex cursor-pointer items-start gap-3 rounded-xl border-2 bg-surface-container-lowest p-4 transition"
+                 :class="theme === 'auto' ? 'border-primary' : 'border-transparent'">
+            <input type="radio" name="theme" value="auto" id="theme_auto"
+                   
+                   @change="preview('auto')"
+                   class="mt-1 h-5 w-5 border-outline-variant text-primary focus:ring-primary">
+            <span class="min-w-0 flex-1">
+              <span class="flex items-center justify-between gap-2">
+                <span class="font-bold text-on-surface">端末に合わせる</span>
+                <span class="flex gap-1" aria-hidden="true">
+                  <span class="h-4 w-4 rounded-full ring-1 ring-outline-variant" style="background-color: #f6faf6"></span><span class="h-4 w-4 rounded-full ring-1 ring-outline-variant" style="background-color: #0d631b"></span><span class="h-4 w-4 rounded-full ring-1 ring-outline-variant" style="background-color: #0f1512"></span><span class="h-4 w-4 rounded-full ring-1 ring-outline-variant" style="background-color: #a3f69c"></span>
+                </span>
+              </span>
+              <span class="mt-1 block text-sm text-on-surface-variant">端末の表示設定が暗ければナイトガーデン、明るければモスになります。</span>
+            </span>
+          </label>
+        
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button type="submit" class="rounded-full bg-primary px-6 py-2.5 font-bold text-on-primary">このテーマにする</button>
+        <a href="settings.html" class="rounded-full bg-surface-container-high px-6 py-2.5 font-bold text-on-surface-variant">やめる</a>
+      </div>
+    </form>
+  </div>
+
+    </main>
+
+    
+
+  <nav class="app-nav" aria-label="メインナビゲーション">
+    <a
+      href="home.html"
+      class="app-nav__item"
+      
+    >
+      <span class="material-symbols-outlined" aria-hidden="true" >home</span>
+      <span class="app-nav__label">ホーム</span>
+    </a>
+    <a
+      href="schedules.html"
+      class="app-nav__item"
+      
+    >
+      <span class="material-symbols-outlined" aria-hidden="true" >calendar_month</span>
+      <span class="app-nav__label">スケジュール</span>
+    </a>
+    <a
+      href="logs.html"
+      class="app-nav__item"
+      
+    >
+      <span class="material-symbols-outlined" aria-hidden="true" >edit_note</span>
+      <span class="app-nav__label">ログ記録</span>
+    </a>
+    <a
+      href="articles.html"
+      class="app-nav__item"
+      
+    >
+      <span class="material-symbols-outlined" aria-hidden="true" >auto_stories</span>
+      <span class="app-nav__label">お役立ち</span>
+    </a>
+  </nav>
+
+
+
+    
+  </body>
+</html>

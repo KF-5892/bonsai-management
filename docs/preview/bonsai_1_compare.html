@@ -1,10 +1,12 @@
 
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-theme="moss">
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="HbV994kMzN70ayqAHW44cnlWhaZg5wL12GtKJa3wFXGchkK8ZyChjeAJCMmvEK3g">
+    <meta name="csrf-token" content="w5sWWdDXxZM884CS0KDNIGnetZvBEGNgG5ER1jCNIQSYyOOkTgcMa01Ddfk6bByB">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#f6faf6">
     <title>黒松 太郎 | 盆栽管理</title>
 
     
@@ -13,17 +15,17 @@
     <script defer src="alpine.min.js"></script>
 
     
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+JP:wght@400;500;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="app.css">
 
     
   </head>
   <body
     class="min-h-screen bg-background font-body text-on-background antialiased"
-    hx-headers='{"X-CSRFToken": "HbV994kMzN70ayqAHW44cnlWhaZg5wL12GtKJa3wFXGchkK8ZyChjeAJCMmvEK3g"}'
+    hx-headers='{"X-CSRFToken": "w5sWWdDXxZM884CS0KDNIGnetZvBEGNgG5ER1jCNIQSYyOOkTgcMa01Ddfk6bByB"}'
   >
     
-<header class="fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between bg-[#f6faf6]/80 px-4 backdrop-blur-md">
+<header class="app-header fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between px-4">
   <div class="flex items-center gap-3">
     
       <a
@@ -34,32 +36,27 @@
         D
       </a>
     
-    <a href="home.html" class="font-['Inter'] text-xl font-bold text-green-900">盆栽管理</a>
+    <a href="home.html" class="font-headline text-xl font-bold text-on-surface">盆栽管理</a>
   </div>
 
   <div class="flex items-center gap-1">
     
       <a
         href="#"
-        class="rounded-full p-2 transition-colors duration-200 hover:bg-green-50"
+        class="rounded-full p-2 text-on-surface-variant transition-colors duration-200 hover:bg-surface-container-high"
         aria-label="検索"
       >
-        <span class="material-symbols-outlined text-green-800">search</span>
+        <span class="material-symbols-outlined">search</span>
       </a>
-    
-
-    
       
       <a
         href="settings_notifications.html"
-        class="rounded-full p-2 transition-colors duration-200 hover:bg-green-50"
+        class="rounded-full p-2 text-on-surface-variant transition-colors duration-200 hover:bg-surface-container-high"
         aria-label="通知設定"
         title="通知設定"
       >
-        <span class="material-symbols-outlined text-green-800">notifications</span>
+        <span class="material-symbols-outlined">notifications</span>
       </a>
-    
-
     
   </div>
 </header>
@@ -76,7 +73,7 @@
       <div class="flex">
         <div class="aspect-square w-1/3 max-w-[140px] bg-surface-container-low">
           
-            <img src="/media/bonsai/medium/2026/11/demo_medium_5bzOzTz.jpg" alt="黒松 太郎" class="h-full w-full object-cover">
+            <img src="/media/bonsai/medium/2026/12/demo_medium_gLct0Ud.jpg" alt="黒松 太郎" class="h-full w-full object-cover">
           
         </div>
         <div class="flex flex-1 flex-col justify-between p-4">
@@ -111,8 +108,8 @@
     <section aria-label="クイック記録" class="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
       
         <form method="post" action="#" class="flex-none">
-          <input type="hidden" name="csrfmiddlewaretoken" value="HbV994kMzN70ayqAHW44cnlWhaZg5wL12GtKJa3wFXGchkK8ZyChjeAJCMmvEK3g">
-          <input type="hidden" name="bonsai" value="06ae9472-2673-732d-8000-fa7414817e56">
+          <input type="hidden" name="csrfmiddlewaretoken" value="w5sWWdDXxZM884CS0KDNIGnetZvBEGNgG5ER1jCNIQSYyOOkTgcMa01Ddfk6bByB">
+          <input type="hidden" name="bonsai" value="06b2e7e6-3173-7429-8000-43b979feef11">
           <input type="hidden" name="task_type" value="watering">
           <input type="hidden" name="next" value="bonsai_1_compare.html">
           <button type="submit"
@@ -122,8 +119,8 @@
         </form>
       
         <form method="post" action="#" class="flex-none">
-          <input type="hidden" name="csrfmiddlewaretoken" value="HbV994kMzN70ayqAHW44cnlWhaZg5wL12GtKJa3wFXGchkK8ZyChjeAJCMmvEK3g">
-          <input type="hidden" name="bonsai" value="06ae9472-2673-732d-8000-fa7414817e56">
+          <input type="hidden" name="csrfmiddlewaretoken" value="w5sWWdDXxZM884CS0KDNIGnetZvBEGNgG5ER1jCNIQSYyOOkTgcMa01Ddfk6bByB">
+          <input type="hidden" name="bonsai" value="06b2e7e6-3173-7429-8000-43b979feef11">
           <input type="hidden" name="task_type" value="leaf_misting">
           <input type="hidden" name="next" value="bonsai_1_compare.html">
           <button type="submit"
@@ -133,8 +130,8 @@
         </form>
       
         <form method="post" action="#" class="flex-none">
-          <input type="hidden" name="csrfmiddlewaretoken" value="HbV994kMzN70ayqAHW44cnlWhaZg5wL12GtKJa3wFXGchkK8ZyChjeAJCMmvEK3g">
-          <input type="hidden" name="bonsai" value="06ae9472-2673-732d-8000-fa7414817e56">
+          <input type="hidden" name="csrfmiddlewaretoken" value="w5sWWdDXxZM884CS0KDNIGnetZvBEGNgG5ER1jCNIQSYyOOkTgcMa01Ddfk6bByB">
+          <input type="hidden" name="bonsai" value="06b2e7e6-3173-7429-8000-43b979feef11">
           <input type="hidden" name="task_type" value="observation">
           <input type="hidden" name="next" value="bonsai_1_compare.html">
           <button type="submit"
@@ -199,21 +196,21 @@
             <figure>
               <div class="aspect-square overflow-hidden rounded-lg bg-surface-container-low">
                 
-                  <img src="/media/bonsai/medium/2026/11/demo_medium_v3kOM3Q.jpg" alt="Before" class="h-full w-full object-cover">
+                  <img src="/media/bonsai/medium/2026/12/demo_medium_lc3hfyD.jpg" alt="Before" class="h-full w-full object-cover">
                 
               </div>
               <figcaption class="mt-1 text-xs text-on-surface-variant">
-                Before・2025/05/12
+                Before・2025/07/03
               </figcaption>
             </figure>
             <figure>
               <div class="aspect-square overflow-hidden rounded-lg bg-surface-container-low">
                 
-                  <img src="/media/bonsai/medium/2026/11/demo_medium_5bzOzTz.jpg" alt="After" class="h-full w-full object-cover">
+                  <img src="/media/bonsai/medium/2026/12/demo_medium_gLct0Ud.jpg" alt="After" class="h-full w-full object-cover">
                 
               </div>
               <figcaption class="mt-1 text-xs text-on-surface-variant">
-                After・2026/10/14
+                After・2026/12/05
               </figcaption>
             </figure>
           </div>
@@ -224,16 +221,16 @@
               <label class="block text-xs font-bold text-on-surface-variant">Before
                 <select name="before" class="mt-1 w-full rounded-md border border-outline-variant bg-surface-container-lowest px-2 py-2 text-sm">
                   
-                    <option value="06ae9472-284f-7a66-8000-0aec081a0891" >
-                      2026/10/14
+                    <option value="06b2e7e6-3332-7e40-8000-a7a0e772ee10" >
+                      2026/12/05
                     </option>
                   
-                    <option value="06ae9472-27c9-7edc-8000-8e23dc8781cc" >
-                      2026/03/08
+                    <option value="06b2e7e6-32b9-7439-8000-200d26d197f7" >
+                      2026/04/29
                     </option>
                   
-                    <option value="06ae9472-2744-70ae-8000-8f59a27720e4" selected>
-                      2025/05/12
+                    <option value="06b2e7e6-3245-76bd-8000-9f7670e016b2" selected>
+                      2025/07/03
                     </option>
                   
                 </select>
@@ -241,16 +238,16 @@
               <label class="block text-xs font-bold text-on-surface-variant">After
                 <select name="after" class="mt-1 w-full rounded-md border border-outline-variant bg-surface-container-lowest px-2 py-2 text-sm">
                   
-                    <option value="06ae9472-284f-7a66-8000-0aec081a0891" selected>
-                      2026/10/14
+                    <option value="06b2e7e6-3332-7e40-8000-a7a0e772ee10" selected>
+                      2026/12/05
                     </option>
                   
-                    <option value="06ae9472-27c9-7edc-8000-8e23dc8781cc" >
-                      2026/03/08
+                    <option value="06b2e7e6-32b9-7439-8000-200d26d197f7" >
+                      2026/04/29
                     </option>
                   
-                    <option value="06ae9472-2744-70ae-8000-8f59a27720e4" >
-                      2025/05/12
+                    <option value="06b2e7e6-3245-76bd-8000-9f7670e016b2" >
+                      2025/07/03
                     </option>
                   
                 </select>
@@ -267,41 +264,38 @@
 
     
 
-  <nav
-    class="fixed inset-x-0 bottom-0 z-50 flex h-20 items-center justify-around rounded-t-3xl bg-[#f6faf6]/80 shadow-[0_-4px_16px_rgba(24,29,26,0.08)] backdrop-blur-md"
-    aria-label="メインナビゲーション"
-  >
+  <nav class="app-nav" aria-label="メインナビゲーション">
     <a
       href="home.html"
-      class="flex flex-col items-center justify-center px-4 py-1 transition-transform active:scale-90 scale-95 rounded-full bg-[#a3f69c] text-green-900"
+      class="app-nav__item"
       aria-current="page"
     >
       <span class="material-symbols-outlined" aria-hidden="true" style="font-variation-settings: 'FILL' 1;">home</span>
-      <span class="font-['Inter'] text-[10px] font-bold uppercase tracking-wider">ホーム</span>
+      <span class="app-nav__label">ホーム</span>
     </a>
     <a
       href="schedules.html"
-      class="flex flex-col items-center justify-center px-4 py-1 transition-transform active:scale-90 text-slate-500 hover:opacity-80"
+      class="app-nav__item"
       
     >
       <span class="material-symbols-outlined" aria-hidden="true" >calendar_month</span>
-      <span class="font-['Inter'] text-[10px] font-bold uppercase tracking-wider">スケジュール</span>
+      <span class="app-nav__label">スケジュール</span>
     </a>
     <a
       href="logs.html"
-      class="flex flex-col items-center justify-center px-4 py-1 transition-transform active:scale-90 text-slate-500 hover:opacity-80"
+      class="app-nav__item"
       
     >
       <span class="material-symbols-outlined" aria-hidden="true" >edit_note</span>
-      <span class="font-['Inter'] text-[10px] font-bold uppercase tracking-wider">ログ記録</span>
+      <span class="app-nav__label">ログ記録</span>
     </a>
     <a
       href="articles.html"
-      class="flex flex-col items-center justify-center px-4 py-1 transition-transform active:scale-90 text-slate-500 hover:opacity-80"
+      class="app-nav__item"
       
     >
       <span class="material-symbols-outlined" aria-hidden="true" >auto_stories</span>
-      <span class="font-['Inter'] text-[10px] font-bold uppercase tracking-wider">お役立ち</span>
+      <span class="app-nav__label">お役立ち</span>
     </a>
   </nav>
 

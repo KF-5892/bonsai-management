@@ -3,6 +3,397 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ==========================================================================
+   テーマ（<html data-theme="…"> で切替。一覧は apps/common/themes.py）
+   色は RGB の三つ組で持ち、tailwind.config.js が rgb(var(--c-x) / <alpha>) で参照する。
+   ========================================================================== */
+:root,
+[data-theme="moss"] {
+  --c-background: 246 250 246;
+  --c-on-background: 24 29 26;
+  --c-surface: 246 250 246;
+  --c-surface-bright: 246 250 246;
+  --c-surface-dim: 215 219 215;
+  --c-surface-tint: 27 109 36;
+  --c-surface-variant: 223 227 224;
+  --c-surface-container-lowest: 255 255 255;
+  --c-surface-container-low: 241 245 241;
+  --c-surface-container: 235 239 235;
+  --c-surface-container-high: 229 233 229;
+  --c-surface-container-highest: 223 227 224;
+  --c-on-surface: 24 29 26;
+  --c-on-surface-variant: 64 73 61;
+  --c-inverse-surface: 45 49 47;
+  --c-inverse-on-surface: 238 242 238;
+  --c-primary: 13 99 27;
+  --c-on-primary: 255 255 255;
+  --c-primary-container: 46 125 50;
+  --c-on-primary-container: 203 255 194;
+  --c-primary-fixed: 163 246 156;
+  --c-primary-fixed-dim: 136 217 130;
+  --c-on-primary-fixed: 0 34 4;
+  --c-on-primary-fixed-variant: 0 83 18;
+  --c-inverse-primary: 136 217 130;
+  --c-secondary: 82 99 80;
+  --c-on-secondary: 255 255 255;
+  --c-secondary-container: 210 229 205;
+  --c-on-secondary-container: 86 103 84;
+  --c-secondary-fixed: 213 232 208;
+  --c-secondary-fixed-dim: 185 204 181;
+  --c-on-secondary-fixed: 16 31 16;
+  --c-on-secondary-fixed-variant: 59 75 57;
+  --c-tertiary: 146 51 87;
+  --c-on-tertiary: 255 255 255;
+  --c-tertiary-container: 177 75 111;
+  --c-on-tertiary-container: 255 237 240;
+  --c-tertiary-fixed: 255 217 226;
+  --c-tertiary-fixed-dim: 255 177 199;
+  --c-on-tertiary-fixed: 63 0 28;
+  --c-on-tertiary-fixed-variant: 127 36 72;
+  --c-error: 186 26 26;
+  --c-on-error: 255 255 255;
+  --c-error-container: 255 218 214;
+  --c-on-error-container: 147 0 10;
+  --c-outline: 112 122 108;
+  --c-outline-variant: 191 202 186;
+  --c-success-container: 232 245 233;
+  --c-on-success-container: 46 125 50;
+  --c-warning-container: 252 228 236;
+  --c-on-warning-container: 186 26 26;
+  --font-display: "Inter", "Noto Sans JP", sans-serif;
+  --font-body: "Inter", "Noto Sans JP", sans-serif;
+  --radius-sm: 0.375rem; --radius: 1rem; --radius-lg: 2rem; --radius-xl: 3rem; --radius-2xl: 1rem; --radius-3xl: 1.5rem;
+  --chrome-bg: rgb(246 250 246 / 0.82); --chrome-blur: blur(12px); --chrome-border: 0 solid transparent;
+  --nav-inset: 0px; --nav-bottom: 0px; --nav-radius: 1.5rem 1.5rem 0 0; --nav-shadow: 0 -4px 16px rgb(24 29 26 / 0.08);
+  --nav-fg: rgb(100 116 139); --nav-active-bg: rgb(163 246 156); --nav-active-fg: rgb(20 83 45); --nav-active-radius: 9999px;
+  --card-border: 0 solid transparent; --card-shadow: none;
+  --heading-weight: 700; --heading-tracking: 0;
+  color-scheme: light;
+}
+
+[data-theme="editorial"] {
+  --c-background: 246 245 240;
+  --c-on-background: 29 28 25;
+  --c-surface: 246 245 240;
+  --c-surface-bright: 251 250 246;
+  --c-surface-dim: 226 224 215;
+  --c-surface-tint: 75 107 58;
+  --c-surface-variant: 231 229 220;
+  --c-surface-container-lowest: 251 250 246;
+  --c-surface-container-low: 239 237 230;
+  --c-surface-container: 233 231 223;
+  --c-surface-container-high: 225 223 214;
+  --c-surface-container-highest: 217 214 203;
+  --c-on-surface: 29 28 25;
+  --c-on-surface-variant: 95 94 87;
+  --c-inverse-surface: 43 42 38;
+  --c-inverse-on-surface: 241 239 232;
+  --c-primary: 29 28 25;
+  --c-on-primary: 246 245 240;
+  --c-primary-container: 75 107 58;
+  --c-on-primary-container: 241 246 234;
+  --c-primary-fixed: 231 236 224;
+  --c-primary-fixed-dim: 205 216 194;
+  --c-on-primary-fixed: 29 42 22;
+  --c-on-primary-fixed-variant: 58 85 48;
+  --c-inverse-primary: 205 216 194;
+  --c-secondary: 75 107 58;
+  --c-on-secondary: 255 255 255;
+  --c-secondary-container: 231 236 224;
+  --c-on-secondary-container: 47 68 38;
+  --c-secondary-fixed: 231 236 224;
+  --c-secondary-fixed-dim: 205 216 194;
+  --c-on-secondary-fixed: 29 42 22;
+  --c-on-secondary-fixed-variant: 58 85 48;
+  --c-tertiary: 162 87 47;
+  --c-on-tertiary: 255 255 255;
+  --c-tertiary-container: 241 225 214;
+  --c-on-tertiary-container: 91 45 19;
+  --c-tertiary-fixed: 241 225 214;
+  --c-tertiary-fixed-dim: 220 192 173;
+  --c-on-tertiary-fixed: 58 28 11;
+  --c-on-tertiary-fixed-variant: 122 63 32;
+  --c-error: 155 47 34;
+  --c-on-error: 255 255 255;
+  --c-error-container: 244 221 216;
+  --c-on-error-container: 107 29 19;
+  --c-outline: 138 136 127;
+  --c-outline-variant: 217 214 203;
+  --c-success-container: 231 236 224;
+  --c-on-success-container: 58 85 48;
+  --c-warning-container: 241 225 214;
+  --c-on-warning-container: 122 63 32;
+  --font-display: "Shippori Mincho", "Noto Serif JP", serif;
+  --font-body: "Noto Sans JP", sans-serif;
+  --radius-sm: 2px; --radius: 4px; --radius-lg: 4px; --radius-xl: 6px; --radius-2xl: 6px; --radius-3xl: 0px;
+  --chrome-bg: rgb(246 245 240 / 0.94); --chrome-blur: none; --chrome-border: 1px solid rgb(217 214 203);
+  --nav-inset: 0px; --nav-bottom: 0px; --nav-radius: 0; --nav-shadow: none;
+  --nav-fg: rgb(95 94 87); --nav-active-bg: transparent; --nav-active-fg: rgb(29 28 25); --nav-active-radius: 0;
+  --card-border: 1px solid rgb(217 214 203); --card-shadow: none;
+  --heading-weight: 500; --heading-tracking: 0.02em;
+  color-scheme: light;
+}
+
+[data-theme="night"] {
+  --c-background: 15 21 18;
+  --c-on-background: 236 242 234;
+  --c-surface: 15 21 18;
+  --c-surface-bright: 28 36 32;
+  --c-surface-dim: 10 14 12;
+  --c-surface-tint: 163 246 156;
+  --c-surface-variant: 42 51 45;
+  --c-surface-container-lowest: 24 32 25;
+  --c-surface-container-low: 20 27 23;
+  --c-surface-container: 27 36 32;
+  --c-surface-container-high: 34 45 39;
+  --c-surface-container-highest: 42 54 47;
+  --c-on-surface: 236 242 234;
+  --c-on-surface-variant: 157 176 154;
+  --c-inverse-surface: 236 242 234;
+  --c-inverse-on-surface: 15 21 18;
+  --c-primary: 163 246 156;
+  --c-on-primary: 15 21 18;
+  --c-primary-container: 47 107 54;
+  --c-on-primary-container: 215 255 208;
+  --c-primary-fixed: 31 74 35;
+  --c-primary-fixed-dim: 47 107 54;
+  --c-on-primary-fixed: 215 255 208;
+  --c-on-primary-fixed-variant: 163 246 156;
+  --c-inverse-primary: 13 99 27;
+  --c-secondary: 185 204 181;
+  --c-on-secondary: 15 21 18;
+  --c-secondary-container: 42 54 47;
+  --c-on-secondary-container: 210 229 205;
+  --c-secondary-fixed: 42 54 47;
+  --c-secondary-fixed-dim: 34 45 39;
+  --c-on-secondary-fixed: 210 229 205;
+  --c-on-secondary-fixed-variant: 185 204 181;
+  --c-tertiary: 246 178 107;
+  --c-on-tertiary: 42 22 0;
+  --c-tertiary-container: 90 58 20;
+  --c-on-tertiary-container: 255 224 184;
+  --c-tertiary-fixed: 90 58 20;
+  --c-tertiary-fixed-dim: 63 40 12;
+  --c-on-tertiary-fixed: 255 224 184;
+  --c-on-tertiary-fixed-variant: 246 178 107;
+  --c-error: 255 180 171;
+  --c-on-error: 105 0 5;
+  --c-error-container: 90 26 22;
+  --c-on-error-container: 255 218 214;
+  --c-outline: 127 143 124;
+  --c-outline-variant: 51 64 47;
+  --c-success-container: 31 74 35;
+  --c-on-success-container: 163 246 156;
+  --c-warning-container: 90 58 20;
+  --c-on-warning-container: 246 178 107;
+  --font-display: "Zen Kaku Gothic New", "Inter Tight", sans-serif;
+  --font-body: "Zen Kaku Gothic New", "Noto Sans JP", sans-serif;
+  --radius-sm: 0.5rem; --radius: 1rem; --radius-lg: 1.25rem; --radius-xl: 1.5rem; --radius-2xl: 1.25rem; --radius-3xl: 1.5rem;
+  --chrome-bg: rgb(24 32 25 / 0.78); --chrome-blur: blur(16px); --chrome-border: 1px solid rgb(255 255 255 / 0.10);
+  --nav-inset: 16px; --nav-bottom: 16px; --nav-radius: 9999px; --nav-shadow: 0 16px 40px rgb(0 0 0 / 0.45);
+  --nav-fg: rgb(157 176 154); --nav-active-bg: rgb(163 246 156 / 0.14); --nav-active-fg: rgb(163 246 156); --nav-active-radius: 9999px;
+  --card-border: 1px solid rgb(255 255 255 / 0.08); --card-shadow: 0 1px 0 rgb(255 255 255 / 0.03) inset;
+  --heading-weight: 700; --heading-tracking: -0.01em;
+  color-scheme: dark;
+}
+
+[data-theme="utility"] {
+  --c-background: 255 255 255;
+  --c-on-background: 17 17 17;
+  --c-surface: 255 255 255;
+  --c-surface-bright: 255 255 255;
+  --c-surface-dim: 233 236 234;
+  --c-surface-tint: 15 123 63;
+  --c-surface-variant: 238 240 238;
+  --c-surface-container-lowest: 255 255 255;
+  --c-surface-container-low: 246 247 246;
+  --c-surface-container: 242 244 242;
+  --c-surface-container-high: 234 237 234;
+  --c-surface-container-highest: 228 231 228;
+  --c-on-surface: 17 17 17;
+  --c-on-surface-variant: 102 112 133;
+  --c-inverse-surface: 31 41 55;
+  --c-inverse-on-surface: 249 250 251;
+  --c-primary: 15 123 63;
+  --c-on-primary: 255 255 255;
+  --c-primary-container: 11 92 47;
+  --c-on-primary-container: 223 243 230;
+  --c-primary-fixed: 230 244 236;
+  --c-primary-fixed-dim: 201 232 213;
+  --c-on-primary-fixed: 7 56 28;
+  --c-on-primary-fixed-variant: 11 92 47;
+  --c-inverse-primary: 143 211 168;
+  --c-secondary: 71 84 103;
+  --c-on-secondary: 255 255 255;
+  --c-secondary-container: 242 244 242;
+  --c-on-secondary-container: 52 64 84;
+  --c-secondary-fixed: 234 237 234;
+  --c-secondary-fixed-dim: 208 213 221;
+  --c-on-secondary-fixed: 16 24 40;
+  --c-on-secondary-fixed-variant: 52 64 84;
+  --c-tertiary: 181 71 8;
+  --c-on-tertiary: 255 255 255;
+  --c-tertiary-container: 254 240 230;
+  --c-on-tertiary-container: 122 46 14;
+  --c-tertiary-fixed: 254 240 230;
+  --c-tertiary-fixed-dim: 253 220 195;
+  --c-on-tertiary-fixed: 78 29 6;
+  --c-on-tertiary-fixed-variant: 147 55 13;
+  --c-error: 180 35 24;
+  --c-on-error: 255 255 255;
+  --c-error-container: 254 228 226;
+  --c-on-error-container: 145 32 24;
+  --c-outline: 152 162 179;
+  --c-outline-variant: 228 231 228;
+  --c-success-container: 230 244 236;
+  --c-on-success-container: 15 123 63;
+  --c-warning-container: 254 240 230;
+  --c-on-warning-container: 181 71 8;
+  --font-display: "Inter", "Noto Sans JP", sans-serif;
+  --font-body: "Inter", "Noto Sans JP", sans-serif;
+  --radius-sm: 6px; --radius: 8px; --radius-lg: 8px; --radius-xl: 10px; --radius-2xl: 10px; --radius-3xl: 0px;
+  --chrome-bg: rgb(255 255 255 / 0.96); --chrome-blur: none; --chrome-border: 1px solid rgb(228 231 228);
+  --nav-inset: 0px; --nav-bottom: 0px; --nav-radius: 0; --nav-shadow: none;
+  --nav-fg: rgb(102 112 133); --nav-active-bg: transparent; --nav-active-fg: rgb(15 123 63); --nav-active-radius: 0;
+  --card-border: 1px solid rgb(228 231 228); --card-shadow: none;
+  --heading-weight: 600; --heading-tracking: 0;
+  color-scheme: light;
+}
+
+/* 「端末に合わせる」: 端末がダーク配色のときだけナイトガーデンの値に切り替える */
+@media (prefers-color-scheme: dark) {
+  [data-theme="auto"] {
+  --c-background: 15 21 18;
+  --c-on-background: 236 242 234;
+  --c-surface: 15 21 18;
+  --c-surface-bright: 28 36 32;
+  --c-surface-dim: 10 14 12;
+  --c-surface-tint: 163 246 156;
+  --c-surface-variant: 42 51 45;
+  --c-surface-container-lowest: 24 32 25;
+  --c-surface-container-low: 20 27 23;
+  --c-surface-container: 27 36 32;
+  --c-surface-container-high: 34 45 39;
+  --c-surface-container-highest: 42 54 47;
+  --c-on-surface: 236 242 234;
+  --c-on-surface-variant: 157 176 154;
+  --c-inverse-surface: 236 242 234;
+  --c-inverse-on-surface: 15 21 18;
+  --c-primary: 163 246 156;
+  --c-on-primary: 15 21 18;
+  --c-primary-container: 47 107 54;
+  --c-on-primary-container: 215 255 208;
+  --c-primary-fixed: 31 74 35;
+  --c-primary-fixed-dim: 47 107 54;
+  --c-on-primary-fixed: 215 255 208;
+  --c-on-primary-fixed-variant: 163 246 156;
+  --c-inverse-primary: 13 99 27;
+  --c-secondary: 185 204 181;
+  --c-on-secondary: 15 21 18;
+  --c-secondary-container: 42 54 47;
+  --c-on-secondary-container: 210 229 205;
+  --c-secondary-fixed: 42 54 47;
+  --c-secondary-fixed-dim: 34 45 39;
+  --c-on-secondary-fixed: 210 229 205;
+  --c-on-secondary-fixed-variant: 185 204 181;
+  --c-tertiary: 246 178 107;
+  --c-on-tertiary: 42 22 0;
+  --c-tertiary-container: 90 58 20;
+  --c-on-tertiary-container: 255 224 184;
+  --c-tertiary-fixed: 90 58 20;
+  --c-tertiary-fixed-dim: 63 40 12;
+  --c-on-tertiary-fixed: 255 224 184;
+  --c-on-tertiary-fixed-variant: 246 178 107;
+  --c-error: 255 180 171;
+  --c-on-error: 105 0 5;
+  --c-error-container: 90 26 22;
+  --c-on-error-container: 255 218 214;
+  --c-outline: 127 143 124;
+  --c-outline-variant: 51 64 47;
+  --c-success-container: 31 74 35;
+  --c-on-success-container: 163 246 156;
+  --c-warning-container: 90 58 20;
+  --c-on-warning-container: 246 178 107;
+  --font-display: "Zen Kaku Gothic New", "Inter Tight", sans-serif;
+  --font-body: "Zen Kaku Gothic New", "Noto Sans JP", sans-serif;
+  --radius-sm: 0.5rem; --radius: 1rem; --radius-lg: 1.25rem; --radius-xl: 1.5rem; --radius-2xl: 1.25rem; --radius-3xl: 1.5rem;
+  --chrome-bg: rgb(24 32 25 / 0.78); --chrome-blur: blur(16px); --chrome-border: 1px solid rgb(255 255 255 / 0.10);
+  --nav-inset: 16px; --nav-bottom: 16px; --nav-radius: 9999px; --nav-shadow: 0 16px 40px rgb(0 0 0 / 0.45);
+  --nav-fg: rgb(157 176 154); --nav-active-bg: rgb(163 246 156 / 0.14); --nav-active-fg: rgb(163 246 156); --nav-active-radius: 9999px;
+  --card-border: 1px solid rgb(255 255 255 / 0.08); --card-shadow: 0 1px 0 rgb(255 255 255 / 0.03) inset;
+  --heading-weight: 700; --heading-tracking: -0.01em;
+  color-scheme: dark;
+  }
+}
+
+/* ==========================================================================
+   テーマに追従する基本スタイル
+   ========================================================================== */
+h1, h2, h3 {
+  font-family: var(--font-display);
+  letter-spacing: var(--heading-tracking);
+}
+h1 { font-weight: var(--heading-weight); }
+
+/* カード面: テーマによって罫線（エディトリアル / ユーティリティ）やガラスの縁（ナイト）を付ける */
+.bg-surface-container-lowest {
+  border: var(--card-border);
+  box-shadow: var(--card-shadow);
+}
+
+/* 固定ヘッダー */
+.app-header {
+  background: var(--chrome-bg);
+  backdrop-filter: var(--chrome-blur);
+  -webkit-backdrop-filter: var(--chrome-blur);
+  border-bottom: var(--chrome-border);
+}
+
+/* 固定ボトムナビ（ナイトは浮いたピル、エディトリアル / ユーティリティは罫線付きの平板） */
+.app-nav {
+  position: fixed;
+  left: var(--nav-inset);
+  right: var(--nav-inset);
+  bottom: var(--nav-bottom);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  height: 5rem;
+  background: var(--chrome-bg);
+  backdrop-filter: var(--chrome-blur);
+  -webkit-backdrop-filter: var(--chrome-blur);
+  border-top: var(--chrome-border);
+  border-radius: var(--nav-radius);
+  box-shadow: var(--nav-shadow);
+}
+[data-theme="night"] .app-nav,
+[data-theme="auto"] .app-nav {
+  border: var(--chrome-border);
+}
+.app-nav__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 16px;
+  color: var(--nav-fg);
+  border-radius: var(--nav-active-radius);
+  transition: transform 0.15s ease;
+}
+.app-nav__item:active { transform: scale(0.92); }
+.app-nav__item[aria-current="page"] {
+  background: var(--nav-active-bg);
+  color: var(--nav-active-fg);
+}
+.app-nav__label {
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
 /* Alpine の初期化が終わるまで x-cloak 付き要素を隠す（閉じた状態のちらつき防止） */
 [x-cloak] {
   display: none !important;

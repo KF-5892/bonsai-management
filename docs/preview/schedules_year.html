@@ -1,10 +1,12 @@
 
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-theme="moss">
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="dUsNrTAbDr5c2UkzbmFhFi9dddl7Fm4Qyp0o1ZjVJBEo9GE7tYduM9o0yPImeAm5">
+    <meta name="csrf-token" content="uYQf7C7VufOJekZKC6XXYWu1VZ0GGkNnEY2acI6LF6UzE4bcvCwWqg8qFfPbdfyI">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#f6faf6">
     <title>2026年の年間スケジュール | 盆栽管理</title>
 
     
@@ -13,17 +15,17 @@
     <script defer src="alpine.min.js"></script>
 
     
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+JP:wght@400;500;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="app.css">
 
     
   </head>
   <body
     class="min-h-screen bg-background font-body text-on-background antialiased"
-    hx-headers='{"X-CSRFToken": "dUsNrTAbDr5c2UkzbmFhFi9dddl7Fm4Qyp0o1ZjVJBEo9GE7tYduM9o0yPImeAm5"}'
+    hx-headers='{"X-CSRFToken": "uYQf7C7VufOJekZKC6XXYWu1VZ0GGkNnEY2acI6LF6UzE4bcvCwWqg8qFfPbdfyI"}'
   >
     
-<header class="fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between bg-[#f6faf6]/80 px-4 backdrop-blur-md">
+<header class="app-header fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between px-4">
   <div class="flex items-center gap-3">
     
       <a
@@ -34,32 +36,27 @@
         D
       </a>
     
-    <a href="home.html" class="font-['Inter'] text-xl font-bold text-green-900">盆栽管理</a>
+    <a href="home.html" class="font-headline text-xl font-bold text-on-surface">盆栽管理</a>
   </div>
 
   <div class="flex items-center gap-1">
     
       <a
         href="#"
-        class="rounded-full p-2 transition-colors duration-200 hover:bg-green-50"
+        class="rounded-full p-2 text-on-surface-variant transition-colors duration-200 hover:bg-surface-container-high"
         aria-label="検索"
       >
-        <span class="material-symbols-outlined text-green-800">search</span>
+        <span class="material-symbols-outlined">search</span>
       </a>
-    
-
-    
       
       <a
         href="settings_notifications.html"
-        class="rounded-full p-2 transition-colors duration-200 hover:bg-green-50"
+        class="rounded-full p-2 text-on-surface-variant transition-colors duration-200 hover:bg-surface-container-high"
         aria-label="通知設定"
         title="通知設定"
       >
-        <span class="material-symbols-outlined text-green-800">notifications</span>
+        <span class="material-symbols-outlined">notifications</span>
       </a>
-    
-
     
   </div>
 </header>
@@ -115,7 +112,7 @@
             <div class="flex items-center justify-between">
               <span class="text-lg font-bold text-on-surface">2月</span>
               <span class="text-sm font-medium text-on-surface-variant">
-                0 / 1 件完了
+                0 / 2 件完了
               </span>
             </div>
 
@@ -126,7 +123,7 @@
               <div class="mt-2 flex flex-wrap gap-1">
                 
                   <span class="rounded-full bg-surface-container-high px-2 py-0.5 text-[10px] font-bold text-on-surface-variant">
-                    植え替え 1
+                    植え替え 2
                   </span>
                 
               </div>
@@ -140,7 +137,7 @@
             <div class="flex items-center justify-between">
               <span class="text-lg font-bold text-on-surface">3月</span>
               <span class="text-sm font-medium text-on-surface-variant">
-                0 / 4 件完了
+                0 / 3 件完了
               </span>
             </div>
 
@@ -151,7 +148,7 @@
               <div class="mt-2 flex flex-wrap gap-1">
                 
                   <span class="rounded-full bg-surface-container-high px-2 py-0.5 text-[10px] font-bold text-on-surface-variant">
-                    植え替え 4
+                    植え替え 3
                   </span>
                 
               </div>
@@ -176,7 +173,11 @@
               <div class="mt-2 flex flex-wrap gap-1">
                 
                   <span class="rounded-full bg-surface-container-high px-2 py-0.5 text-[10px] font-bold text-on-surface-variant">
-                    施肥 3
+                    施肥 2
+                  </span>
+                
+                  <span class="rounded-full bg-surface-container-high px-2 py-0.5 text-[10px] font-bold text-on-surface-variant">
+                    剪定 1
                   </span>
                 
                   <span class="rounded-full bg-surface-container-high px-2 py-0.5 text-[10px] font-bold text-on-surface-variant">
@@ -234,7 +235,7 @@
               <div class="mt-2 flex flex-wrap gap-1">
                 
                   <span class="rounded-full bg-surface-container-high px-2 py-0.5 text-[10px] font-bold text-on-surface-variant">
-                    剪定 2
+                    剪定 1
                   </span>
                 
                   <span class="rounded-full bg-surface-container-high px-2 py-0.5 text-[10px] font-bold text-on-surface-variant">
@@ -243,6 +244,10 @@
                 
                   <span class="rounded-full bg-surface-container-high px-2 py-0.5 text-[10px] font-bold text-on-surface-variant">
                     病害虫 1
+                  </span>
+                
+                  <span class="rounded-full bg-surface-container-high px-2 py-0.5 text-[10px] font-bold text-on-surface-variant">
+                    葉刈り 1
                   </span>
                 
               </div>
@@ -256,7 +261,7 @@
             <div class="flex items-center justify-between">
               <span class="text-lg font-bold text-on-surface">7月</span>
               <span class="text-sm font-medium text-on-surface-variant">
-                0 / 1 件完了
+                0 / 2 件完了
               </span>
             </div>
 
@@ -268,6 +273,10 @@
                 
                   <span class="rounded-full bg-surface-container-high px-2 py-0.5 text-[10px] font-bold text-on-surface-variant">
                     暑さ対策 1
+                  </span>
+                
+                  <span class="rounded-full bg-surface-container-high px-2 py-0.5 text-[10px] font-bold text-on-surface-variant">
+                    葉水 1
                   </span>
                 
               </div>
@@ -331,7 +340,7 @@
             <div class="flex items-center justify-between">
               <span class="text-lg font-bold text-on-surface">10月</span>
               <span class="text-sm font-medium text-on-surface-variant">
-                0 / 3 件完了
+                0 / 2 件完了
               </span>
             </div>
 
@@ -342,44 +351,7 @@
               <div class="mt-2 flex flex-wrap gap-1">
                 
                   <span class="rounded-full bg-surface-container-high px-2 py-0.5 text-[10px] font-bold text-on-surface-variant">
-                    施肥 2
-                  </span>
-                
-                  <span class="rounded-full bg-surface-container-high px-2 py-0.5 text-[10px] font-bold text-on-surface-variant">
-                    鑑賞 1
-                  </span>
-                
-              </div>
-            
-          </a>
-        </li>
-      
-        <li>
-          <a href="schedules.html"
-             class="block rounded-xl bg-surface-container-lowest p-4 ring-2 ring-primary">
-            <div class="flex items-center justify-between">
-              <span class="text-lg font-bold text-on-surface">11月</span>
-              <span class="text-sm font-medium text-on-surface-variant">
-                1 / 6 件完了
-              </span>
-            </div>
-
-            
-              <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-surface-container-high">
-                <div class="h-full rounded-full bg-primary" style="width: 17%"></div>
-              </div>
-              <div class="mt-2 flex flex-wrap gap-1">
-                
-                  <span class="rounded-full bg-surface-container-high px-2 py-0.5 text-[10px] font-bold text-on-surface-variant">
-                    葉刈り 3
-                  </span>
-                
-                  <span class="rounded-full bg-surface-container-high px-2 py-0.5 text-[10px] font-bold text-on-surface-variant">
                     施肥 1
-                  </span>
-                
-                  <span class="rounded-full bg-surface-container-high px-2 py-0.5 text-[10px] font-bold text-on-surface-variant">
-                    潅水 1
                   </span>
                 
                   <span class="rounded-full bg-surface-container-high px-2 py-0.5 text-[10px] font-bold text-on-surface-variant">
@@ -395,9 +367,9 @@
           <a href="schedules.html"
              class="block rounded-xl bg-surface-container-lowest p-4 ">
             <div class="flex items-center justify-between">
-              <span class="text-lg font-bold text-on-surface">12月</span>
+              <span class="text-lg font-bold text-on-surface">11月</span>
               <span class="text-sm font-medium text-on-surface-variant">
-                0 / 2 件完了
+                0 / 3 件完了
               </span>
             </div>
 
@@ -406,6 +378,43 @@
                 <div class="h-full rounded-full bg-primary" style="width: 0%"></div>
               </div>
               <div class="mt-2 flex flex-wrap gap-1">
+                
+                  <span class="rounded-full bg-surface-container-high px-2 py-0.5 text-[10px] font-bold text-on-surface-variant">
+                    葉刈り 2
+                  </span>
+                
+                  <span class="rounded-full bg-surface-container-high px-2 py-0.5 text-[10px] font-bold text-on-surface-variant">
+                    鑑賞 1
+                  </span>
+                
+              </div>
+            
+          </a>
+        </li>
+      
+        <li>
+          <a href="schedules.html"
+             class="block rounded-xl bg-surface-container-lowest p-4 ring-2 ring-primary">
+            <div class="flex items-center justify-between">
+              <span class="text-lg font-bold text-on-surface">12月</span>
+              <span class="text-sm font-medium text-on-surface-variant">
+                1 / 4 件完了
+              </span>
+            </div>
+
+            
+              <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-surface-container-high">
+                <div class="h-full rounded-full bg-primary" style="width: 25%"></div>
+              </div>
+              <div class="mt-2 flex flex-wrap gap-1">
+                
+                  <span class="rounded-full bg-surface-container-high px-2 py-0.5 text-[10px] font-bold text-on-surface-variant">
+                    施肥 1
+                  </span>
+                
+                  <span class="rounded-full bg-surface-container-high px-2 py-0.5 text-[10px] font-bold text-on-surface-variant">
+                    潅水 1
+                  </span>
                 
                   <span class="rounded-full bg-surface-container-high px-2 py-0.5 text-[10px] font-bold text-on-surface-variant">
                     針金かけ 1
@@ -427,41 +436,38 @@
 
     
 
-  <nav
-    class="fixed inset-x-0 bottom-0 z-50 flex h-20 items-center justify-around rounded-t-3xl bg-[#f6faf6]/80 shadow-[0_-4px_16px_rgba(24,29,26,0.08)] backdrop-blur-md"
-    aria-label="メインナビゲーション"
-  >
+  <nav class="app-nav" aria-label="メインナビゲーション">
     <a
       href="home.html"
-      class="flex flex-col items-center justify-center px-4 py-1 transition-transform active:scale-90 text-slate-500 hover:opacity-80"
+      class="app-nav__item"
       
     >
       <span class="material-symbols-outlined" aria-hidden="true" >home</span>
-      <span class="font-['Inter'] text-[10px] font-bold uppercase tracking-wider">ホーム</span>
+      <span class="app-nav__label">ホーム</span>
     </a>
     <a
       href="schedules.html"
-      class="flex flex-col items-center justify-center px-4 py-1 transition-transform active:scale-90 scale-95 rounded-full bg-[#a3f69c] text-green-900"
+      class="app-nav__item"
       aria-current="page"
     >
       <span class="material-symbols-outlined" aria-hidden="true" style="font-variation-settings: 'FILL' 1;">calendar_month</span>
-      <span class="font-['Inter'] text-[10px] font-bold uppercase tracking-wider">スケジュール</span>
+      <span class="app-nav__label">スケジュール</span>
     </a>
     <a
       href="logs.html"
-      class="flex flex-col items-center justify-center px-4 py-1 transition-transform active:scale-90 text-slate-500 hover:opacity-80"
+      class="app-nav__item"
       
     >
       <span class="material-symbols-outlined" aria-hidden="true" >edit_note</span>
-      <span class="font-['Inter'] text-[10px] font-bold uppercase tracking-wider">ログ記録</span>
+      <span class="app-nav__label">ログ記録</span>
     </a>
     <a
       href="articles.html"
-      class="flex flex-col items-center justify-center px-4 py-1 transition-transform active:scale-90 text-slate-500 hover:opacity-80"
+      class="app-nav__item"
       
     >
       <span class="material-symbols-outlined" aria-hidden="true" >auto_stories</span>
-      <span class="font-['Inter'] text-[10px] font-bold uppercase tracking-wider">お役立ち</span>
+      <span class="app-nav__label">お役立ち</span>
     </a>
   </nav>
 

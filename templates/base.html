@@ -1,10 +1,12 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-theme="{{ theme.key }}">
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token }}">
+    <meta name="color-scheme" content="{{ theme.color_scheme }}">
+    <meta name="theme-color" content="{{ theme.theme_color }}">
     <title>{% block title %}盆栽管理{% endblock %}</title>
 
     {# Tailwind はビルド済み CSS を配信する（設定は tailwind.config.js、再生成は `npm run build`） #}
@@ -12,8 +14,8 @@
     <script src="{% static 'js/htmx.min.js' %}"></script>
     <script defer src="{% static 'js/alpine.min.js' %}"></script>
 
-    {# Inter + Noto Sans JP + Material Symbols（FILL 軸付き＝アクティブ時の塗りつぶしアイコン対応） #}
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    {# テーマごとのフォント + Material Symbols（FILL 軸付き＝アクティブ時の塗りつぶしアイコン対応）。URL は apps/common/themes.py #}
+    <link href="{{ theme.font_url }}" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'css/app.css' %}">
 
     {% block extra_head %}{% endblock %}

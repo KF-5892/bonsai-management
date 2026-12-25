@@ -1,10 +1,12 @@
 
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-theme="moss">
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="5iEcrsnLbzKWC2r4Le2LSLIHuLSu6NfmqNcN1y6vhJj8JOLC3QAYZCXuPnfJF1xB">
+    <meta name="csrf-token" content="vHEyS1kfmiraFHatcqhqRQCGhSaPSOjaFHQtX7j5x9x05rmV5WQpjag518ZkpJ4v">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#f6faf6">
     <title>盆栽を登録 | 盆栽管理</title>
 
     
@@ -13,17 +15,17 @@
     <script defer src="alpine.min.js"></script>
 
     
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+JP:wght@400;500;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="app.css">
 
     
   </head>
   <body
     class="min-h-screen bg-background font-body text-on-background antialiased"
-    hx-headers='{"X-CSRFToken": "5iEcrsnLbzKWC2r4Le2LSLIHuLSu6NfmqNcN1y6vhJj8JOLC3QAYZCXuPnfJF1xB"}'
+    hx-headers='{"X-CSRFToken": "vHEyS1kfmiraFHatcqhqRQCGhSaPSOjaFHQtX7j5x9x05rmV5WQpjag518ZkpJ4v"}'
   >
     
-<header class="fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between bg-[#f6faf6]/80 px-4 backdrop-blur-md">
+<header class="app-header fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between px-4">
   <div class="flex items-center gap-3">
     
       <a
@@ -34,32 +36,27 @@
         D
       </a>
     
-    <a href="home.html" class="font-['Inter'] text-xl font-bold text-green-900">盆栽管理</a>
+    <a href="home.html" class="font-headline text-xl font-bold text-on-surface">盆栽管理</a>
   </div>
 
   <div class="flex items-center gap-1">
     
       <a
         href="#"
-        class="rounded-full p-2 transition-colors duration-200 hover:bg-green-50"
+        class="rounded-full p-2 text-on-surface-variant transition-colors duration-200 hover:bg-surface-container-high"
         aria-label="検索"
       >
-        <span class="material-symbols-outlined text-green-800">search</span>
+        <span class="material-symbols-outlined">search</span>
       </a>
-    
-
-    
       
       <a
         href="settings_notifications.html"
-        class="rounded-full p-2 transition-colors duration-200 hover:bg-green-50"
+        class="rounded-full p-2 text-on-surface-variant transition-colors duration-200 hover:bg-surface-container-high"
         aria-label="通知設定"
         title="通知設定"
       >
-        <span class="material-symbols-outlined text-green-800">notifications</span>
+        <span class="material-symbols-outlined">notifications</span>
       </a>
-    
-
     
   </div>
 </header>
@@ -79,7 +76,7 @@
       
     </header>
     <form method="post" enctype="multipart/form-data" class="space-y-4 rounded-xl bg-surface-container-lowest p-4">
-      <input type="hidden" name="csrfmiddlewaretoken" value="5iEcrsnLbzKWC2r4Le2LSLIHuLSu6NfmqNcN1y6vhJj8JOLC3QAYZCXuPnfJF1xB">
+      <input type="hidden" name="csrfmiddlewaretoken" value="vHEyS1kfmiraFHatcqhqRQCGhSaPSOjaFHQtX7j5x9x05rmV5WQpjag518ZkpJ4v">
       
 
 
@@ -110,17 +107,31 @@
 
   <option value="01900000-0000-7000-8000-000000000005">ケヤキ</option>
 
+  <option value="01900000-0000-7000-8000-000000000010">サツキ</option>
+
+  <option value="01900000-0000-7000-8000-000000000011">サルスベリ</option>
+
+  <option value="01900000-0000-7000-8000-000000000012">ピラカンサ</option>
+
   <option value="01900000-0000-7000-8000-000000000002">五葉松</option>
 
   <option value="01900000-0000-7000-8000-000000000008">姫りんご</option>
+
+  <option value="01900000-0000-7000-8000-000000000013">山茶花</option>
 
   <option value="01900000-0000-7000-8000-000000000006">桜</option>
 
   <option value="01900000-0000-7000-8000-000000000007">梅</option>
 
+  <option value="01900000-0000-7000-8000-000000000014">椿</option>
+
   <option value="01900000-0000-7000-8000-000000000004">楓</option>
 
   <option value="01900000-0000-7000-8000-000000000003">真柏</option>
+
+  <option value="01900000-0000-7000-8000-000000000009">藤</option>
+
+  <option value="01900000-0000-7000-8000-000000000015">蝋梅</option>
 
   <option value="01900000-0000-7000-8000-000000000001">黒松</option>
 
@@ -180,12 +191,12 @@
       
         <label for="id_tags_0"
                class="flex cursor-pointer items-center gap-3 rounded-lg bg-surface-container-low px-3 py-2.5 text-sm text-on-surface">
-          <input type="checkbox" name="tags" value="06ae9472-268e-7f0c-8000-bbc3b8e371bd" class="h-5 w-5 rounded-sm border-outline-variant text-primary focus:ring-primary" id="id_tags_0"><span>ベランダ</span>
+          <input type="checkbox" name="tags" value="06b2e7e6-318b-7daf-8000-9ade76feec25" class="h-5 w-5 rounded-sm border-outline-variant text-primary focus:ring-primary" id="id_tags_0"><span>ベランダ</span>
         </label>
       
         <label for="id_tags_1"
                class="flex cursor-pointer items-center gap-3 rounded-lg bg-surface-container-low px-3 py-2.5 text-sm text-on-surface">
-          <input type="checkbox" name="tags" value="06ae9472-2697-7a08-8000-493902981b18" class="h-5 w-5 rounded-sm border-outline-variant text-primary focus:ring-primary" id="id_tags_1"><span>棚上</span>
+          <input type="checkbox" name="tags" value="06b2e7e6-3192-74d1-8000-02cda89b1459" class="h-5 w-5 rounded-sm border-outline-variant text-primary focus:ring-primary" id="id_tags_1"><span>棚上</span>
         </label>
       
     </div>
@@ -226,41 +237,38 @@
 
     
 
-  <nav
-    class="fixed inset-x-0 bottom-0 z-50 flex h-20 items-center justify-around rounded-t-3xl bg-[#f6faf6]/80 shadow-[0_-4px_16px_rgba(24,29,26,0.08)] backdrop-blur-md"
-    aria-label="メインナビゲーション"
-  >
+  <nav class="app-nav" aria-label="メインナビゲーション">
     <a
       href="home.html"
-      class="flex flex-col items-center justify-center px-4 py-1 transition-transform active:scale-90 scale-95 rounded-full bg-[#a3f69c] text-green-900"
+      class="app-nav__item"
       aria-current="page"
     >
       <span class="material-symbols-outlined" aria-hidden="true" style="font-variation-settings: 'FILL' 1;">home</span>
-      <span class="font-['Inter'] text-[10px] font-bold uppercase tracking-wider">ホーム</span>
+      <span class="app-nav__label">ホーム</span>
     </a>
     <a
       href="schedules.html"
-      class="flex flex-col items-center justify-center px-4 py-1 transition-transform active:scale-90 text-slate-500 hover:opacity-80"
+      class="app-nav__item"
       
     >
       <span class="material-symbols-outlined" aria-hidden="true" >calendar_month</span>
-      <span class="font-['Inter'] text-[10px] font-bold uppercase tracking-wider">スケジュール</span>
+      <span class="app-nav__label">スケジュール</span>
     </a>
     <a
       href="logs.html"
-      class="flex flex-col items-center justify-center px-4 py-1 transition-transform active:scale-90 text-slate-500 hover:opacity-80"
+      class="app-nav__item"
       
     >
       <span class="material-symbols-outlined" aria-hidden="true" >edit_note</span>
-      <span class="font-['Inter'] text-[10px] font-bold uppercase tracking-wider">ログ記録</span>
+      <span class="app-nav__label">ログ記録</span>
     </a>
     <a
       href="articles.html"
-      class="flex flex-col items-center justify-center px-4 py-1 transition-transform active:scale-90 text-slate-500 hover:opacity-80"
+      class="app-nav__item"
       
     >
       <span class="material-symbols-outlined" aria-hidden="true" >auto_stories</span>
-      <span class="font-['Inter'] text-[10px] font-bold uppercase tracking-wider">お役立ち</span>
+      <span class="app-nav__label">お役立ち</span>
     </a>
   </nav>
 

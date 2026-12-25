@@ -401,6 +401,11 @@ def main() -> None:
         "/?view=species": "home_species.html",
         "/?view=tag": "home_tag.html",
         "/?range=week": "home_week.html",
+        # テーマ（設定 > テーマ）: ホームを各テーマで書き出す
+        "/?theme=editorial": "home_theme_editorial.html",
+        "/?theme=night": "home_theme_night.html",
+        "/?theme=utility": "home_theme_utility.html",
+        "/settings/theme/": "settings_theme.html",
         "/schedules/": "schedules.html",
         "/schedules/year/": "schedules_year.html",
         "/schedules/review/": "schedules_review.html",
@@ -614,6 +619,10 @@ def write_gallery(rendered, plants, all_species) -> None:
       {link("home_species.html", "マイ盆栽 — 品種別グルーピング")}
       {link("home_tag.html", "マイ盆栽 — タグ別グルーピング")}
       {link("home_week.html", "やること — 今週の期間切替")}
+      {link("home_theme_editorial.html", "テーマ — 和のエディトリアル")}
+      {link("home_theme_night.html", "テーマ — ナイトガーデン")}
+      {link("home_theme_utility.html", "テーマ — ユーティリティ")}
+      {link("settings_theme.html", "設定 — テーマの選択")}
     </ul>
   </section>
 

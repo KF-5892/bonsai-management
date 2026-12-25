@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="ja" data-theme="moss">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="4qnlLYmFWzo4jBLRV8Gi9X9iO73KNcpReqzgQ4lv7quUJlXjOEfhBhNHynSfk7ac">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#f6faf6">
+    <title>山茶花 | 品種マスタ</title>
+
+    
+    <link rel="stylesheet" href="tailwind.css">
+    <script src="htmx.min.js"></script>
+    <script defer src="alpine.min.js"></script>
+
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+JP:wght@400;500;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="app.css">
+
+    
+  </head>
+  <body
+    class="min-h-screen bg-background font-body text-on-background antialiased"
+    hx-headers='{"X-CSRFToken": "4qnlLYmFWzo4jBLRV8Gi9X9iO73KNcpReqzgQ4lv7quUJlXjOEfhBhNHynSfk7ac"}'
+  >
+    
+<header class="app-header fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between px-4">
+  <div class="flex items-center gap-3">
+    
+      <a
+        href="settings.html"
+        class="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-secondary-fixed text-base font-bold text-on-secondary-fixed"
+        aria-label="アカウント"
+      >
+        D
+      </a>
+    
+    <a href="home.html" class="font-headline text-xl font-bold text-on-surface">盆栽管理</a>
+  </div>
+
+  <div class="flex items-center gap-1">
+    
+      <a
+        href="#"
+        class="rounded-full p-2 text-on-surface-variant transition-colors duration-200 hover:bg-surface-container-high"
+        aria-label="検索"
+      >
+        <span class="material-symbols-outlined">search</span>
+      </a>
+      
+      <a
+        href="settings_notifications.html"
+        class="rounded-full p-2 text-on-surface-variant transition-colors duration-200 hover:bg-surface-container-high"
+        aria-label="通知設定"
+        title="通知設定"
+      >
+        <span class="material-symbols-outlined">notifications</span>
+      </a>
+    
+  </div>
+</header>
+
+
+    
+    <main class="mx-auto w-full max-w-screen-md px-4 pt-20 pb-32">
+      
+
+      
+  <div class="space-y-4">
+    <header class="rounded-xl bg-surface-container-lowest p-4">
+      <p class="text-xs font-bold uppercase tracking-wider text-primary">品種ガイド</p>
+      <h1 class="text-xl font-bold text-on-surface">山茶花</h1>
+      <p class="mt-0.5 text-sm text-on-surface-variant">
+        花物
+        ・<i>Camellia sasanqua</i>
+      </p>
+      
+        <p class="mt-3 whitespace-pre-line text-sm text-on-surface">晩秋から初冬に咲く花物。椿より早く咲き、花びらが1枚ずつ散る。</p>
+      
+    </header>
+
+    
+      <section class="rounded-xl bg-surface-container-lowest p-4">
+        <h2 class="mb-1 text-sm font-bold text-on-surface-variant">見ごろ</h2>
+        <p class="mb-3 text-xs text-on-surface-variant">関東〜九州の平野部を基準にした目安です。</p>
+        <ul class="space-y-2">
+          
+            <li class="text-sm text-on-surface">
+              <span class="mr-1 rounded-full bg-secondary-container px-2 py-0.5 text-xs font-bold text-on-secondary-container">花</span>
+              <span class="font-bold">11月上旬〜12月下旬</span>
+              <span class="block text-on-surface-variant">椿より早く、晩秋から初冬に咲く。</span>
+            </li>
+          
+        </ul>
+      </section>
+    
+
+    <section class="rounded-xl bg-surface-container-lowest p-4">
+      <h2 class="mb-3 text-sm font-bold text-on-surface-variant">月別作業カレンダー</h2>
+      
+        <p class="text-sm text-on-surface-variant">登録された作業はありません。</p>
+      
+    </section>
+
+    
+
+    
+  </div>
+
+    </main>
+
+    
+
+  <nav class="app-nav" aria-label="メインナビゲーション">
+    <a
+      href="home.html"
+      class="app-nav__item"
+      aria-current="page"
+    >
+      <span class="material-symbols-outlined" aria-hidden="true" style="font-variation-settings: 'FILL' 1;">home</span>
+      <span class="app-nav__label">ホーム</span>
+    </a>
+    <a
+      href="schedules.html"
+      class="app-nav__item"
+      
+    >
+      <span class="material-symbols-outlined" aria-hidden="true" >calendar_month</span>
+      <span class="app-nav__label">スケジュール</span>
+    </a>
+    <a
+      href="logs.html"
+      class="app-nav__item"
+      
+    >
+      <span class="material-symbols-outlined" aria-hidden="true" >edit_note</span>
+      <span class="app-nav__label">ログ記録</span>
+    </a>
+    <a
+      href="articles.html"
+      class="app-nav__item"
+      
+    >
+      <span class="material-symbols-outlined" aria-hidden="true" >auto_stories</span>
+      <span class="app-nav__label">お役立ち</span>
+    </a>
+  </nav>
+
+
+
+    
+  </body>
+</html>
