@@ -42,30 +42,38 @@
       </header>
 
       <div id="todos-body" x-show="open" x-cloak>
-      {# 期間切替（今月 / 今週 / カスタム期間） #}
-      <div class="mb-3 flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
-        <a href="?range=month{% if q %}&amp;q={{ q|urlencode }}{% endif %}{% if status_filter %}&amp;status={{ status_filter }}{% endif %}{% if viewing_scope == 'all' %}&amp;viewing=all{% endif %}"
-           class="flex-none rounded-full px-4 py-2 text-sm font-bold {% if range_mode == 'month' %}bg-primary text-on-primary shadow-sm{% else %}bg-surface-container-high text-on-surface-variant{% endif %}">今月</a>
-        <a href="?range=week{% if q %}&amp;q={{ q|urlencode }}{% endif %}{% if status_filter %}&amp;status={{ status_filter }}{% endif %}{% if viewing_scope == 'all' %}&amp;viewing=all{% endif %}"
-           class="flex-none rounded-full px-4 py-2 text-sm font-bold {% if range_mode == 'week' %}bg-primary text-on-primary shadow-sm{% else %}bg-surface-container-high text-on-surface-variant{% endif %}">今週</a>
-        <details class="flex-none" {% if range_mode == "custom" %}open{% endif %}>
-          <summary class="cursor-pointer list-none rounded-full px-4 py-2 text-sm font-bold {% if range_mode == 'custom' %}bg-primary text-on-primary shadow-sm{% else %}bg-surface-container-high text-on-surface-variant{% endif %}">
+      {# 期間切替（今月 / 今週 / カスタム期間）。日付フォームは横スクロールの行に入れず、下に独立して開く #}
+      <div class="mb-3" x-data="{ periodOpen: {% if range_mode == 'custom' %}true{% else %}false{% endif %} }">
+        <div class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide">
+          <a href="?range=month{% if q %}&amp;q={{ q|urlencode }}{% endif %}{% if status_filter %}&amp;status={{ status_filter }}{% endif %}{% if viewing_scope == 'all' %}&amp;viewing=all{% endif %}"
+             class="flex-none rounded-full px-4 py-2 text-sm font-bold {% if range_mode == 'month' %}bg-primary text-on-primary shadow-sm{% else %}bg-surface-container-high text-on-surface-variant{% endif %}">今月</a>
+          <a href="?range=week{% if q %}&amp;q={{ q|urlencode }}{% endif %}{% if status_filter %}&amp;status={{ status_filter }}{% endif %}{% if viewing_scope == 'all' %}&amp;viewing=all{% endif %}"
+             class="flex-none rounded-full px-4 py-2 text-sm font-bold {% if range_mode == 'week' %}bg-primary text-on-primary shadow-sm{% else %}bg-surface-container-high text-on-surface-variant{% endif %}">今週</a>
+          <button type="button" @click="periodOpen = !periodOpen" :aria-expanded="periodOpen" aria-controls="custom-period"
+                  class="flex flex-none items-center gap-0.5 rounded-full py-2 pl-4 pr-3 text-sm font-bold {% if range_mode == 'custom' %}bg-primary text-on-primary shadow-sm{% else %}bg-surface-container-high text-on-surface-variant{% endif %}">
             カスタム期間
-          </summary>
-          <form method="get" class="mt-2 flex flex-wrap items-end gap-2 rounded-xl bg-surface-container-lowest p-3">
-            <input type="hidden" name="range" value="custom">
-            {% if viewing_scope == "all" %}<input type="hidden" name="viewing" value="all">{% endif %}
-            <label class="text-xs font-bold text-on-surface-variant">開始
+            <span class="material-symbols-outlined !text-xl !leading-none transition-transform" :class="periodOpen ? 'rotate-180' : ''"
+                  aria-hidden="true">expand_more</span>
+          </button>
+        </div>
+        <form method="get" id="custom-period" x-show="periodOpen" x-cloak
+              class="mt-2 rounded-xl bg-surface-container-lowest p-4">
+          <input type="hidden" name="range" value="custom">
+          {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+          {% if status_filter %}<input type="hidden" name="status" value="{{ status_filter }}">{% endif %}
+          {% if viewing_scope == "all" %}<input type="hidden" name="viewing" value="all">{% endif %}
+          <div class="grid gap-3 min-[360px]:grid-cols-2">
+            <label class="block min-w-0 text-xs font-bold text-on-surface-variant">開始日
               <input type="date" name="from" value="{{ range_start|date:'Y-m-d' }}"
-                     class="mt-1 block rounded-md border border-outline-variant px-2 py-1.5 text-sm">
+                     class="mt-1 block w-full min-w-0 rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2 text-sm text-on-surface">
             </label>
-            <label class="text-xs font-bold text-on-surface-variant">終了
+            <label class="block min-w-0 text-xs font-bold text-on-surface-variant">終了日
               <input type="date" name="to" value="{{ range_end|date:'Y-m-d' }}"
-                     class="mt-1 block rounded-md border border-outline-variant px-2 py-1.5 text-sm">
+                     class="mt-1 block w-full min-w-0 rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2 text-sm text-on-surface">
             </label>
-            <button type="submit" class="rounded-full bg-primary px-4 py-2 text-sm font-bold text-on-primary">表示</button>
-          </form>
-        </details>
+          </div>
+          <button type="submit" class="mt-3 rounded-full bg-primary px-5 py-2 text-sm font-bold text-on-primary">表示</button>
+        </form>
       </div>
 
       {% if todos %}

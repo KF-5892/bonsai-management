@@ -76,3 +76,33 @@ def test_home_group_header_links_to_bulk_log(client, user, bonsai_species):
     html = res.content.decode()
     assert "この2鉢に一括記録" in html
     assert f"bonsai={first.pk}" in html and f"bonsai={second.pk}" in html
+
+
+def test_custom_period_form_is_outside_scrolling_chip_row(client, user, bonsai_species):
+    """日付フォームは横スクロールの行に入れない（ボタンが縦に伸び、終了日が切れるため）。"""
+    BonsaiPlant.objects.create(user=user, species=bonsai_species, name="黒松 太郎")
+    client.force_login(user)
+
+    html = client.get(reverse("bonsai:home")).content.decode()
+    toggle = html.index('aria-controls="custom-period"')
+    form = html.index('id="custom-period"')
+    assert "</div>" in html[toggle:form]  # ボタンの行が閉じてからフォームが始まる
+    assert "periodOpen: false" in html
+
+    html = client.get(
+        reverse("bonsai:home"), {"range": "custom", "from": "2026-12-01", "to": "2026-12-31"}
+    ).content.decode()
+    assert "periodOpen: true" in html
+    assert 'name="from" value="2026-12-01"' in html
+    assert 'name="to" value="2026-12-31"' in html
+
+
+def test_custom_period_form_keeps_plant_filters(client, user, bonsai_species):
+    """期間を指定しても、マイ盆栽の検索語と状態の絞り込みを引き継ぐ。"""
+    BonsaiPlant.objects.create(user=user, species=bonsai_species, name="黒松 太郎")
+    client.force_login(user)
+    html = client.get(reverse("bonsai:home"), {"q": "黒松", "status": "good"}).content.decode()
+    start = html.index('id="custom-period"')
+    form = html[start : html.index("</form>", start)]
+    assert '<input type="hidden" name="q" value="黒松">' in form
+    assert '<input type="hidden" name="status" value="good">' in form

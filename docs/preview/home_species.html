@@ -4,7 +4,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="bW9uLFXMwb4u3ciEbyOzri1sMysWfQpjFRos9JKiOfF2IiW8zUSHvfM2GX9mtSed">
+    <meta name="csrf-token" content="zJcyfp6w6LSexSQqua8U3DssW58uZ88u0nUZB7BaJZrsy7kJBnz0DovlAr5XICOm">
     <meta name="color-scheme" content="light">
     <meta name="theme-color" content="#f6faf6">
     <title>ホーム | 盆栽管理</title>
@@ -22,7 +22,7 @@
   </head>
   <body
     class="min-h-screen bg-background font-body text-on-background antialiased"
-    hx-headers='{"X-CSRFToken": "bW9uLFXMwb4u3ciEbyOzri1sMysWfQpjFRos9JKiOfF2IiW8zUSHvfM2GX9mtSed"}'
+    hx-headers='{"X-CSRFToken": "zJcyfp6w6LSexSQqua8U3DssW58uZ88u0nUZB7BaJZrsy7kJBnz0DovlAr5XICOm"}'
   >
     
 <header class="app-header fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between px-4">
@@ -106,29 +106,37 @@
 
       <div id="todos-body" x-show="open" x-cloak>
       
-      <div class="mb-3 flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
-        <a href="home.html"
-           class="flex-none rounded-full px-4 py-2 text-sm font-bold bg-primary text-on-primary shadow-sm">今月</a>
-        <a href="home_week.html"
-           class="flex-none rounded-full px-4 py-2 text-sm font-bold bg-surface-container-high text-on-surface-variant">今週</a>
-        <details class="flex-none" >
-          <summary class="cursor-pointer list-none rounded-full px-4 py-2 text-sm font-bold bg-surface-container-high text-on-surface-variant">
+      <div class="mb-3" x-data="{ periodOpen: false }">
+        <div class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide">
+          <a href="home.html"
+             class="flex-none rounded-full px-4 py-2 text-sm font-bold bg-primary text-on-primary shadow-sm">今月</a>
+          <a href="home_week.html"
+             class="flex-none rounded-full px-4 py-2 text-sm font-bold bg-surface-container-high text-on-surface-variant">今週</a>
+          <button type="button" @click="periodOpen = !periodOpen" :aria-expanded="periodOpen" aria-controls="custom-period"
+                  class="flex flex-none items-center gap-0.5 rounded-full py-2 pl-4 pr-3 text-sm font-bold bg-surface-container-high text-on-surface-variant">
             カスタム期間
-          </summary>
-          <form method="get" class="mt-2 flex flex-wrap items-end gap-2 rounded-xl bg-surface-container-lowest p-3">
-            <input type="hidden" name="range" value="custom">
-            
-            <label class="text-xs font-bold text-on-surface-variant">開始
+            <span class="material-symbols-outlined !text-xl !leading-none transition-transform" :class="periodOpen ? 'rotate-180' : ''"
+                  aria-hidden="true">expand_more</span>
+          </button>
+        </div>
+        <form method="get" id="custom-period" x-show="periodOpen" x-cloak
+              class="mt-2 rounded-xl bg-surface-container-lowest p-4">
+          <input type="hidden" name="range" value="custom">
+          
+          
+          
+          <div class="grid gap-3 min-[360px]:grid-cols-2">
+            <label class="block min-w-0 text-xs font-bold text-on-surface-variant">開始日
               <input type="date" name="from" value=""
-                     class="mt-1 block rounded-md border border-outline-variant px-2 py-1.5 text-sm">
+                     class="mt-1 block w-full min-w-0 rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2 text-sm text-on-surface">
             </label>
-            <label class="text-xs font-bold text-on-surface-variant">終了
+            <label class="block min-w-0 text-xs font-bold text-on-surface-variant">終了日
               <input type="date" name="to" value=""
-                     class="mt-1 block rounded-md border border-outline-variant px-2 py-1.5 text-sm">
+                     class="mt-1 block w-full min-w-0 rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2 text-sm text-on-surface">
             </label>
-            <button type="submit" class="rounded-full bg-primary px-4 py-2 text-sm font-bold text-on-primary">表示</button>
-          </form>
-        </details>
+          </div>
+          <button type="submit" class="mt-3 rounded-full bg-primary px-5 py-2 text-sm font-bold text-on-primary">表示</button>
+        </form>
       </div>
 
       
@@ -151,7 +159,7 @@
                   
                     <form method="post"
                           action="#">
-                      <input type="hidden" name="csrfmiddlewaretoken" value="bW9uLFXMwb4u3ciEbyOzri1sMysWfQpjFRos9JKiOfF2IiW8zUSHvfM2GX9mtSed">
+                      <input type="hidden" name="csrfmiddlewaretoken" value="zJcyfp6w6LSexSQqua8U3DssW58uZ88u0nUZB7BaJZrsy7kJBnz0DovlAr5XICOm">
                       <input type="hidden" name="year" value="2026">
                       <input type="hidden" name="month" value="12">
                       
@@ -181,11 +189,11 @@
                   
                     <form method="post"
                           action="#">
-                      <input type="hidden" name="csrfmiddlewaretoken" value="bW9uLFXMwb4u3ciEbyOzri1sMysWfQpjFRos9JKiOfF2IiW8zUSHvfM2GX9mtSed">
+                      <input type="hidden" name="csrfmiddlewaretoken" value="zJcyfp6w6LSexSQqua8U3DssW58uZ88u0nUZB7BaJZrsy7kJBnz0DovlAr5XICOm">
                       <input type="hidden" name="year" value="2026">
                       <input type="hidden" name="month" value="12">
                       
-                        <input type="hidden" name="bonsai" value="06b2f0e3-6cea-7e42-8000-c2d1d9d6a0cb">
+                        <input type="hidden" name="bonsai" value="06b2f19c-9f80-77dd-8000-631e42239ff0">
                       
                       <input type="hidden" name="task_type" value="fertilizing">
                       <button type="submit"
@@ -215,11 +223,11 @@
                   
                     <form method="post"
                           action="#">
-                      <input type="hidden" name="csrfmiddlewaretoken" value="bW9uLFXMwb4u3ciEbyOzri1sMysWfQpjFRos9JKiOfF2IiW8zUSHvfM2GX9mtSed">
+                      <input type="hidden" name="csrfmiddlewaretoken" value="zJcyfp6w6LSexSQqua8U3DssW58uZ88u0nUZB7BaJZrsy7kJBnz0DovlAr5XICOm">
                       <input type="hidden" name="year" value="2026">
                       <input type="hidden" name="month" value="12">
                       
-                        <input type="hidden" name="bonsai" value="06b2f0e3-6ce4-76f4-8000-8b6f5a8410a1">
+                        <input type="hidden" name="bonsai" value="06b2f19c-9f74-7f3c-8000-9581b782bd39">
                       
                       <input type="hidden" name="task_type" value="wiring">
                       <button type="submit"
@@ -490,7 +498,7 @@
     <div class="absolute left-0 top-0 h-full w-1 bg-success"></div>
     <div class="aspect-square w-1/3 max-w-[120px] bg-surface-container-low">
       
-        <img src="/media/bonsai/thumb/2026/12/demo_thumb_4C3YZR8.jpg"
+        <img src="/media/bonsai/thumb/2026/12/demo_thumb_A505JZv.jpg"
              alt="黒松 太郎"
              class="h-full w-full object-cover">
       
