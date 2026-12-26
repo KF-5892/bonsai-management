@@ -1,17 +1,26 @@
 """Production settings."""
 
 import sentry_sdk
+from botocore.config import Config
+from django.core.exceptions import ImproperlyConfigured
 from sentry_sdk.integrations.django import DjangoIntegration
 
 from .base import *  # noqa: F403
 from .base import env
 
 DEBUG = False
-ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS")
-
-# 独自ドメイン・PaaS のドメインからの POST を CSRF 検証で通すため、スキーム付きで列挙する
-# 例: https://bonsai.example.com,https://bonsai-management.onrender.com
+# 独自ドメインを使うときだけ設定する（CSRF_TRUSTED_ORIGINS はスキーム付きで列挙）
+# 例: DJANGO_ALLOWED_HOSTS=bonsai.example.com / CSRF_TRUSTED_ORIGINS=https://bonsai.example.com
+ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS", default=[])
 CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
+
+# 〜.onrender.com のホスト名はサービスを作るまで確定しないので、Render が渡す値を自動で使う
+RENDER_EXTERNAL_HOSTNAME = env("RENDER_EXTERNAL_HOSTNAME", default="")
+if RENDER_EXTERNAL_HOSTNAME:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+    CSRF_TRUSTED_ORIGINS.append(f"https://{RENDER_EXTERNAL_HOSTNAME}")
+if not ALLOWED_HOSTS:
+    raise ImproperlyConfigured("DJANGO_ALLOWED_HOSTS に公開するホスト名を設定してください")
 
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_SSL_REDIRECT = True
@@ -34,16 +43,39 @@ if env("USE_S3_STORAGE", default=True, cast=bool):
     AWS_SECRET_ACCESS_KEY = env("AWS_SECRET_ACCESS_KEY")
     AWS_STORAGE_BUCKET_NAME = env("AWS_STORAGE_BUCKET_NAME")
     AWS_S3_ENDPOINT_URL = env("AWS_S3_ENDPOINT_URL")
-    AWS_S3_REGION_NAME = env("AWS_S3_REGION_NAME", default="ap-northeast-1")
+    # Supabase プロジェクトのリージョンと一致させる（違うと署名エラーになる）
+    AWS_S3_REGION_NAME = env("AWS_S3_REGION_NAME")
     AWS_S3_FILE_OVERWRITE = False
     AWS_DEFAULT_ACL = None
-    STORAGES["default"] = {"BACKEND": "storages.backends.s3.S3Storage"}  # noqa: F405
+    STORAGES["default"] = {  # noqa: F405
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            # boto3 の既定値は AWS 本家向けで、Supabase では写真を表示できない。
+            # - 署名付き URL: 既定は旧方式（SigV2）になるが、Supabase は SigV4 しか受け付けない
+            # - URL の形: バケット名をホスト名でなくパスに置く
+            # - チェックサム: 必須の操作だけに付ける（S3 互換サービスは既定の形式を拒むことがある）
+            "client_config": Config(
+                signature_version="s3v4",
+                s3={"addressing_style": "path"},
+                request_checksum_calculation="when_required",
+                response_checksum_validation="when_required",
+            ),
+        },
+    }
 
-EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+# メールサービス（SMTP）が未設定の間は、送る代わりに本文を標準出力（Render Logs）へ出す。
+# SMTP のまま接続に失敗すると、確認メールを送る新規登録まで 500 になるため。
 EMAIL_HOST = env("EMAIL_HOST", default="")
+EMAIL_BACKEND = (
+    "django.core.mail.backends.smtp.EmailBackend"
+    if EMAIL_HOST
+    else "django.core.mail.backends.console.EmailBackend"
+)
+EMAIL_TIMEOUT = 10  # ポートが塞がれている環境で、画面が固まったままにならないようにする
 EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
-EMAIL_PORT = env.int("EMAIL_PORT", default=587)
+# Render の無料プランは 25 / 465 / 587 番への送信を塞いでいるため、2525 番を既定にする
+EMAIL_PORT = env.int("EMAIL_PORT", default=2525)
 EMAIL_USE_TLS = True
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="noreply@example.com")
 

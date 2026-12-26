@@ -93,8 +93,22 @@ jobs:
         run: git diff --exit-code -- static/
 
   docker:
-    # 本番イメージがビルドできること（push はしない）
+    # 本番イメージがビルドでき、空の DB から起動して初回セットアップまで終わること（push はしない）
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: bonsai
+          POSTGRES_PASSWORD: bonsai
+          POSTGRES_DB: bonsai
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U bonsai -d bonsai"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
@@ -102,5 +116,28 @@ jobs:
         with:
           context: .
           push: false
+          load: true
+          tags: bonsai-management:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      - name: Start the image like Render does (512MB, one worker)
+        run: |
+          docker run -d --name app --network host --memory 512m \
+            -e DJANGO_SETTINGS_MODULE=config.settings.prod -e DJANGO_DEBUG=False \
+            -e DJANGO_SECRET_KEY=ci-only -e RENDER_EXTERNAL_HOSTNAME=localhost \
+            -e DATABASE_URL=postgres://bonsai:bonsai@localhost:5432/bonsai \
+            -e USE_S3_STORAGE=False -e PORT=8000 -e WEB_CONCURRENCY=1 \
+            -e DJANGO_SUPERUSER_EMAIL=ci@example.com -e DJANGO_SUPERUSER_PASSWORD=ci-only-password \
+            bonsai-management:ci
+          for _ in $(seq 1 40); do
+            curl -fs http://localhost:8000/healthz/ && break
+            sleep 1
+          done
+          docker logs app
+          test "$(curl -fsS http://localhost:8000/healthz/)" = ok
+          docker logs app 2>&1 | grep -q "管理者を作成しました"
+      - name: Login page is served with its stylesheet
+        run: |
+          html=$(curl -fsS -H "X-Forwarded-Proto: https" http://localhost:8000/accounts/login/)
+          css=$(grep -oE '/static/css/tailwind[^"]*\.css' <<< "$html" | head -1)
+          curl -fsS -o /dev/null -H "X-Forwarded-Proto: https" "http://localhost:8000$css"
