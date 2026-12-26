@@ -4,7 +4,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="w1plGo0uhLb9QhQhMA7Qlf1yAYw4DnjgG1BgLuZksChZg12JF6GPNzFXkelzai4B">
+    <meta name="csrf-token" content="HqV7aGFxwS26k240DQvqjuW3LukG2NuRbla5yKs3OWDEZ8Iu1czynrHDFT16gPjL">
     <meta name="color-scheme" content="light">
     <meta name="theme-color" content="#f6faf6">
     <title>テーマ | 盆栽管理</title>
@@ -19,10 +19,13 @@
     <link rel="stylesheet" href="app.css">
 
     
+  
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&amp;family=Noto+Sans+JP:wght@400;500;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&amp;family=Zen+Kaku+Gothic+New:wght@400;500;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+JP:wght@400;500;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+JP:wght@400;500;700&amp;family=Zen+Kaku+Gothic+New:wght@400;500;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+
   </head>
   <body
     class="min-h-screen bg-background font-body text-on-background antialiased"
-    hx-headers='{"X-CSRFToken": "w1plGo0uhLb9QhQhMA7Qlf1yAYw4DnjgG1BgLuZksChZg12JF6GPNzFXkelzai4B"}'
+    hx-headers='{"X-CSRFToken": "HqV7aGFxwS26k240DQvqjuW3LukG2NuRbla5yKs3OWDEZ8Iu1czynrHDFT16gPjL"}'
   >
     
 <header class="app-header fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between px-4">
@@ -36,14 +39,14 @@
         D
       </a>
     
-    <a href="home.html" class="font-headline text-xl font-bold text-on-surface">盆栽管理</a>
+    <a href="home.html" class="app-header__brand font-headline text-xl font-bold">盆栽管理</a>
   </div>
 
   <div class="flex items-center gap-1">
     
       <a
         href="#"
-        class="rounded-full p-2 text-on-surface-variant transition-colors duration-200 hover:bg-surface-container-high"
+        class="app-header__icon rounded-full p-2 transition-colors duration-200 hover:bg-surface-container-high"
         aria-label="検索"
       >
         <span class="material-symbols-outlined">search</span>
@@ -51,7 +54,7 @@
       
       <a
         href="settings_notifications.html"
-        class="rounded-full p-2 text-on-surface-variant transition-colors duration-200 hover:bg-surface-container-high"
+        class="app-header__icon rounded-full p-2 transition-colors duration-200 hover:bg-surface-container-high"
         aria-label="通知設定"
         title="通知設定"
       >
@@ -76,14 +79,13 @@
 
     
     <form method="post"
-          x-data="{ theme: 'moss', preview(key) { this.theme = key; document.documentElement.dataset.theme = key } }"
+          x-data="{ preview(key) { document.documentElement.dataset.theme = key } }"
           class="space-y-3">
-      <input type="hidden" name="csrfmiddlewaretoken" value="w1plGo0uhLb9QhQhMA7Qlf1yAYw4DnjgG1BgLuZksChZg12JF6GPNzFXkelzai4B">
+      <input type="hidden" name="csrfmiddlewaretoken" value="HqV7aGFxwS26k240DQvqjuW3LukG2NuRbla5yKs3OWDEZ8Iu1czynrHDFT16gPjL">
       <div class="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="テーマ">
         
           <label for="theme_moss"
-                 class="flex cursor-pointer items-start gap-3 rounded-xl border-2 bg-surface-container-lowest p-4 transition"
-                 :class="theme === 'moss' ? 'border-primary' : 'border-transparent'">
+                 class="flex cursor-pointer items-start gap-3 rounded-xl border-2 border-outline-variant bg-surface-container-lowest p-4 transition-colors has-[:checked]:border-primary">
             <input type="radio" name="theme" value="moss" id="theme_moss"
                    checked
                    @change="preview('moss')"
@@ -100,8 +102,7 @@
           </label>
         
           <label for="theme_editorial"
-                 class="flex cursor-pointer items-start gap-3 rounded-xl border-2 bg-surface-container-lowest p-4 transition"
-                 :class="theme === 'editorial' ? 'border-primary' : 'border-transparent'">
+                 class="flex cursor-pointer items-start gap-3 rounded-xl border-2 border-outline-variant bg-surface-container-lowest p-4 transition-colors has-[:checked]:border-primary">
             <input type="radio" name="theme" value="editorial" id="theme_editorial"
                    
                    @change="preview('editorial')"
@@ -118,8 +119,7 @@
           </label>
         
           <label for="theme_night"
-                 class="flex cursor-pointer items-start gap-3 rounded-xl border-2 bg-surface-container-lowest p-4 transition"
-                 :class="theme === 'night' ? 'border-primary' : 'border-transparent'">
+                 class="flex cursor-pointer items-start gap-3 rounded-xl border-2 border-outline-variant bg-surface-container-lowest p-4 transition-colors has-[:checked]:border-primary">
             <input type="radio" name="theme" value="night" id="theme_night"
                    
                    @change="preview('night')"
@@ -136,8 +136,7 @@
           </label>
         
           <label for="theme_utility"
-                 class="flex cursor-pointer items-start gap-3 rounded-xl border-2 bg-surface-container-lowest p-4 transition"
-                 :class="theme === 'utility' ? 'border-primary' : 'border-transparent'">
+                 class="flex cursor-pointer items-start gap-3 rounded-xl border-2 border-outline-variant bg-surface-container-lowest p-4 transition-colors has-[:checked]:border-primary">
             <input type="radio" name="theme" value="utility" id="theme_utility"
                    
                    @change="preview('utility')"
@@ -154,8 +153,7 @@
           </label>
         
           <label for="theme_auto"
-                 class="flex cursor-pointer items-start gap-3 rounded-xl border-2 bg-surface-container-lowest p-4 transition"
-                 :class="theme === 'auto' ? 'border-primary' : 'border-transparent'">
+                 class="flex cursor-pointer items-start gap-3 rounded-xl border-2 border-outline-variant bg-surface-container-lowest p-4 transition-colors has-[:checked]:border-primary">
             <input type="radio" name="theme" value="auto" id="theme_auto"
                    
                    @change="preview('auto')"

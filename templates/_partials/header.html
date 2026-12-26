@@ -10,14 +10,14 @@
         {{ user.email|slice:":1"|upper }}
       </a>
     {% endif %}
-    <a href="{% url 'bonsai:home' %}" class="font-headline text-xl font-bold text-on-surface">盆栽管理</a>
+    <a href="{% url 'bonsai:home' %}" class="app-header__brand font-headline text-xl font-bold">盆栽管理</a>
   </div>
 
   <div class="flex items-center gap-1">
     {% if user.is_authenticated %}
       <a
         href="{% url 'search' %}"
-        class="rounded-full p-2 text-on-surface-variant transition-colors duration-200 hover:bg-surface-container-high"
+        class="app-header__icon rounded-full p-2 transition-colors duration-200 hover:bg-surface-container-high"
         aria-label="検索"
       >
         <span class="material-symbols-outlined">search</span>
@@ -25,7 +25,7 @@
       {# 通知の配信は Phase 3。押しても何も起きないボタンにはせず、通知設定へ案内する #}
       <a
         href="{% url 'accounts:notifications' %}"
-        class="rounded-full p-2 text-on-surface-variant transition-colors duration-200 hover:bg-surface-container-high"
+        class="app-header__icon rounded-full p-2 transition-colors duration-200 hover:bg-surface-container-high"
         aria-label="通知設定"
         title="通知設定"
       >

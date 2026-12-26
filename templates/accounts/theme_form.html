@@ -2,6 +2,11 @@
 
 {% block title %}テーマ | 盆栽管理{% endblock %}
 
+{% block extra_head %}
+  {# プレビューで書体も切り替わるよう、この画面だけ全テーマのフォントを読み込む #}
+  {% for item in themes %}{% if item.key != theme.key %}<link href="{{ item.font_url }}" rel="stylesheet">{% endif %}{% endfor %}
+{% endblock %}
+
 {% block content %}
   <div class="space-y-4">
     <header>
@@ -12,14 +17,13 @@
 
     {# 選択した瞬間に <html data-theme> を書き換えてプレビューし、保存で確定する #}
     <form method="post"
-          x-data="{ theme: '{{ current.key }}', preview(key) { this.theme = key; document.documentElement.dataset.theme = key } }"
+          x-data="{ preview(key) { document.documentElement.dataset.theme = key } }"
           class="space-y-3">
       {% csrf_token %}
       <div class="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="テーマ">
         {% for item in themes %}
           <label for="theme_{{ item.key }}"
-                 class="flex cursor-pointer items-start gap-3 rounded-xl border-2 bg-surface-container-lowest p-4 transition"
-                 :class="theme === '{{ item.key }}' ? 'border-primary' : 'border-transparent'">
+                 class="flex cursor-pointer items-start gap-3 rounded-xl border-2 border-outline-variant bg-surface-container-lowest p-4 transition-colors has-[:checked]:border-primary">
             <input type="radio" name="theme" value="{{ item.key }}" id="theme_{{ item.key }}"
                    {% if item.key == current.key %}checked{% endif %}
                    @change="preview('{{ item.key }}')"

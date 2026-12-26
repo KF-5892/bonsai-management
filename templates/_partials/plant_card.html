@@ -1,7 +1,7 @@
 {# 盆栽カード（ホームのマイ盆栽一覧で使用。``plant`` を渡す） #}
   <a href="{% url 'bonsai:detail' pk=plant.pk %}"
      class="relative flex overflow-hidden rounded-xl bg-surface-container-lowest">
-    <div class="absolute left-0 top-0 h-full w-1 {% if plant.health_status == 'good' %}bg-primary{% elif plant.health_status == 'watch' %}bg-tertiary{% else %}bg-error{% endif %}"></div>
+    <div class="absolute left-0 top-0 h-full w-1 {% if plant.health_status == 'good' %}bg-success{% elif plant.health_status == 'watch' %}bg-tertiary{% else %}bg-error{% endif %}"></div>
     <div class="aspect-square w-1/3 max-w-[120px] bg-surface-container-low">
       {% if plant.cover_media and plant.cover_media.image_thumbnail %}
         <img src="{{ plant.cover_media.image_thumbnail.url }}"

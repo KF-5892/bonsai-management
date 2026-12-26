@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from django.conf import settings
 from django.urls import reverse
 
 from apps.common.themes import DEFAULT_THEME, THEME_COOKIE, THEMES
@@ -71,3 +72,23 @@ def test_settings_shows_current_theme(client, user):
     html = client.get(reverse("accounts:settings")).content.decode()
     assert "和のエディトリアル" in html
     assert reverse("accounts:theme") in html
+
+
+def test_theme_page_loads_fonts_of_every_theme(client, user):
+    """選んだ瞬間に書体もプレビューできるよう、選択画面だけは全テーマのフォントを読む。"""
+    client.force_login(user)
+    html = client.get(reverse("accounts:theme")).content.decode()
+    for family in ("Shippori+Mincho", "Zen+Kaku+Gothic+New", "Inter"):
+        assert family in html
+
+
+def test_card_surface_rule_does_not_override_utilities():
+    """カード面の枠・影の指定は、utilities より前に出力されていなければならない。
+
+    入力欄や選択カードも ``bg-surface-container-lowest`` を使うため、後ろに出ると
+    ``border`` / ``border-2`` / ``ring-*`` が打ち消され、入力欄の枠が見えなくなる。
+    """
+    css = (settings.BASE_DIR / "static" / "css" / "tailwind.css").read_text(encoding="utf-8")
+    card_rule = css.index("border:var(--card-border)")
+    for utility in (".border{border-width:1px}", ".border-2{border-width:2px}"):
+        assert card_rule < css.index(utility), utility

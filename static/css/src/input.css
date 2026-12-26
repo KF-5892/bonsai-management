@@ -56,6 +56,7 @@
   --c-on-error-container: 147 0 10;
   --c-outline: 112 122 108;
   --c-outline-variant: 191 202 186;
+  --c-success: 22 163 74;
   --c-success-container: 232 245 233;
   --c-on-success-container: 46 125 50;
   --c-warning-container: 252 228 236;
@@ -63,7 +64,8 @@
   --font-display: "Inter", "Noto Sans JP", sans-serif;
   --font-body: "Inter", "Noto Sans JP", sans-serif;
   --radius-sm: 0.375rem; --radius: 1rem; --radius-lg: 2rem; --radius-xl: 3rem; --radius-2xl: 1rem; --radius-3xl: 1.5rem;
-  --chrome-bg: rgb(246 250 246 / 0.82); --chrome-blur: blur(12px); --chrome-border: 0 solid transparent;
+  --chrome-brand: rgb(20 83 45); --chrome-icon: rgb(22 101 52);
+  --chrome-bg: rgb(246 250 246 / 0.8); --chrome-blur: blur(12px); --chrome-border: 0 solid transparent;
   --nav-inset: 0px; --nav-bottom: 0px; --nav-radius: 1.5rem 1.5rem 0 0; --nav-shadow: 0 -4px 16px rgb(24 29 26 / 0.08);
   --nav-fg: rgb(100 116 139); --nav-active-bg: rgb(163 246 156); --nav-active-fg: rgb(20 83 45); --nav-active-radius: 9999px;
   --card-border: 0 solid transparent; --card-shadow: none;
@@ -119,6 +121,7 @@
   --c-on-error-container: 107 29 19;
   --c-outline: 138 136 127;
   --c-outline-variant: 217 214 203;
+  --c-success: 75 107 58;
   --c-success-container: 231 236 224;
   --c-on-success-container: 58 85 48;
   --c-warning-container: 241 225 214;
@@ -126,6 +129,7 @@
   --font-display: "Shippori Mincho", "Noto Serif JP", serif;
   --font-body: "Noto Sans JP", sans-serif;
   --radius-sm: 2px; --radius: 4px; --radius-lg: 4px; --radius-xl: 6px; --radius-2xl: 6px; --radius-3xl: 0px;
+  --chrome-brand: rgb(29 28 25); --chrome-icon: rgb(95 94 87);
   --chrome-bg: rgb(246 245 240 / 0.94); --chrome-blur: none; --chrome-border: 1px solid rgb(217 214 203);
   --nav-inset: 0px; --nav-bottom: 0px; --nav-radius: 0; --nav-shadow: none;
   --nav-fg: rgb(95 94 87); --nav-active-bg: transparent; --nav-active-fg: rgb(29 28 25); --nav-active-radius: 0;
@@ -182,6 +186,7 @@
   --c-on-error-container: 255 218 214;
   --c-outline: 127 143 124;
   --c-outline-variant: 51 64 47;
+  --c-success: 163 246 156;
   --c-success-container: 31 74 35;
   --c-on-success-container: 163 246 156;
   --c-warning-container: 90 58 20;
@@ -189,6 +194,7 @@
   --font-display: "Zen Kaku Gothic New", "Inter Tight", sans-serif;
   --font-body: "Zen Kaku Gothic New", "Noto Sans JP", sans-serif;
   --radius-sm: 0.5rem; --radius: 1rem; --radius-lg: 1.25rem; --radius-xl: 1.5rem; --radius-2xl: 1.25rem; --radius-3xl: 1.5rem;
+  --chrome-brand: rgb(236 242 234); --chrome-icon: rgb(157 176 154);
   --chrome-bg: rgb(24 32 25 / 0.78); --chrome-blur: blur(16px); --chrome-border: 1px solid rgb(255 255 255 / 0.10);
   --nav-inset: 16px; --nav-bottom: 16px; --nav-radius: 9999px; --nav-shadow: 0 16px 40px rgb(0 0 0 / 0.45);
   --nav-fg: rgb(157 176 154); --nav-active-bg: rgb(163 246 156 / 0.14); --nav-active-fg: rgb(163 246 156); --nav-active-radius: 9999px;
@@ -211,7 +217,7 @@
   --c-surface-container-high: 234 237 234;
   --c-surface-container-highest: 228 231 228;
   --c-on-surface: 17 17 17;
-  --c-on-surface-variant: 102 112 133;
+  --c-on-surface-variant: 96 106 126;
   --c-inverse-surface: 31 41 55;
   --c-inverse-on-surface: 249 250 251;
   --c-primary: 15 123 63;
@@ -243,8 +249,9 @@
   --c-on-error: 255 255 255;
   --c-error-container: 254 228 226;
   --c-on-error-container: 145 32 24;
-  --c-outline: 152 162 179;
+  --c-outline: 132 141 156;
   --c-outline-variant: 228 231 228;
+  --c-success: 15 123 63;
   --c-success-container: 230 244 236;
   --c-on-success-container: 15 123 63;
   --c-warning-container: 254 240 230;
@@ -252,9 +259,10 @@
   --font-display: "Inter", "Noto Sans JP", sans-serif;
   --font-body: "Inter", "Noto Sans JP", sans-serif;
   --radius-sm: 6px; --radius: 8px; --radius-lg: 8px; --radius-xl: 10px; --radius-2xl: 10px; --radius-3xl: 0px;
+  --chrome-brand: rgb(17 17 17); --chrome-icon: rgb(96 106 126);
   --chrome-bg: rgb(255 255 255 / 0.96); --chrome-blur: none; --chrome-border: 1px solid rgb(228 231 228);
   --nav-inset: 0px; --nav-bottom: 0px; --nav-radius: 0; --nav-shadow: none;
-  --nav-fg: rgb(102 112 133); --nav-active-bg: transparent; --nav-active-fg: rgb(15 123 63); --nav-active-radius: 0;
+  --nav-fg: rgb(96 106 126); --nav-active-bg: transparent; --nav-active-fg: rgb(15 123 63); --nav-active-radius: 0;
   --card-border: 1px solid rgb(228 231 228); --card-shadow: none;
   --heading-weight: 600; --heading-tracking: 0;
   color-scheme: light;
@@ -310,6 +318,7 @@
   --c-on-error-container: 255 218 214;
   --c-outline: 127 143 124;
   --c-outline-variant: 51 64 47;
+  --c-success: 163 246 156;
   --c-success-container: 31 74 35;
   --c-on-success-container: 163 246 156;
   --c-warning-container: 90 58 20;
@@ -317,6 +326,7 @@
   --font-display: "Zen Kaku Gothic New", "Inter Tight", sans-serif;
   --font-body: "Zen Kaku Gothic New", "Noto Sans JP", sans-serif;
   --radius-sm: 0.5rem; --radius: 1rem; --radius-lg: 1.25rem; --radius-xl: 1.5rem; --radius-2xl: 1.25rem; --radius-3xl: 1.5rem;
+  --chrome-brand: rgb(236 242 234); --chrome-icon: rgb(157 176 154);
   --chrome-bg: rgb(24 32 25 / 0.78); --chrome-blur: blur(16px); --chrome-border: 1px solid rgb(255 255 255 / 0.10);
   --nav-inset: 16px; --nav-bottom: 16px; --nav-radius: 9999px; --nav-shadow: 0 16px 40px rgb(0 0 0 / 0.45);
   --nav-fg: rgb(157 176 154); --nav-active-bg: rgb(163 246 156 / 0.14); --nav-active-fg: rgb(163 246 156); --nav-active-radius: 9999px;
@@ -335,10 +345,35 @@ h1, h2, h3 {
 }
 h1 { font-weight: var(--heading-weight); }
 
-/* カード面: テーマによって罫線（エディトリアル / ユーティリティ）やガラスの縁（ナイト）を付ける */
-.bg-surface-container-lowest {
-  border: var(--card-border);
-  box-shadow: var(--card-shadow);
+/* @tailwindcss/forms は入力部品の地を白に固定する。テーマの面の色に揃える（モスでは白のまま） */
+@layer base {
+  [type="text"], [type="email"], [type="password"], [type="search"], [type="number"], [type="url"],
+  [type="date"], [type="time"], [type="datetime-local"], [type="checkbox"], [type="radio"],
+  select, textarea {
+    background-color: rgb(var(--c-surface-container-lowest));
+  }
+}
+
+/* ダーク配色のチェックボックス / ラジオ: 空の枠を見えるようにし、選択時は白い印が沈まない濃い緑で塗る */
+[data-theme="night"] :is([type="checkbox"], [type="radio"]) {
+  color: rgb(var(--c-primary-container));
+  border-color: rgb(var(--c-outline));
+}
+@media (prefers-color-scheme: dark) {
+  [data-theme="auto"] :is([type="checkbox"], [type="radio"]) {
+    color: rgb(var(--c-primary-container));
+    border-color: rgb(var(--c-outline));
+  }
+}
+
+/* カード面: テーマによって罫線（エディトリアル / ユーティリティ）やガラスの縁（ナイト）を付ける。
+   入力欄や選択カードも同じ背景クラスを使うため、必ず components 層に置いて utilities
+   （border-* / ring-* / shadow-*）に負けるようにする。層の外に書くと後勝ちで枠が消える。 */
+@layer components {
+  .bg-surface-container-lowest {
+    border: var(--card-border);
+    box-shadow: var(--card-shadow);
+  }
 }
 
 /* 固定ヘッダー */
@@ -348,6 +383,8 @@ h1 { font-weight: var(--heading-weight); }
   -webkit-backdrop-filter: var(--chrome-blur);
   border-bottom: var(--chrome-border);
 }
+.app-header__brand { color: var(--chrome-brand); }
+.app-header__icon { color: var(--chrome-icon); }
 
 /* 固定ボトムナビ（ナイトは浮いたピル、エディトリアル / ユーティリティは罫線付きの平板） */
 .app-nav {
@@ -376,22 +413,22 @@ h1 { font-weight: var(--heading-weight); }
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  padding: 6px 16px;
+  padding: 4px 16px;
   color: var(--nav-fg);
   border-radius: var(--nav-active-radius);
   transition: transform 0.15s ease;
 }
-.app-nav__item:active { transform: scale(0.92); }
 .app-nav__item[aria-current="page"] {
   background: var(--nav-active-bg);
   color: var(--nav-active-fg);
+  transform: scale(0.95);
 }
+.app-nav__item:active { transform: scale(0.9); }
 .app-nav__label {
   font-family: var(--font-body);
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.05em;
 }
 
 /* Alpine の初期化が終わるまで x-cloak 付き要素を隠す（閉じた状態のちらつき防止） */

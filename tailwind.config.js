@@ -50,6 +50,7 @@ const colorTokens = [
   "on-error-container",
   "outline",
   "outline-variant",
+  "success",
   "success-container",
   "on-success-container",
   "warning-container",
@@ -61,6 +62,14 @@ const colors = Object.fromEntries(
 );
 
 module.exports = {
+  // `dark:` はナイトガーデンと、「端末に合わせる」で端末がダーク表示のときに効く
+  darkMode: [
+    "variant",
+    [
+      '&:is([data-theme="night"] *)',
+      '@media (prefers-color-scheme: dark) { &:is([data-theme="auto"] *) }',
+    ],
+  ],
   content: [
     "./templates/**/*.html",
     "./apps/**/templates/**/*.html",
