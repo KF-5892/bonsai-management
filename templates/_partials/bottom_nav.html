@@ -1,40 +1,37 @@
-{# 下部固定ボトムナビ（Stitch _2 BottomNavBar 準拠: グラス + 角丸 + アクティブピル） #}
+{# 下部固定ボトムナビ。形（ピル / 平板 / 浮いたピル）と色はテーマ変数（.app-nav）で切り替わる #}
 {% with ns=request.resolver_match.namespace %}
-  <nav
-    class="fixed inset-x-0 bottom-0 z-50 flex h-20 items-center justify-around rounded-t-3xl bg-[#f6faf6]/80 shadow-[0_-4px_16px_rgba(24,29,26,0.08)] backdrop-blur-md"
-    aria-label="メインナビゲーション"
-  >
+  <nav class="app-nav" aria-label="メインナビゲーション">
     <a
       href="{% url 'bonsai:home' %}"
-      class="flex flex-col items-center justify-center px-4 py-1 transition-transform active:scale-90 {% if ns == 'bonsai' %}scale-95 rounded-full bg-[#a3f69c] text-green-900{% else %}text-slate-500 hover:opacity-80{% endif %}"
+      class="app-nav__item"
       {% if ns == 'bonsai' %}aria-current="page"{% endif %}
     >
       <span class="material-symbols-outlined" aria-hidden="true" {% if ns == 'bonsai' %}style="font-variation-settings: 'FILL' 1;"{% endif %}>home</span>
-      <span class="font-['Inter'] text-[10px] font-bold uppercase tracking-wider">ホーム</span>
+      <span class="app-nav__label">ホーム</span>
     </a>
     <a
       href="{% url 'schedules:list' %}"
-      class="flex flex-col items-center justify-center px-4 py-1 transition-transform active:scale-90 {% if ns == 'schedules' %}scale-95 rounded-full bg-[#a3f69c] text-green-900{% else %}text-slate-500 hover:opacity-80{% endif %}"
+      class="app-nav__item"
       {% if ns == 'schedules' %}aria-current="page"{% endif %}
     >
       <span class="material-symbols-outlined" aria-hidden="true" {% if ns == 'schedules' %}style="font-variation-settings: 'FILL' 1;"{% endif %}>calendar_month</span>
-      <span class="font-['Inter'] text-[10px] font-bold uppercase tracking-wider">スケジュール</span>
+      <span class="app-nav__label">スケジュール</span>
     </a>
     <a
       href="{% url 'logs:list' %}"
-      class="flex flex-col items-center justify-center px-4 py-1 transition-transform active:scale-90 {% if ns == 'logs' %}scale-95 rounded-full bg-[#a3f69c] text-green-900{% else %}text-slate-500 hover:opacity-80{% endif %}"
+      class="app-nav__item"
       {% if ns == 'logs' %}aria-current="page"{% endif %}
     >
       <span class="material-symbols-outlined" aria-hidden="true" {% if ns == 'logs' %}style="font-variation-settings: 'FILL' 1;"{% endif %}>edit_note</span>
-      <span class="font-['Inter'] text-[10px] font-bold uppercase tracking-wider">ログ記録</span>
+      <span class="app-nav__label">ログ記録</span>
     </a>
     <a
       href="{% url 'articles:list' %}"
-      class="flex flex-col items-center justify-center px-4 py-1 transition-transform active:scale-90 {% if ns == 'articles' %}scale-95 rounded-full bg-[#a3f69c] text-green-900{% else %}text-slate-500 hover:opacity-80{% endif %}"
+      class="app-nav__item"
       {% if ns == 'articles' %}aria-current="page"{% endif %}
     >
       <span class="material-symbols-outlined" aria-hidden="true" {% if ns == 'articles' %}style="font-variation-settings: 'FILL' 1;"{% endif %}>auto_stories</span>
-      <span class="font-['Inter'] text-[10px] font-bold uppercase tracking-wider">お役立ち</span>
+      <span class="app-nav__label">お役立ち</span>
     </a>
   </nav>
 {% endwith %}

@@ -88,7 +88,7 @@
                 </p>
                 <p class="font-bold text-on-surface">{{ todo.title }}</p>
                 {% if todo.completion and todo.completion.status == "done" %}
-                  <span class="mt-1 inline-flex items-center gap-1 rounded-full bg-[#E8F5E9] px-2 py-0.5 text-[10px] font-bold text-[#2E7D32]">完了</span>
+                  <span class="mt-1 inline-flex items-center gap-1 rounded-full bg-success-container px-2 py-0.5 text-[10px] font-bold text-on-success-container">完了</span>
                 {% else %}
                   <a href="{% url 'logs:create' %}?bonsai={{ plant.pk }}&amp;task_type={{ todo.task_type }}&amp;source_type={{ todo.source_type }}&amp;source_ref={{ todo.source_ref|urlencode }}&amp;year_month={{ year_month|date:'Y-m' }}"
                      class="mt-2 inline-block rounded-full bg-primary px-4 py-1.5 text-xs font-bold text-on-primary">記録する</a>

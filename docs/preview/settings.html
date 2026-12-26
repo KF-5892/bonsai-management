@@ -1,10 +1,12 @@
 
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-theme="moss">
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="mLOta5D968UFWSormp8IUXMkX8GaDW6zHgm4KbmTcitR3EIZE1GV1O17iK3pcaoO">
+    <meta name="csrf-token" content="yxvti2q0CMqyydZD4eUXLFY4tX8DiTboZbdUEKVEf0ZMzstWbrl3lq1X7j561nRg">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#f6faf6">
     <title>設定 | 盆栽管理</title>
 
     
@@ -13,17 +15,17 @@
     <script defer src="alpine.min.js"></script>
 
     
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+JP:wght@400;500;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="app.css">
 
     
   </head>
   <body
     class="min-h-screen bg-background font-body text-on-background antialiased"
-    hx-headers='{"X-CSRFToken": "mLOta5D968UFWSormp8IUXMkX8GaDW6zHgm4KbmTcitR3EIZE1GV1O17iK3pcaoO"}'
+    hx-headers='{"X-CSRFToken": "yxvti2q0CMqyydZD4eUXLFY4tX8DiTboZbdUEKVEf0ZMzstWbrl3lq1X7j561nRg"}'
   >
     
-<header class="fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between bg-[#f6faf6]/80 px-4 backdrop-blur-md">
+<header class="app-header fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between px-4">
   <div class="flex items-center gap-3">
     
       <a
@@ -34,32 +36,27 @@
         D
       </a>
     
-    <a href="home.html" class="font-['Inter'] text-xl font-bold text-green-900">盆栽管理</a>
+    <a href="home.html" class="app-header__brand font-headline text-xl font-bold">盆栽管理</a>
   </div>
 
   <div class="flex items-center gap-1">
     
       <a
         href="#"
-        class="rounded-full p-2 transition-colors duration-200 hover:bg-green-50"
+        class="app-header__icon rounded-full p-2 transition-colors duration-200 hover:bg-surface-container-high"
         aria-label="検索"
       >
-        <span class="material-symbols-outlined text-green-800">search</span>
+        <span class="material-symbols-outlined">search</span>
       </a>
-    
-
-    
       
       <a
         href="settings_notifications.html"
-        class="rounded-full p-2 transition-colors duration-200 hover:bg-green-50"
+        class="app-header__icon rounded-full p-2 transition-colors duration-200 hover:bg-surface-container-high"
         aria-label="通知設定"
         title="通知設定"
       >
-        <span class="material-symbols-outlined text-green-800">notifications</span>
+        <span class="material-symbols-outlined">notifications</span>
       </a>
-    
-
     
   </div>
 </header>
@@ -109,7 +106,19 @@
 
     <section class="overflow-hidden rounded-xl bg-surface-container-lowest">
       <h2 class="border-b border-surface-container-high px-4 py-3 text-sm font-bold text-on-surface-variant">アプリ設定</h2>
-      <div class="flex items-center justify-between px-4 py-4">
+      <a href="settings_theme.html" class="flex items-center justify-between px-4 py-4 hover:bg-surface-container-low">
+        <span class="flex items-center gap-3 font-medium text-on-surface">
+          <span class="material-symbols-outlined text-primary" aria-hidden="true">palette</span>テーマ
+        </span>
+        <span class="flex items-center gap-2 text-sm text-on-surface-variant">
+          <span class="flex gap-0.5" aria-hidden="true">
+            <span class="h-3 w-3 rounded-full ring-1 ring-outline-variant" style="background-color: #f6faf6"></span><span class="h-3 w-3 rounded-full ring-1 ring-outline-variant" style="background-color: #0d631b"></span><span class="h-3 w-3 rounded-full ring-1 ring-outline-variant" style="background-color: #a3f69c"></span><span class="h-3 w-3 rounded-full ring-1 ring-outline-variant" style="background-color: #181d1a"></span>
+          </span>
+          モス
+          <span class="material-symbols-outlined text-outline" aria-hidden="true">chevron_right</span>
+        </span>
+      </a>
+      <div class="flex items-center justify-between border-t border-surface-container-high px-4 py-4">
         <span class="font-medium text-on-surface">タイムゾーン</span>
         <span class="text-sm text-on-surface-variant">Asia/Tokyo</span>
       </div>
@@ -130,41 +139,38 @@
 
     
 
-  <nav
-    class="fixed inset-x-0 bottom-0 z-50 flex h-20 items-center justify-around rounded-t-3xl bg-[#f6faf6]/80 shadow-[0_-4px_16px_rgba(24,29,26,0.08)] backdrop-blur-md"
-    aria-label="メインナビゲーション"
-  >
+  <nav class="app-nav" aria-label="メインナビゲーション">
     <a
       href="home.html"
-      class="flex flex-col items-center justify-center px-4 py-1 transition-transform active:scale-90 text-slate-500 hover:opacity-80"
+      class="app-nav__item"
       
     >
       <span class="material-symbols-outlined" aria-hidden="true" >home</span>
-      <span class="font-['Inter'] text-[10px] font-bold uppercase tracking-wider">ホーム</span>
+      <span class="app-nav__label">ホーム</span>
     </a>
     <a
       href="schedules.html"
-      class="flex flex-col items-center justify-center px-4 py-1 transition-transform active:scale-90 text-slate-500 hover:opacity-80"
+      class="app-nav__item"
       
     >
       <span class="material-symbols-outlined" aria-hidden="true" >calendar_month</span>
-      <span class="font-['Inter'] text-[10px] font-bold uppercase tracking-wider">スケジュール</span>
+      <span class="app-nav__label">スケジュール</span>
     </a>
     <a
       href="logs.html"
-      class="flex flex-col items-center justify-center px-4 py-1 transition-transform active:scale-90 text-slate-500 hover:opacity-80"
+      class="app-nav__item"
       
     >
       <span class="material-symbols-outlined" aria-hidden="true" >edit_note</span>
-      <span class="font-['Inter'] text-[10px] font-bold uppercase tracking-wider">ログ記録</span>
+      <span class="app-nav__label">ログ記録</span>
     </a>
     <a
       href="articles.html"
-      class="flex flex-col items-center justify-center px-4 py-1 transition-transform active:scale-90 text-slate-500 hover:opacity-80"
+      class="app-nav__item"
       
     >
       <span class="material-symbols-outlined" aria-hidden="true" >auto_stories</span>
-      <span class="font-['Inter'] text-[10px] font-bold uppercase tracking-wider">お役立ち</span>
+      <span class="app-nav__label">お役立ち</span>
     </a>
   </nav>
 

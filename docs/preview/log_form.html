@@ -1,10 +1,12 @@
 
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-theme="moss">
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="kwR3SF7orDDISD70PKRDOz49mUXZyrUuF1pEsLQ8xNcUZpry7mpQVqjWHwke7FcJ">
+    <meta name="csrf-token" content="s3VJiePEXVjYI4IZp85Fp5MNfGMUed5qTHDaEWkiA9ScJjciwlwLZQPGT2JnXHLi">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#f6faf6">
     <title>ログを記録 | 盆栽管理</title>
 
     
@@ -13,17 +15,17 @@
     <script defer src="alpine.min.js"></script>
 
     
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+JP:wght@400;500;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="app.css">
 
     
   </head>
   <body
     class="min-h-screen bg-background font-body text-on-background antialiased"
-    hx-headers='{"X-CSRFToken": "kwR3SF7orDDISD70PKRDOz49mUXZyrUuF1pEsLQ8xNcUZpry7mpQVqjWHwke7FcJ"}'
+    hx-headers='{"X-CSRFToken": "s3VJiePEXVjYI4IZp85Fp5MNfGMUed5qTHDaEWkiA9ScJjciwlwLZQPGT2JnXHLi"}'
   >
     
-<header class="fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between bg-[#f6faf6]/80 px-4 backdrop-blur-md">
+<header class="app-header fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between px-4">
   <div class="flex items-center gap-3">
     
       <a
@@ -34,32 +36,27 @@
         D
       </a>
     
-    <a href="home.html" class="font-['Inter'] text-xl font-bold text-green-900">盆栽管理</a>
+    <a href="home.html" class="app-header__brand font-headline text-xl font-bold">盆栽管理</a>
   </div>
 
   <div class="flex items-center gap-1">
     
       <a
         href="#"
-        class="rounded-full p-2 transition-colors duration-200 hover:bg-green-50"
+        class="app-header__icon rounded-full p-2 transition-colors duration-200 hover:bg-surface-container-high"
         aria-label="検索"
       >
-        <span class="material-symbols-outlined text-green-800">search</span>
+        <span class="material-symbols-outlined">search</span>
       </a>
-    
-
-    
       
       <a
         href="settings_notifications.html"
-        class="rounded-full p-2 transition-colors duration-200 hover:bg-green-50"
+        class="app-header__icon rounded-full p-2 transition-colors duration-200 hover:bg-surface-container-high"
         aria-label="通知設定"
         title="通知設定"
       >
-        <span class="material-symbols-outlined text-green-800">notifications</span>
+        <span class="material-symbols-outlined">notifications</span>
       </a>
-    
-
     
   </div>
 </header>
@@ -77,9 +74,10 @@
     </header>
 
     <form method="post" enctype="multipart/form-data"
-          x-data="{ task: 'observation' }"
+          x-data="{ tasks: [] }"
+          x-init="tasks = Array.from($root.querySelectorAll('input[name=task_type]:checked')).map(el => el.value)"
           class="space-y-4 rounded-xl bg-surface-container-lowest p-4">
-      <input type="hidden" name="csrfmiddlewaretoken" value="kwR3SF7orDDISD70PKRDOz49mUXZyrUuF1pEsLQ8xNcUZpry7mpQVqjWHwke7FcJ">
+      <input type="hidden" name="csrfmiddlewaretoken" value="s3VJiePEXVjYI4IZp85Fp5MNfGMUed5qTHDaEWkiA9ScJjciwlwLZQPGT2JnXHLi">
 
       
 
@@ -100,11 +98,11 @@
     <select name="bonsai" class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2.5 text-sm text-on-surface placeholder-on-surface-variant/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40" required id="id_bonsai">
   <option value="" selected>選択してください</option>
 
-  <option value="06ae9472-2684-740f-8000-b8fa60100e2c">五葉松 次郎</option>
+  <option value="06b2f19c-9f8c-7a26-8000-aba9b62170df">五葉松 次郎</option>
 
-  <option value="06ae9472-267b-7bc2-8000-a731d5ca4353">もみじ 花子</option>
+  <option value="06b2f19c-9f80-77dd-8000-631e42239ff0">もみじ 花子</option>
 
-  <option value="06ae9472-2673-732d-8000-fa7414817e56">黒松 太郎</option>
+  <option value="06b2f19c-9f74-7f3c-8000-9581b782bd39">黒松 太郎</option>
 
 </select>
   
@@ -117,50 +115,155 @@
         
         
           <div>
-            <label for="id_task_type" class="mb-1 block text-sm font-medium text-on-surface-variant">
+            <p class="mb-1 block text-sm font-medium text-on-surface-variant" id="id_task_type_label">
               作業種別 <span class="text-error">*</span>
-            </label>
-            <select name="task_type" id="id_task_type" x-model="task"
-                    class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2.5 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40">
+            </p>
+            <div class="grid grid-cols-2 gap-2" role="group" aria-labelledby="id_task_type_label">
               
-                <option value="watering" >潅水</option>
+                <label for="id_task_type_0"
+                       class="flex cursor-pointer items-center gap-3 rounded-lg bg-surface-container-low px-3 py-2.5 text-sm text-on-surface">
+                  <input type="checkbox" name="task_type" value="watering"
+                         id="id_task_type_0" x-model="tasks"
+                         
+                         class="h-5 w-5 rounded-sm border-outline-variant text-primary focus:ring-primary">
+                  <span>潅水</span>
+                </label>
               
-                <option value="fertilizing" >施肥</option>
+                <label for="id_task_type_1"
+                       class="flex cursor-pointer items-center gap-3 rounded-lg bg-surface-container-low px-3 py-2.5 text-sm text-on-surface">
+                  <input type="checkbox" name="task_type" value="fertilizing"
+                         id="id_task_type_1" x-model="tasks"
+                         
+                         class="h-5 w-5 rounded-sm border-outline-variant text-primary focus:ring-primary">
+                  <span>施肥</span>
+                </label>
               
-                <option value="pruning" >剪定</option>
+                <label for="id_task_type_2"
+                       class="flex cursor-pointer items-center gap-3 rounded-lg bg-surface-container-low px-3 py-2.5 text-sm text-on-surface">
+                  <input type="checkbox" name="task_type" value="pruning"
+                         id="id_task_type_2" x-model="tasks"
+                         
+                         class="h-5 w-5 rounded-sm border-outline-variant text-primary focus:ring-primary">
+                  <span>剪定</span>
+                </label>
               
-                <option value="repotting" >植え替え</option>
+                <label for="id_task_type_3"
+                       class="flex cursor-pointer items-center gap-3 rounded-lg bg-surface-container-low px-3 py-2.5 text-sm text-on-surface">
+                  <input type="checkbox" name="task_type" value="repotting"
+                         id="id_task_type_3" x-model="tasks"
+                         
+                         class="h-5 w-5 rounded-sm border-outline-variant text-primary focus:ring-primary">
+                  <span>植え替え</span>
+                </label>
               
-                <option value="observation" selected>観察</option>
+                <label for="id_task_type_4"
+                       class="flex cursor-pointer items-center gap-3 rounded-lg bg-surface-container-low px-3 py-2.5 text-sm text-on-surface">
+                  <input type="checkbox" name="task_type" value="observation"
+                         id="id_task_type_4" x-model="tasks"
+                         
+                         class="h-5 w-5 rounded-sm border-outline-variant text-primary focus:ring-primary">
+                  <span>観察</span>
+                </label>
               
-                <option value="bud_pinching" >芽摘み</option>
+                <label for="id_task_type_5"
+                       class="flex cursor-pointer items-center gap-3 rounded-lg bg-surface-container-low px-3 py-2.5 text-sm text-on-surface">
+                  <input type="checkbox" name="task_type" value="bud_pinching"
+                         id="id_task_type_5" x-model="tasks"
+                         
+                         class="h-5 w-5 rounded-sm border-outline-variant text-primary focus:ring-primary">
+                  <span>芽摘み</span>
+                </label>
               
-                <option value="defoliation" >葉刈り</option>
+                <label for="id_task_type_6"
+                       class="flex cursor-pointer items-center gap-3 rounded-lg bg-surface-container-low px-3 py-2.5 text-sm text-on-surface">
+                  <input type="checkbox" name="task_type" value="defoliation"
+                         id="id_task_type_6" x-model="tasks"
+                         
+                         class="h-5 w-5 rounded-sm border-outline-variant text-primary focus:ring-primary">
+                  <span>葉刈り</span>
+                </label>
               
-                <option value="leaf_misting" >葉水</option>
+                <label for="id_task_type_7"
+                       class="flex cursor-pointer items-center gap-3 rounded-lg bg-surface-container-low px-3 py-2.5 text-sm text-on-surface">
+                  <input type="checkbox" name="task_type" value="leaf_misting"
+                         id="id_task_type_7" x-model="tasks"
+                         
+                         class="h-5 w-5 rounded-sm border-outline-variant text-primary focus:ring-primary">
+                  <span>葉水</span>
+                </label>
               
-                <option value="wiring" >針金かけ</option>
+                <label for="id_task_type_8"
+                       class="flex cursor-pointer items-center gap-3 rounded-lg bg-surface-container-low px-3 py-2.5 text-sm text-on-surface">
+                  <input type="checkbox" name="task_type" value="wiring"
+                         id="id_task_type_8" x-model="tasks"
+                         
+                         class="h-5 w-5 rounded-sm border-outline-variant text-primary focus:ring-primary">
+                  <span>針金かけ</span>
+                </label>
               
-                <option value="unwiring" >針金外し</option>
+                <label for="id_task_type_9"
+                       class="flex cursor-pointer items-center gap-3 rounded-lg bg-surface-container-low px-3 py-2.5 text-sm text-on-surface">
+                  <input type="checkbox" name="task_type" value="unwiring"
+                         id="id_task_type_9" x-model="tasks"
+                         
+                         class="h-5 w-5 rounded-sm border-outline-variant text-primary focus:ring-primary">
+                  <span>針金外し</span>
+                </label>
               
-                <option value="pest_control" >消毒</option>
+                <label for="id_task_type_10"
+                       class="flex cursor-pointer items-center gap-3 rounded-lg bg-surface-container-low px-3 py-2.5 text-sm text-on-surface">
+                  <input type="checkbox" name="task_type" value="pest_control"
+                         id="id_task_type_10" x-model="tasks"
+                         
+                         class="h-5 w-5 rounded-sm border-outline-variant text-primary focus:ring-primary">
+                  <span>消毒</span>
+                </label>
               
-                <option value="jin_shari" >ジン・シャリ作り</option>
+                <label for="id_task_type_11"
+                       class="flex cursor-pointer items-center gap-3 rounded-lg bg-surface-container-low px-3 py-2.5 text-sm text-on-surface">
+                  <input type="checkbox" name="task_type" value="jin_shari"
+                         id="id_task_type_11" x-model="tasks"
+                         
+                         class="h-5 w-5 rounded-sm border-outline-variant text-primary focus:ring-primary">
+                  <span>ジン・シャリ作り</span>
+                </label>
               
-                <option value="air_layering" >取り木</option>
+                <label for="id_task_type_12"
+                       class="flex cursor-pointer items-center gap-3 rounded-lg bg-surface-container-low px-3 py-2.5 text-sm text-on-surface">
+                  <input type="checkbox" name="task_type" value="air_layering"
+                         id="id_task_type_12" x-model="tasks"
+                         
+                         class="h-5 w-5 rounded-sm border-outline-variant text-primary focus:ring-primary">
+                  <span>取り木</span>
+                </label>
               
-                <option value="cutting" >挿し木</option>
+                <label for="id_task_type_13"
+                       class="flex cursor-pointer items-center gap-3 rounded-lg bg-surface-container-low px-3 py-2.5 text-sm text-on-surface">
+                  <input type="checkbox" name="task_type" value="cutting"
+                         id="id_task_type_13" x-model="tasks"
+                         
+                         class="h-5 w-5 rounded-sm border-outline-variant text-primary focus:ring-primary">
+                  <span>挿し木</span>
+                </label>
               
-                <option value="other" >その他</option>
+                <label for="id_task_type_14"
+                       class="flex cursor-pointer items-center gap-3 rounded-lg bg-surface-container-low px-3 py-2.5 text-sm text-on-surface">
+                  <input type="checkbox" name="task_type" value="other"
+                         id="id_task_type_14" x-model="tasks"
+                         
+                         class="h-5 w-5 rounded-sm border-outline-variant text-primary focus:ring-primary">
+                  <span>その他</span>
+                </label>
               
-            </select>
+            </div>
+            <p class="mt-1 text-xs text-on-surface-variant">同時に行った作業は複数選べます。</p>
             
           </div>
         
       
         
         
-          <template x-if="task === 'other'">
+          <template x-if="tasks.includes('other')">
             
 <div>
   
@@ -184,7 +287,7 @@
     <label for="id_performed_at" class="mb-1 block text-sm font-medium text-on-surface-variant">
       実施日時 <span class="text-error">*</span>
     </label>
-    <input type="datetime-local" name="performed_at" value="2026-11-03T11:29" class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2.5 text-sm text-on-surface placeholder-on-surface-variant/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40" required id="id_performed_at"><input type="hidden" name="initial-performed_at" value="2026-11-03 11:29:54" id="initial-id_performed_at">
+    <input type="datetime-local" name="performed_at" value="2026-12-26T10:35" class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2.5 text-sm text-on-surface placeholder-on-surface-variant/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40" required id="id_performed_at"><input type="hidden" name="initial-performed_at" value="2026-12-26 10:35:06" id="initial-id_performed_at">
   
   
   
@@ -240,7 +343,7 @@
         
         
           
-          <template x-if="task === 'fertilizing'">
+          <template x-if="tasks.includes('fertilizing')">
             
 <div>
   
@@ -250,9 +353,9 @@
     <select name="fertilizer" class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2.5 text-sm text-on-surface placeholder-on-surface-variant/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40" aria-describedby="id_fertilizer_helptext" id="id_fertilizer">
   <option value="" selected>未設定</option>
 
-  <option value="06ae9472-26c4-7f35-8000-7bf5bdadb92b">標準固形肥料（共通）</option>
+  <option value="06b2f19c-9fca-7847-8000-2c0bc8814416">標準固形肥料（共通）</option>
 
-  <option value="06ae9472-26cd-77d5-8000-07d0c3865085">自家製油かす</option>
+  <option value="06b2f19c-9fd3-70f5-8000-a836333b488e">自家製油かす</option>
 
 </select>
   
@@ -266,7 +369,7 @@
         
         
           
-          <template x-if="task === 'fertilizing'">
+          <template x-if="tasks.includes('fertilizing')">
             
 <div>
   
@@ -276,6 +379,140 @@
     <input type="text" name="fertilizer_amount" maxlength="40" class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2.5 text-sm text-on-surface placeholder-on-surface-variant/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40" aria-describedby="id_fertilizer_amount_helptext" id="id_fertilizer_amount">
   
   <p class="mt-1 text-xs text-on-surface-variant">自由入力（例: 1g、3粒）</p>
+  
+</div>
+
+          </template>
+        
+      
+        
+        
+          <template x-if="tasks.includes('pest_control')">
+            
+<div>
+  
+    <p class="mb-1 block text-sm font-medium text-on-surface-variant" id="id_pest_control_purposes_label">
+      消毒の目的
+    </p>
+    <div class="grid gap-2 sm:grid-cols-2" role="group" aria-labelledby="id_pest_control_purposes_label">
+      
+        <label for="id_pest_control_purposes_0"
+               class="flex cursor-pointer items-center gap-3 rounded-lg bg-surface-container-low px-3 py-2.5 text-sm text-on-surface">
+          <input type="checkbox" name="pest_control_purposes" value="insecticide" class="h-5 w-5 rounded-sm border-outline-variant text-primary focus:ring-primary" id="id_pest_control_purposes_0"><span>殺虫</span>
+        </label>
+      
+        <label for="id_pest_control_purposes_1"
+               class="flex cursor-pointer items-center gap-3 rounded-lg bg-surface-container-low px-3 py-2.5 text-sm text-on-surface">
+          <input type="checkbox" name="pest_control_purposes" value="miticide" class="h-5 w-5 rounded-sm border-outline-variant text-primary focus:ring-primary" id="id_pest_control_purposes_1"><span>殺ダニ</span>
+        </label>
+      
+        <label for="id_pest_control_purposes_2"
+               class="flex cursor-pointer items-center gap-3 rounded-lg bg-surface-container-low px-3 py-2.5 text-sm text-on-surface">
+          <input type="checkbox" name="pest_control_purposes" value="fungicide" class="h-5 w-5 rounded-sm border-outline-variant text-primary focus:ring-primary" id="id_pest_control_purposes_2"><span>殺菌</span>
+        </label>
+      
+        <label for="id_pest_control_purposes_3"
+               class="flex cursor-pointer items-center gap-3 rounded-lg bg-surface-container-low px-3 py-2.5 text-sm text-on-surface">
+          <input type="checkbox" name="pest_control_purposes" value="dormant" class="h-5 w-5 rounded-sm border-outline-variant text-primary focus:ring-primary" id="id_pest_control_purposes_3"><span>冬季消毒</span>
+        </label>
+      
+    </div>
+  
+  
+  
+</div>
+
+          </template>
+        
+      
+        
+        
+          <template x-if="tasks.includes('pest_control')">
+            <div>
+              
+<div>
+  
+    <p class="mb-1 block text-sm font-medium text-on-surface-variant" id="id_pesticides_label">
+      使用した薬剤
+    </p>
+    <div class="grid gap-2 sm:grid-cols-2" role="group" aria-labelledby="id_pesticides_label">
+      
+        <label for="id_pesticides_0"
+               class="flex cursor-pointer items-center gap-3 rounded-lg bg-surface-container-low px-3 py-2.5 text-sm text-on-surface">
+          <input type="checkbox" name="pesticides" value="06b2f19c-9fea-7cd1-8000-28d2a7b5e1c2" class="h-5 w-5 rounded-sm border-outline-variant text-primary focus:ring-primary" id="id_pesticides_0"><span>殺菌剤（水和剤）の例</span>
+        </label>
+      
+        <label for="id_pesticides_1"
+               class="flex cursor-pointer items-center gap-3 rounded-lg bg-surface-container-low px-3 py-2.5 text-sm text-on-surface">
+          <input type="checkbox" name="pesticides" value="06b2f19c-9fdb-77b6-8000-998017e77fdf" class="h-5 w-5 rounded-sm border-outline-variant text-primary focus:ring-primary" id="id_pesticides_1"><span>殺虫剤（乳剤）の例</span>
+        </label>
+      
+        <label for="id_pesticides_2"
+               class="flex cursor-pointer items-center gap-3 rounded-lg bg-surface-container-low px-3 py-2.5 text-sm text-on-surface">
+          <input type="checkbox" name="pesticides" value="06b2f19c-9ff3-794b-8000-cadc1658e3f0" class="h-5 w-5 rounded-sm border-outline-variant text-primary focus:ring-primary" id="id_pesticides_2"><span>石灰硫黄合剤</span>
+        </label>
+      
+    </div>
+  
+  <p class="mt-1 text-xs text-on-surface-variant">消毒時のみ指定する。混ぜて使った薬剤は複数選ぶ</p>
+  
+</div>
+
+              <p class="mt-1 text-xs">
+                <a href="#" class="font-bold text-primary">薬剤マスタで登録・編集 →</a>
+              </p>
+            </div>
+          </template>
+        
+      
+        
+        
+          <template x-if="tasks.includes('pest_control')">
+            
+<div>
+  
+    <label for="id_pesticide_dilution" class="mb-1 block text-sm font-medium text-on-surface-variant">
+      希釈倍率
+    </label>
+    <input type="text" name="pesticide_dilution" maxlength="40" class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2.5 text-sm text-on-surface placeholder-on-surface-variant/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40" aria-describedby="id_pesticide_dilution_helptext" id="id_pesticide_dilution">
+  
+  <p class="mt-1 text-xs text-on-surface-variant">自由入力（例: 1000倍、原液）</p>
+  
+</div>
+
+          </template>
+        
+      
+        
+        
+          <template x-if="tasks.includes('pest_control')">
+            
+<div>
+  
+    <label for="id_spreader_used"
+           class="flex cursor-pointer items-center gap-3 rounded-lg bg-surface-container-low px-3 py-2.5 text-sm font-medium text-on-surface">
+      <input type="checkbox" name="spreader_used" class="h-5 w-5 rounded-sm border-outline-variant text-primary focus:ring-primary" id="id_spreader_used"><span>展着剤を使用</span>
+    </label>
+  
+  
+  
+</div>
+
+          </template>
+        
+      
+        
+        
+          <template x-if="tasks.includes('pest_control')">
+            
+<div>
+  
+    <label for="id_pest_target" class="mb-1 block text-sm font-medium text-on-surface-variant">
+      対象の病害虫
+    </label>
+    <input type="text" name="pest_target" maxlength="80" class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2.5 text-sm text-on-surface placeholder-on-surface-variant/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40" aria-describedby="id_pest_target_helptext" id="id_pest_target">
+  
+  <p class="mt-1 text-xs text-on-surface-variant">自由入力（例: アブラムシ、うどんこ病）</p>
   
 </div>
 
@@ -357,41 +594,38 @@
 
     
 
-  <nav
-    class="fixed inset-x-0 bottom-0 z-50 flex h-20 items-center justify-around rounded-t-3xl bg-[#f6faf6]/80 shadow-[0_-4px_16px_rgba(24,29,26,0.08)] backdrop-blur-md"
-    aria-label="メインナビゲーション"
-  >
+  <nav class="app-nav" aria-label="メインナビゲーション">
     <a
       href="home.html"
-      class="flex flex-col items-center justify-center px-4 py-1 transition-transform active:scale-90 text-slate-500 hover:opacity-80"
+      class="app-nav__item"
       
     >
       <span class="material-symbols-outlined" aria-hidden="true" >home</span>
-      <span class="font-['Inter'] text-[10px] font-bold uppercase tracking-wider">ホーム</span>
+      <span class="app-nav__label">ホーム</span>
     </a>
     <a
       href="schedules.html"
-      class="flex flex-col items-center justify-center px-4 py-1 transition-transform active:scale-90 text-slate-500 hover:opacity-80"
+      class="app-nav__item"
       
     >
       <span class="material-symbols-outlined" aria-hidden="true" >calendar_month</span>
-      <span class="font-['Inter'] text-[10px] font-bold uppercase tracking-wider">スケジュール</span>
+      <span class="app-nav__label">スケジュール</span>
     </a>
     <a
       href="logs.html"
-      class="flex flex-col items-center justify-center px-4 py-1 transition-transform active:scale-90 scale-95 rounded-full bg-[#a3f69c] text-green-900"
+      class="app-nav__item"
       aria-current="page"
     >
       <span class="material-symbols-outlined" aria-hidden="true" style="font-variation-settings: 'FILL' 1;">edit_note</span>
-      <span class="font-['Inter'] text-[10px] font-bold uppercase tracking-wider">ログ記録</span>
+      <span class="app-nav__label">ログ記録</span>
     </a>
     <a
       href="articles.html"
-      class="flex flex-col items-center justify-center px-4 py-1 transition-transform active:scale-90 text-slate-500 hover:opacity-80"
+      class="app-nav__item"
       
     >
       <span class="material-symbols-outlined" aria-hidden="true" >auto_stories</span>
-      <span class="font-['Inter'] text-[10px] font-bold uppercase tracking-wider">お役立ち</span>
+      <span class="app-nav__label">お役立ち</span>
     </a>
   </nav>
 

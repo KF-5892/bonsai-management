@@ -1,5 +1,5 @@
-{# 上部固定ヘッダー（Stitch _2 TopAppBar 準拠: グラスモーフィズム + アバター + 通知） #}
-<header class="fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between bg-[#f6faf6]/80 px-4 backdrop-blur-md">
+{# 上部固定ヘッダー。背景・罫線・ぼかしはテーマ変数（.app-header）で切り替わる #}
+<header class="app-header fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between px-4">
   <div class="flex items-center gap-3">
     {% if user.is_authenticated %}
       <a
@@ -10,36 +10,31 @@
         {{ user.email|slice:":1"|upper }}
       </a>
     {% endif %}
-    <a href="{% url 'bonsai:home' %}" class="font-['Inter'] text-xl font-bold text-green-900">盆栽管理</a>
+    <a href="{% url 'bonsai:home' %}" class="app-header__brand font-headline text-xl font-bold">盆栽管理</a>
   </div>
 
   <div class="flex items-center gap-1">
     {% if user.is_authenticated %}
       <a
         href="{% url 'search' %}"
-        class="rounded-full p-2 transition-colors duration-200 hover:bg-green-50"
+        class="app-header__icon rounded-full p-2 transition-colors duration-200 hover:bg-surface-container-high"
         aria-label="検索"
       >
-        <span class="material-symbols-outlined text-green-800">search</span>
+        <span class="material-symbols-outlined">search</span>
       </a>
-    {% endif %}
-
-    {% if user.is_authenticated %}
       {# 通知の配信は Phase 3。押しても何も起きないボタンにはせず、通知設定へ案内する #}
       <a
         href="{% url 'accounts:notifications' %}"
-        class="rounded-full p-2 transition-colors duration-200 hover:bg-green-50"
+        class="app-header__icon rounded-full p-2 transition-colors duration-200 hover:bg-surface-container-high"
         aria-label="通知設定"
         title="通知設定"
       >
-        <span class="material-symbols-outlined text-green-800">notifications</span>
+        <span class="material-symbols-outlined">notifications</span>
       </a>
-    {% endif %}
-
-    {% if not user.is_authenticated %}
+    {% else %}
       <a
         href="{% url 'account_login' %}"
-        class="rounded-full px-4 py-1.5 text-sm font-bold text-primary hover:bg-green-50"
+        class="rounded-full px-4 py-1.5 text-sm font-bold text-primary hover:bg-surface-container-high"
       >
         ログイン
       </a>

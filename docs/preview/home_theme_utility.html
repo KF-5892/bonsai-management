@@ -1,0 +1,589 @@
+
+<!DOCTYPE html>
+<html lang="ja" data-theme="utility">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="potEIpucYU91PHSyieHMsO6LDgURuah2Q2b547ZQB8IfQWmRpr8S2z9EhCRkdEXU">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#ffffff">
+    <title>ホーム | 盆栽管理</title>
+
+    
+    <link rel="stylesheet" href="tailwind.css">
+    <script src="htmx.min.js"></script>
+    <script defer src="alpine.min.js"></script>
+
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+JP:wght@400;500;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="app.css">
+
+    
+  </head>
+  <body
+    class="min-h-screen bg-background font-body text-on-background antialiased"
+    hx-headers='{"X-CSRFToken": "potEIpucYU91PHSyieHMsO6LDgURuah2Q2b547ZQB8IfQWmRpr8S2z9EhCRkdEXU"}'
+  >
+    
+<header class="app-header fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between px-4">
+  <div class="flex items-center gap-3">
+    
+      <a
+        href="settings.html"
+        class="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-secondary-fixed text-base font-bold text-on-secondary-fixed"
+        aria-label="アカウント"
+      >
+        D
+      </a>
+    
+    <a href="home.html" class="app-header__brand font-headline text-xl font-bold">盆栽管理</a>
+  </div>
+
+  <div class="flex items-center gap-1">
+    
+      <a
+        href="#"
+        class="app-header__icon rounded-full p-2 transition-colors duration-200 hover:bg-surface-container-high"
+        aria-label="検索"
+      >
+        <span class="material-symbols-outlined">search</span>
+      </a>
+      
+      <a
+        href="settings_notifications.html"
+        class="app-header__icon rounded-full p-2 transition-colors duration-200 hover:bg-surface-container-high"
+        aria-label="通知設定"
+        title="通知設定"
+      >
+        <span class="material-symbols-outlined">notifications</span>
+      </a>
+    
+  </div>
+</header>
+
+
+    
+    <main class="mx-auto w-full max-w-screen-md px-4 pt-20 pb-32">
+      
+
+      
+  <div class="space-y-6">
+    
+    
+    <section id="todos"
+             x-data="{
+               open: (() => { try { return localStorage.getItem('home.todosOpen') !== '0' } catch (e) { return true } })(),
+               toggle() {
+                 this.open = !this.open
+                 try { localStorage.setItem('home.todosOpen', this.open ? '1' : '0') } catch (e) {}
+               }
+             }">
+      <header class="flex items-end justify-between" :class="open ? 'mb-3' : ''">
+        <div>
+          <h1 class="text-xl font-bold text-on-surface">
+            <button type="button" @click="toggle()" :aria-expanded="open" aria-controls="todos-body"
+                    class="-ml-1 flex items-center gap-0.5 rounded-md pr-1 text-left">
+              <span class="material-symbols-outlined transition-transform" :class="open ? '' : '-rotate-90'"
+                    aria-hidden="true">expand_more</span>
+              <span>
+                2026年12月のやること
+                
+              </span>
+            </button>
+          </h1>
+          <p class="mt-0.5 text-xs font-medium text-on-surface-variant">
+            4件中 1件完了
+          </p>
+        </div>
+        <span class="flex shrink-0 items-center gap-3">
+          <a href="#"
+             class="text-sm font-bold text-primary hover:opacity-80">共有</a>
+          <a href="schedules.html" class="text-sm font-bold text-primary hover:opacity-80">
+            すべて見る
+          </a>
+        </span>
+      </header>
+
+      <div id="todos-body" x-show="open" x-cloak>
+      
+      <div class="mb-3" x-data="{ periodOpen: false }">
+        <div class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide">
+          <a href="home.html"
+             class="flex-none rounded-full px-4 py-2 text-sm font-bold bg-primary text-on-primary shadow-sm">今月</a>
+          <a href="home_week.html"
+             class="flex-none rounded-full px-4 py-2 text-sm font-bold bg-surface-container-high text-on-surface-variant">今週</a>
+          <button type="button" @click="periodOpen = !periodOpen" :aria-expanded="periodOpen" aria-controls="custom-period"
+                  class="flex flex-none items-center gap-0.5 rounded-full py-2 pl-4 pr-3 text-sm font-bold bg-surface-container-high text-on-surface-variant">
+            カスタム期間
+            <span class="material-symbols-outlined !text-xl !leading-none transition-transform" :class="periodOpen ? 'rotate-180' : ''"
+                  aria-hidden="true">expand_more</span>
+          </button>
+        </div>
+        <form method="get" id="custom-period" x-show="periodOpen" x-cloak
+              class="mt-2 rounded-xl bg-surface-container-lowest p-4">
+          <input type="hidden" name="range" value="custom">
+          
+          
+          
+          <div class="grid gap-3 min-[360px]:grid-cols-2">
+            <label class="block min-w-0 text-xs font-bold text-on-surface-variant">開始日
+              <input type="date" name="from" value=""
+                     class="mt-1 block w-full min-w-0 rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2 text-sm text-on-surface">
+            </label>
+            <label class="block min-w-0 text-xs font-bold text-on-surface-variant">終了日
+              <input type="date" name="to" value=""
+                     class="mt-1 block w-full min-w-0 rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2 text-sm text-on-surface">
+            </label>
+          </div>
+          <button type="submit" class="mt-3 rounded-full bg-primary px-5 py-2 text-sm font-bold text-on-primary">表示</button>
+        </form>
+      </div>
+
+      
+        <ul class="space-y-2">
+          
+            <li class="rounded-xl bg-surface-container-lowest p-4">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0 flex-1">
+                  <p class="text-xs font-medium text-on-surface-variant">
+                    全体
+                    
+                    
+                  </p>
+                  <p class="font-bold text-on-surface">越冬準備と寒樹姿の整理</p>
+                  
+                    <p class="mt-1 text-sm text-on-surface-variant line-clamp-2">霜よけ・防寒の準備を完了させる。落葉樹は寒樹姿の透かし剪定や針金かけの好機。灌水は鉢土が完全に乾いてから晴れた日の午前中に。</p>
+                  
+                </div>
+                <div class="shrink-0 text-right">
+                  
+                    <form method="post"
+                          action="#">
+                      <input type="hidden" name="csrfmiddlewaretoken" value="potEIpucYU91PHSyieHMsO6LDgURuah2Q2b547ZQB8IfQWmRpr8S2z9EhCRkdEXU">
+                      <input type="hidden" name="year" value="2026">
+                      <input type="hidden" name="month" value="12">
+                      
+                      <input type="hidden" name="task_type" value="防寒">
+                      <button type="submit"
+                              class="rounded-full bg-primary px-4 py-1.5 text-xs font-bold text-on-primary shadow-sm transition-transform active:scale-95">
+                        記録する
+                      </button>
+                    </form>
+                  
+                </div>
+              </div>
+            </li>
+          
+            <li class="rounded-xl bg-surface-container-lowest p-4">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0 flex-1">
+                  <p class="text-xs font-medium text-on-surface-variant">
+                    もみじ 花子
+                    ・楓
+                    
+                  </p>
+                  <p class="font-bold text-on-surface">もみじの置き肥</p>
+                  
+                </div>
+                <div class="shrink-0 text-right">
+                  
+                    <form method="post"
+                          action="#">
+                      <input type="hidden" name="csrfmiddlewaretoken" value="potEIpucYU91PHSyieHMsO6LDgURuah2Q2b547ZQB8IfQWmRpr8S2z9EhCRkdEXU">
+                      <input type="hidden" name="year" value="2026">
+                      <input type="hidden" name="month" value="12">
+                      
+                        <input type="hidden" name="bonsai" value="06b2f19c-9f80-77dd-8000-631e42239ff0">
+                      
+                      <input type="hidden" name="task_type" value="fertilizing">
+                      <button type="submit"
+                              class="rounded-full bg-primary px-4 py-1.5 text-xs font-bold text-on-primary shadow-sm transition-transform active:scale-95">
+                        記録する
+                      </button>
+                    </form>
+                  
+                </div>
+              </div>
+            </li>
+          
+            <li class="rounded-xl bg-surface-container-lowest p-4">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0 flex-1">
+                  <p class="text-xs font-medium text-on-surface-variant">
+                    黒松 太郎
+                    ・黒松
+                    ・上旬
+                  </p>
+                  <p class="font-bold text-on-surface">休眠期に入ったら針金かけ。樹液の動きが少なく形が決まりやすい。</p>
+                  
+                    <p class="mt-1 text-sm text-on-surface-variant line-clamp-2">休眠期に入ったら針金かけ。樹液の動きが少なく形が決まりやすい。</p>
+                  
+                </div>
+                <div class="shrink-0 text-right">
+                  
+                    <form method="post"
+                          action="#">
+                      <input type="hidden" name="csrfmiddlewaretoken" value="potEIpucYU91PHSyieHMsO6LDgURuah2Q2b547ZQB8IfQWmRpr8S2z9EhCRkdEXU">
+                      <input type="hidden" name="year" value="2026">
+                      <input type="hidden" name="month" value="12">
+                      
+                        <input type="hidden" name="bonsai" value="06b2f19c-9f74-7f3c-8000-9581b782bd39">
+                      
+                      <input type="hidden" name="task_type" value="wiring">
+                      <button type="submit"
+                              class="rounded-full bg-primary px-4 py-1.5 text-xs font-bold text-on-primary shadow-sm transition-transform active:scale-95">
+                        記録する
+                      </button>
+                    </form>
+                  
+                </div>
+              </div>
+            </li>
+          
+            <li class="rounded-xl bg-surface-container-lowest p-4">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0 flex-1">
+                  <p class="text-xs font-medium text-on-surface-variant">
+                    黒松 太郎
+                    ・黒松
+                    
+                  </p>
+                  <p class="font-bold text-on-surface">黒松の水やり</p>
+                  
+                    <p class="mt-1 text-sm text-on-surface-variant line-clamp-2">朝夕の2回。</p>
+                  
+                </div>
+                <div class="shrink-0 text-right">
+                  
+                    <span class="inline-flex items-center gap-1 rounded-full bg-success-container px-2.5 py-1 text-xs font-bold text-on-success-container">
+                      <span class="material-symbols-outlined text-xs" aria-hidden="true">check</span>完了
+                    </span>
+                  
+                </div>
+              </div>
+            </li>
+          
+        </ul>
+        
+      
+      </div>
+    </section>
+
+    
+    <section id="viewing">
+      <header class="mb-3">
+        <h2 class="text-xl font-bold text-on-surface">12月の見ごろ</h2>
+        <p class="mt-0.5 text-xs font-medium text-on-surface-variant">
+          保有している品種・1件
+        </p>
+        <p class="mt-0.5 text-xs text-on-surface-variant">
+          
+            関東〜九州の平野部を基準にした目安です。
+          
+          <a href="settings_profile.html" class="font-bold text-primary hover:opacity-80">地域を設定</a>
+        </p>
+      </header>
+
+      
+      <div class="mb-3 flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
+        <a href="#" aria-current="true"
+           class="flex-none rounded-full px-4 py-2 text-sm font-bold bg-primary text-on-primary shadow-sm">保有品種のみ</a>
+        <a href="#" 
+           class="flex-none rounded-full px-4 py-2 text-sm font-bold bg-surface-container-high text-on-surface-variant">すべての品種</a>
+      </div>
+
+      
+        <ul class="space-y-2">
+          
+            <li class="flex items-start gap-3 rounded-xl bg-surface-container-lowest p-4">
+              <span class="material-symbols-outlined mt-0.5 shrink-0 text-primary" aria-hidden="true">local_florist</span>
+              <div class="min-w-0 flex-1">
+                <p class="text-xs font-medium text-on-surface-variant">
+                  紅葉・11月下旬〜12月上旬
+                </p>
+                <p class="font-bold text-on-surface">
+                  <a href="species_kaede.html" class="hover:underline">楓</a>
+                </p>
+                
+                  <p class="mt-1 text-sm text-on-surface-variant">紅葉の見ごろ。落葉後は寒樹姿も楽しめる。</p>
+                
+                
+                  <p class="mt-2 flex flex-wrap gap-1.5">
+                    
+                      <a href="bonsai_2.html"
+                         class="rounded-full bg-surface-container-high px-2.5 py-1 text-xs font-bold text-on-surface-variant">もみじ 花子</a>
+                    
+                  </p>
+                
+              </div>
+            </li>
+          
+        </ul>
+      
+    </section>
+
+    
+    <section>
+      
+        <h2 class="mb-3 text-xl font-bold text-on-surface">マイ盆栽</h2>
+
+        
+        <form method="get" class="relative w-full" role="search">
+          <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
+            <span class="material-symbols-outlined text-outline" aria-hidden="true">search</span>
+          </div>
+          <input
+            type="text"
+            name="q"
+            value=""
+            placeholder="盆栽を検索..."
+            aria-label="盆栽を検索"
+            class="block w-full rounded-2xl border-none bg-surface-container-low py-4 pl-12 pr-4 font-medium text-on-surface placeholder-on-surface-variant/60 focus:ring-2 focus:ring-primary"
+          >
+          
+          
+        </form>
+
+        
+        <div class="mt-4 flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
+          <a href="home_theme_utility.html"
+             class="flex-none rounded-full px-6 py-2.5 font-bold bg-primary text-on-primary shadow-sm">
+            全て
+          </a>
+          <a href="#"
+             class="flex flex-none items-center gap-1 rounded-full px-6 py-2.5 font-bold bg-surface-container-high text-on-surface-variant">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">check_circle</span> 良好
+          </a>
+          <a href="#"
+             class="flex flex-none items-center gap-1 rounded-full px-6 py-2.5 font-bold bg-surface-container-high text-on-surface-variant">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">warning</span> 要注意
+          </a>
+          <a href="#"
+             class="flex flex-none items-center gap-1 rounded-full px-6 py-2.5 font-bold bg-surface-container-high text-on-surface-variant">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">cancel</span> 不調
+          </a>
+        </div>
+
+        
+        
+        <div class="mt-3 flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
+          
+            <a href="home.html"
+               class="flex-none rounded-full px-4 py-1.5 text-xs font-bold bg-secondary-container text-on-secondary-container">
+              カード
+            </a>
+          
+            <a href="home_species.html"
+               class="flex-none rounded-full px-4 py-1.5 text-xs font-bold bg-surface-container-high text-on-surface-variant">
+              品種別
+            </a>
+          
+            <a href="home_tag.html"
+               class="flex-none rounded-full px-4 py-1.5 text-xs font-bold bg-surface-container-high text-on-surface-variant">
+              タグ別
+            </a>
+          
+        </div>
+
+        
+          <div class="mt-2 space-y-6">
+            
+              <div>
+                
+                <div class="space-y-4">
+                  
+                    
+  <a href="bonsai_3.html"
+     class="relative flex overflow-hidden rounded-xl bg-surface-container-lowest">
+    <div class="absolute left-0 top-0 h-full w-1 bg-success"></div>
+    <div class="aspect-square w-1/3 max-w-[120px] bg-surface-container-low">
+      
+        <div class="flex h-full w-full items-center justify-center">
+          <span class="material-symbols-outlined text-4xl text-outline-variant" aria-hidden="true">potted_plant</span>
+        </div>
+      
+    </div>
+    <div class="flex flex-1 flex-col justify-between p-4">
+      <div>
+        <div class="flex items-start justify-between gap-2">
+          <h3 class="truncate text-lg font-bold text-on-surface">五葉松 次郎</h3>
+          
+            <span class="flex shrink-0 items-center gap-1 rounded bg-success-container px-2 py-0.5 text-[10px] font-bold text-on-success-container">
+              <span class="material-symbols-outlined text-xs" aria-hidden="true">check</span>良好
+            </span>
+          
+        </div>
+        <p class="mt-0.5 text-sm text-on-surface-variant">
+          品種：五葉松
+        </p>
+      </div>
+      
+    </div>
+  </a>
+
+                  
+                    
+  <a href="bonsai_2.html"
+     class="relative flex overflow-hidden rounded-xl bg-surface-container-lowest">
+    <div class="absolute left-0 top-0 h-full w-1 bg-tertiary"></div>
+    <div class="aspect-square w-1/3 max-w-[120px] bg-surface-container-low">
+      
+        <div class="flex h-full w-full items-center justify-center">
+          <span class="material-symbols-outlined text-4xl text-outline-variant" aria-hidden="true">potted_plant</span>
+        </div>
+      
+    </div>
+    <div class="flex flex-1 flex-col justify-between p-4">
+      <div>
+        <div class="flex items-start justify-between gap-2">
+          <h3 class="truncate text-lg font-bold text-on-surface">もみじ 花子</h3>
+          
+            <span class="flex shrink-0 items-center gap-1 rounded bg-warning-container px-2 py-0.5 text-[10px] font-bold text-on-warning-container">
+              <span class="material-symbols-outlined text-xs" aria-hidden="true">warning</span>要注意
+            </span>
+          
+        </div>
+        <p class="mt-0.5 text-sm text-on-surface-variant">
+          品種：楓
+        </p>
+      </div>
+      
+        <div class="mt-4 flex items-center gap-2 font-bold text-tertiary">
+          <span class="material-symbols-outlined text-lg" aria-hidden="true">compost</span>
+          <span class="truncate text-xs uppercase tracking-wider">次の作業：施肥</span>
+        </div>
+      
+    </div>
+  </a>
+
+                  
+                    
+  <a href="bonsai_1.html"
+     class="relative flex overflow-hidden rounded-xl bg-surface-container-lowest">
+    <div class="absolute left-0 top-0 h-full w-1 bg-success"></div>
+    <div class="aspect-square w-1/3 max-w-[120px] bg-surface-container-low">
+      
+        <img src="/media/bonsai/thumb/2026/12/demo_thumb_A505JZv.jpg"
+             alt="黒松 太郎"
+             class="h-full w-full object-cover">
+      
+    </div>
+    <div class="flex flex-1 flex-col justify-between p-4">
+      <div>
+        <div class="flex items-start justify-between gap-2">
+          <h3 class="truncate text-lg font-bold text-on-surface">黒松 太郎</h3>
+          
+            <span class="flex shrink-0 items-center gap-1 rounded bg-success-container px-2 py-0.5 text-[10px] font-bold text-on-success-container">
+              <span class="material-symbols-outlined text-xs" aria-hidden="true">check</span>良好
+            </span>
+          
+        </div>
+        <p class="mt-0.5 text-sm text-on-surface-variant">
+          品種：黒松
+        </p>
+      </div>
+      
+        <div class="mt-4 flex items-center gap-2 font-bold text-primary">
+          <span class="material-symbols-outlined text-lg" aria-hidden="true">cable</span>
+          <span class="truncate text-xs uppercase tracking-wider">次の作業：針金かけ（上旬）</span>
+        </div>
+      
+    </div>
+  </a>
+
+                  
+                </div>
+              </div>
+            
+          </div>
+        
+      
+    </section>
+  </div>
+
+  
+  
+    <a href="bonsai_form.html"
+       aria-label="盆栽を登録"
+       class="fixed bottom-24 right-6 z-40 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary-container text-on-primary shadow-xl transition-transform active:scale-95">
+      <span class="material-symbols-outlined text-3xl" aria-hidden="true">add</span>
+    </a>
+  
+
+    </main>
+
+    
+
+  <nav class="app-nav" aria-label="メインナビゲーション">
+    <a
+      href="home.html"
+      class="app-nav__item"
+      aria-current="page"
+    >
+      <span class="material-symbols-outlined" aria-hidden="true" style="font-variation-settings: 'FILL' 1;">home</span>
+      <span class="app-nav__label">ホーム</span>
+    </a>
+    <a
+      href="schedules.html"
+      class="app-nav__item"
+      
+    >
+      <span class="material-symbols-outlined" aria-hidden="true" >calendar_month</span>
+      <span class="app-nav__label">スケジュール</span>
+    </a>
+    <a
+      href="logs.html"
+      class="app-nav__item"
+      
+    >
+      <span class="material-symbols-outlined" aria-hidden="true" >edit_note</span>
+      <span class="app-nav__label">ログ記録</span>
+    </a>
+    <a
+      href="articles.html"
+      class="app-nav__item"
+      
+    >
+      <span class="material-symbols-outlined" aria-hidden="true" >auto_stories</span>
+      <span class="app-nav__label">お役立ち</span>
+    </a>
+  </nav>
+
+
+
+    
+  
+  <script>
+    (() => {
+      const KEY = "home.scroll";
+      const remember = () => {
+        try {
+          sessionStorage.setItem(KEY, JSON.stringify({ y: window.scrollY, at: Date.now() }));
+        } catch (e) {}
+      };
+      // このページ内の絞り込み = 「?」で始まるリンクと、送信先を持たない GET フォーム
+      document.addEventListener("click", (event) => {
+        const link = event.target.closest("a[href]");
+        if (link && link.getAttribute("href").startsWith("?")) remember();
+      });
+      document.addEventListener("submit", (event) => {
+        const form = event.target;
+        if (form.method === "get" && !form.getAttribute("action")) remember();
+      });
+
+      let saved = null;
+      try {
+        saved = JSON.parse(sessionStorage.getItem(KEY) || "null");
+        sessionStorage.removeItem(KEY);
+      } catch (e) {}
+      // 直前の絞り込み操作から来たときだけ復元する（別ページから戻った場合は先頭のまま）
+      if (!saved || Date.now() - saved.at > 10000) return;
+      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+      const restore = () => window.scrollTo(0, saved.y);
+      restore();
+      window.addEventListener("load", restore, { once: true });
+    })();
+  </script>
+
+  </body>
+</html>

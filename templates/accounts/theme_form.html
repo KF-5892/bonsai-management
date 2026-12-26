@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}テーマ | 盆栽管理{% endblock %}
+
+{% block extra_head %}
+  {# プレビューで書体も切り替わるよう、この画面だけ全テーマのフォントを読み込む #}
+  {% for item in themes %}{% if item.key != theme.key %}<link href="{{ item.font_url }}" rel="stylesheet">{% endif %}{% endfor %}
+{% endblock %}
+
+{% block content %}
+  <div class="space-y-4">
+    <header>
+      <a href="{% url 'accounts:settings' %}" class="text-sm font-bold text-primary">← 設定</a>
+      <h1 class="text-xl font-bold text-on-surface">テーマ</h1>
+      <p class="mt-1 text-sm text-on-surface-variant">選ぶとその場で見た目が切り替わります。保存するとこの端末以外でも同じテーマになります。</p>
+    </header>
+
+    {# 選択した瞬間に <html data-theme> を書き換えてプレビューし、保存で確定する #}
+    <form method="post"
+          x-data="{ preview(key) { document.documentElement.dataset.theme = key } }"
+          class="space-y-3">
+      {% csrf_token %}
+      <div class="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="テーマ">
+        {% for item in themes %}
+          <label for="theme_{{ item.key }}"
+                 class="flex cursor-pointer items-start gap-3 rounded-xl border-2 border-outline-variant bg-surface-container-lowest p-4 transition-colors has-[:checked]:border-primary">
+            <input type="radio" name="theme" value="{{ item.key }}" id="theme_{{ item.key }}"
+                   {% if item.key == current.key %}checked{% endif %}
+                   @change="preview('{{ item.key }}')"
+                   class="mt-1 h-5 w-5 border-outline-variant text-primary focus:ring-primary">
+            <span class="min-w-0 flex-1">
+              <span class="flex items-center justify-between gap-2">
+                <span class="font-bold text-on-surface">{{ item.name }}</span>
+                <span class="flex gap-1" aria-hidden="true">
+                  {% for color in item.swatches %}<span class="h-4 w-4 rounded-full ring-1 ring-outline-variant" style="background-color: {{ color }}"></span>{% endfor %}
+                </span>
+              </span>
+              <span class="mt-1 block text-sm text-on-surface-variant">{{ item.description }}</span>
+            </span>
+          </label>
+        {% endfor %}
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button type="submit" class="rounded-full bg-primary px-6 py-2.5 font-bold text-on-primary">このテーマにする</button>
+        <a href="{% url 'accounts:settings' %}" class="rounded-full bg-surface-container-high px-6 py-2.5 font-bold text-on-surface-variant">やめる</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}
