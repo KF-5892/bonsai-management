@@ -22,3 +22,9 @@ form[aria-busy="true"] button[type="submit"] {
   color: rgb(var(--c-on-surface-variant));
   cursor: progress;
 }
+
+/* ステータスを保存している間の行（static/js/todo_status.js） */
+li[aria-busy="true"] {
+  opacity: 0.5;
+  transition: opacity 0.1s;
+}

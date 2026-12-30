@@ -36,7 +36,7 @@
               </span>
             </button>
           </h1>
-          <p class="mt-1 text-body-medium text-on-surface-variant">{{ todo_total }}件中 {{ todo_done }}件完了</p>
+          <p data-live="summary" class="mt-1 text-body-medium text-on-surface-variant">{{ todo_total }}件中 {{ todo_done }}件完了</p>
         </div>
         <span class="-mr-3 -mt-1 flex shrink-0 items-center">
           <a href="{% url 'schedules:export' %}{% if range_mode != 'month' %}?from={{ range_start|date:'Y-m-d' }}&amp;to={{ range_end|date:'Y-m-d' }}{% endif %}"
@@ -92,7 +92,7 @@
           </form>
         </details>
 
-        <div class="pt-2">
+        <div data-live="results" tabindex="-1" class="pt-2 outline-none">
           {% if todos %}
             {# 一部だけ表示しているときは、グループ見出しの件数が実態とずれるので出さない #}
             {% if hidden_todo_count %}
@@ -243,6 +243,7 @@
 {% endblock %}
 
 {% block extra_js %}
+  {% include "schedules/_todo_live.html" %}
   {# セクション切替バーで、いま見ているセクションを強調する #}
   <script>
     (() => {

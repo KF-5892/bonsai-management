@@ -54,6 +54,7 @@
     {# 表示するステータス（複数選択）。既定は未対応・処理中で、完了は隠す #}
     {% include "schedules/_todo_status_chips.html" %}
 
+    <div data-live="results" tabindex="-1" class="space-y-4 outline-none">
     {% if groups %}
       <p class="text-body-medium text-on-surface-variant">
         {{ todos|length }}件を表示・残り{{ pending_count }}件 / 全{{ total_count }}件
@@ -64,5 +65,8 @@
         {% if total_count %}選んだステータスのやることはありません（全{{ total_count }}件）。{% else %}この条件に一致するやることはありません。{% endif %}
       </p>
     {% endif %}
+    </div>
   </div>
 {% endblock %}
+
+{% block extra_js %}{% include "schedules/_todo_live.html" %}{% endblock %}
