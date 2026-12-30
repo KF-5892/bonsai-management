@@ -2,7 +2,7 @@
 <a href="{% url 'bonsai:detail' pk=plant.pk %}" class="card card-link flex overflow-hidden">
   <div class="relative min-h-24 w-24 shrink-0 bg-surface-container-highest">
     {% if plant.cover_media and plant.cover_media.image_thumbnail %}
-      <img src="{{ plant.cover_media.image_thumbnail.url }}" alt="" class="absolute inset-0 h-full w-full object-cover">
+      <img src="{{ plant.cover_media.image_thumbnail.url }}" alt="" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover">
     {% else %}
       <span class="absolute inset-0 flex items-center justify-center text-outline">
         <span class="material-symbols-outlined" aria-hidden="true">potted_plant</span>

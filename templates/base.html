@@ -9,10 +9,32 @@
     <meta name="theme-color" content="{{ theme.theme_color }}">
     <title>{% block title %}盆栽管理{% endblock %}</title>
 
+    {# 指定しないと、ブラウザが画面を開くたびに /favicon.ico を探しに来て 404 になる #}
+    <link rel="icon" href="{% static 'icon.svg' %}" type="image/svg+xml">
+
     <script src="{% static 'js/htmx.min.js' %}"></script>
     <script defer src="{% static 'js/alpine.min.js' %}"></script>
     <script defer src="{% static 'js/submit_feedback.js' %}"></script>
 
+    {# リンクに触れた時点で次の画面を読み始める（対応ブラウザのみ。ほかでは無視される） #}
+    {# 表示方法の切替は開くと設定が保存されるので外す。書き出しと認証の画面も先読みしない #}
+    {% if user.is_authenticated %}
+      <script type="speculationrules">
+        {"prefetch": [{
+          "where": {"and": [
+            {"href_matches": "/*"},
+            {"not": {"href_matches": "/accounts/*"}},
+            {"not": {"href_matches": "/admin/*"}},
+            {"not": {"href_matches": "/*/export/*"}},
+            {"not": {"selector_matches": ".segmented > a"}}
+          ]},
+          "eagerness": "moderate"
+        }]}
+      </script>
+    {% endif %}
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     {# テーマごとのフォント。URL は apps/common/themes.py。アイコン（FILL 軸付き）は読み込み前に英単語が見えないよう display=block で分ける #}
     <link href="{{ theme.font_url }}" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@400,0..1&display=block" rel="stylesheet">

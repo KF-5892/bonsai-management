@@ -76,7 +76,7 @@
             <a href="{% url 'logs:detail' pk=log.pk %}" class="list-link items-start py-3">
               <span class="h-14 w-14 shrink-0 overflow-hidden rounded-sm bg-surface-container-highest">
                 {% if log.photo %}
-                  <img src="{{ log.photo.url }}" alt="" class="h-full w-full object-cover" loading="lazy">
+                  <img src="{% if log.photo_thumbnail %}{{ log.photo_thumbnail.url }}{% else %}{{ log.photo.url }}{% endif %}" alt="" class="h-full w-full object-cover" loading="lazy" decoding="async">
                 {% else %}
                   <span class="flex h-full w-full items-center justify-center">
                     <span class="material-symbols-outlined text-outline" aria-hidden="true">

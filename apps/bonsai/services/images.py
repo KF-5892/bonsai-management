@@ -60,6 +60,38 @@ def _to_jpeg_content_file(image: Image.Image, base_name: str, suffix: str) -> Co
     return ContentFile(buf.getvalue(), name=file_name)
 
 
+def _load_rgb(image_field_file: ImageFieldFile) -> Image.Image | None:
+    """画像を開き、EXIF の向きを直して RGB で返す。開けなければ ``None``。"""
+    # アップロード直後のファイル（InMemoryUploadedFile 等）を閉じると、後続の
+    # `save()` でファイル本体を書き出せなくなる。こちらで開いた場合のみ閉じ、
+    # 元から開いていた場合は先頭に巻き戻すだけに留める。
+    was_closed = image_field_file.closed
+    try:
+        image_field_file.open("rb")
+        with Image.open(image_field_file) as raw:
+            raw.load()
+            oriented = ImageOps.exif_transpose(raw) or raw
+            return _flatten_to_rgb(oriented)
+    except (OSError, ValueError, Image.UnidentifiedImageError):
+        return None
+    finally:
+        with contextlib.suppress(Exception):
+            if was_closed:
+                image_field_file.close()
+            else:
+                image_field_file.seek(0)
+
+
+def make_thumbnail(image_field_file: ImageFieldFile) -> ContentFile | None:
+    """一覧用のサムネイルだけを作る。画像を開けなければ ``None``。"""
+    image = _load_rgb(image_field_file)
+    if image is None:
+        return None
+    edge = getattr(settings, "BONSAI_IMAGE_VARIANTS", {}).get("thumbnail", 320)
+    name = getattr(image_field_file, "name", None) or "image.jpg"
+    return _to_jpeg_content_file(_resize_long_edge(image, edge), name, "thumb")
+
+
 def generate_variants(
     image_field_file: ImageFieldFile,
 ) -> tuple[ContentFile | None, ContentFile | None]:
@@ -86,24 +118,9 @@ def generate_variants(
     medium_edge = variants.get("medium", 1080)
     thumb_edge = variants.get("thumbnail", 320)
 
-    # アップロード直後のファイル（InMemoryUploadedFile 等）を閉じると、後続の
-    # `save()` でファイル本体を書き出せなくなる。こちらで開いた場合のみ閉じ、
-    # 元から開いていた場合は先頭に巻き戻すだけに留める。
-    was_closed = image_field_file.closed
-    try:
-        image_field_file.open("rb")
-        with Image.open(image_field_file) as raw:
-            raw.load()
-            oriented = ImageOps.exif_transpose(raw) or raw
-            base_image = _flatten_to_rgb(oriented)
-    except (OSError, ValueError, Image.UnidentifiedImageError):
+    base_image = _load_rgb(image_field_file)
+    if base_image is None:
         return None, None
-    finally:
-        with contextlib.suppress(Exception):
-            if was_closed:
-                image_field_file.close()
-            else:
-                image_field_file.seek(0)
 
     base_name = os.path.basename(getattr(image_field_file, "name", "image.jpg"))
 

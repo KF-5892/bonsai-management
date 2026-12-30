@@ -36,6 +36,9 @@ WORKDIR /app
 COPY --from=ghcr.io/astral-sh/uv:0.8.13 /uv /uvx /bin/
 
 # 依存のみ先にインストールしてレイヤーキャッシュを効かせる
+# 公式イメージは標準ライブラリの .pyc を含まず、起動のたびに翻訳し直しになる。先に作っておく
+RUN python -m compileall -q --invalidation-mode unchecked-hash /usr/local/lib/python3.13
+
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev
 
@@ -43,6 +46,7 @@ RUN uv sync --frozen --no-dev
 COPY . .
 COPY --from=assets /app/static/css/tailwind.css ./static/css/tailwind.css
 COPY --from=assets /app/static/js ./static/js
+RUN python -m compileall -q --invalidation-mode unchecked-hash apps config
 
 # 静的ファイルを収集（WhiteNoise が配信）。ビルド時はダミーの環境変数で十分
 RUN DJANGO_SETTINGS_MODULE=config.settings.prod \

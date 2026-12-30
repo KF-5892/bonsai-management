@@ -290,13 +290,54 @@ def _period_range(year_month: date, period: str | None) -> tuple[date, date]:
 # ---------------------------------------------------------------------------
 # 公開 API
 # ---------------------------------------------------------------------------
-def compose_monthly_todos(user: AbstractBaseUser, year_month: date) -> list[Todo]:
+@dataclass(slots=True)
+class _TodoSources:
+    """ToDo の合成に使うデータ。複数の月を続けて合成するときに 1 回だけ読み込む。"""
+
+    plants: list[BonsaiPlant]
+    schedules: list[CareSchedule]
+    advices: list[MonthlyAdvice]
+    completions: list[CareScheduleCompletion]
+
+
+def _next_month(month_start: date) -> date:
+    if month_start.month == 12:
+        return date(month_start.year + 1, 1, 1)
+    return date(month_start.year, month_start.month + 1, 1)
+
+
+def _load_todo_sources(user: AbstractBaseUser, first: date, last: date) -> _TodoSources:
+    """``first``〜``last``（どちらも月の 1 日。両端含む）の合成に必要なデータを読み込む。"""
+    end = _next_month(last)
+    return _TodoSources(
+        plants=list(BonsaiPlant.objects.filter(user=user).select_related("species")),
+        schedules=list(
+            CareSchedule.objects.filter(user=user, is_active=True)
+            .filter(
+                Q(next_run_at__gte=first, next_run_at__lt=end)
+                | Q(next_run_at__isnull=True, start_date__gte=first, start_date__lt=end)
+            )
+            .select_related("bonsai", "bonsai__species")
+        ),
+        advices=list(MonthlyAdvice.objects.filter(is_published=True)),
+        completions=list(
+            CareScheduleCompletion.objects.filter(
+                user=user, year_month__gte=first, year_month__lte=last
+            )
+        ),
+    )
+
+
+def compose_monthly_todos(
+    user: AbstractBaseUser, year_month: date, *, sources: _TodoSources | None = None
+) -> list[Todo]:
     """指定ユーザー・指定月の ToDo を 3 ソースから合成する。
 
     :param user: 対象ユーザー
     :param year_month: 対象月の 1 日 (例 ``date(2026, 4, 1)``)。caller 側で必ず
         日付を 1 日に正規化して渡す前提だが、本関数内でも防御的に当月の 1 日へ
         丸める。
+    :param sources: 読み込み済みのデータ。省略時は対象月の分を読み込む。
     :return: ``Todo`` のリスト（処理中 → 未対応 → 完了 の順、関連盆栽名・作業種別で副ソート）。
     """
 
@@ -304,14 +345,13 @@ def compose_monthly_todos(user: AbstractBaseUser, year_month: date) -> list[Todo
     year_month = date(year_month.year, year_month.month, 1)
     month = year_month.month
     todos: list[Todo] = []
+    if sources is None:
+        sources = _load_todo_sources(user, year_month, year_month)
 
     # ------------------------------------------------------------------
     # ① 品種マスタ由来の仮想タスク
     # ------------------------------------------------------------------
-    plants: list[BonsaiPlant] = list(
-        BonsaiPlant.objects.filter(user=user).select_related("species")
-    )
-    for plant in plants:
+    for plant in sources.plants:
         species = plant.species
         if species is None:
             continue
@@ -349,28 +389,14 @@ def compose_monthly_todos(user: AbstractBaseUser, year_month: date) -> list[Todo
     # ② ユーザー個別スケジュール（next_run_at が当月）
     # ------------------------------------------------------------------
     month_start = year_month  # 既に 1 日に丸められている
-    if month == 12:
-        next_month_start = date(year_month.year + 1, 1, 1)
-    else:
-        next_month_start = date(year_month.year, month + 1, 1)
-
-    schedules = (
-        CareSchedule.objects.filter(user=user, is_active=True)
-        .filter(
-            Q(next_run_at__gte=month_start, next_run_at__lt=next_month_start)
-            | Q(
-                next_run_at__isnull=True,
-                start_date__gte=month_start,
-                start_date__lt=next_month_start,
-            )
-        )
-        .select_related("bonsai", "bonsai__species")
-    )
+    next_month_start = _next_month(month_start)
     month_first, month_last = _month_bounds(year_month)
-    for sched in schedules:
+    for sched in sources.schedules:
+        due = sched.next_run_at or sched.start_date
+        if not month_start <= due < next_month_start:
+            continue
         plant = sched.bonsai
         species = plant.species if plant else None
-        due = sched.next_run_at or sched.start_date
         todos.append(
             Todo(
                 source_type=CompletionSourceType.SCHEDULE,
@@ -390,8 +416,9 @@ def compose_monthly_todos(user: AbstractBaseUser, year_month: date) -> list[Todo
     # ------------------------------------------------------------------
     # ③ 月次共通アドバイス
     # ------------------------------------------------------------------
-    advices = MonthlyAdvice.objects.filter(month=month, is_published=True)
-    for advice in advices:
+    for advice in sources.advices:
+        if advice.month != month:
+            continue
         todos.append(
             Todo(
                 source_type=CompletionSourceType.ADVICE,
@@ -409,23 +436,15 @@ def compose_monthly_todos(user: AbstractBaseUser, year_month: date) -> list[Todo
         )
 
     # ------------------------------------------------------------------
-    # 完了状態を一括取得して LEFT JOIN
+    # 完了状態を ToDo に結び付ける
     # ------------------------------------------------------------------
-    refs = [(t.source_type, t.source_ref) for t in todos]
-    if refs:
-        ref_set = {ref for _, ref in refs}
-        completions = CareScheduleCompletion.objects.filter(
-            user=user,
-            year_month=month_start,
-            source_ref__in=ref_set,
-        )
-        completion_map: dict[tuple[str, str], CareScheduleCompletion] = {
-            (c.source_type, c.source_ref): c for c in completions
-        }
-        for todo in todos:
-            c = completion_map.get((todo.source_type, todo.source_ref))
-            if c is not None:
-                todo.completion = _completion_to_dict(c)
+    completion_map: dict[tuple[str, str], CareScheduleCompletion] = {
+        (c.source_type, c.source_ref): c for c in sources.completions if c.year_month == month_start
+    }
+    for todo in todos:
+        completion = completion_map.get((todo.source_type, todo.source_ref))
+        if completion is not None:
+            todo.completion = _completion_to_dict(completion)
 
     # ------------------------------------------------------------------
     # ソート: 処理中 → 未対応 → 完了、関連盆栽名、作業種別
@@ -636,12 +655,15 @@ def summarize_monthly_todos(
 
 
 def compose_yearly_summaries(user: AbstractBaseUser, year: int) -> list[MonthlySummary]:
-    """1〜12 月の月次サマリーを返す（年間スケジュール用）。
-
-    実装は月次合成を 12 回呼ぶ素朴なもの。MVP の規模（1 ユーザー数十鉢）では
-    十分だが、鉢数が増えた場合はキャッシュや一括クエリ化を検討する。
-    """
-    return [summarize_monthly_todos(user, date(year, month, 1)) for month in range(1, 13)]
+    """1〜12 月の月次サマリーを返す（年間スケジュール用）。"""
+    months = [date(year, month, 1) for month in range(1, 13)]
+    sources = _load_todo_sources(user, months[0], months[-1])
+    return [
+        summarize_monthly_todos(
+            user, month, todos=compose_monthly_todos(user, month, sources=sources)
+        )
+        for month in months
+    ]
 
 
 # ---------------------------------------------------------------------------
@@ -725,12 +747,10 @@ def compose_todos_for_range(
     todos: list[Todo] = []
     cursor = date(start.year, start.month, 1)
     last_month = date(end.year, end.month, 1)
+    sources = _load_todo_sources(user, cursor, last_month)
     while cursor <= last_month:
-        todos.extend(compose_monthly_todos(user, cursor))
-        if cursor.month == 12:
-            cursor = date(cursor.year + 1, 1, 1)
-        else:
-            cursor = date(cursor.year, cursor.month + 1, 1)
+        todos.extend(compose_monthly_todos(user, cursor, sources=sources))
+        cursor = _next_month(cursor)
 
     def overlaps(todo: Todo) -> bool:
         todo_start = todo.period_start

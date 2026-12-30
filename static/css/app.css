@@ -5,6 +5,18 @@
   user-select: none;
 }
 
+/* 画面を移るとき、白い画面を挟まずに短く切り替える（対応ブラウザのみ） */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-group(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.1s;
+  }
+}
+
 /* 送信中のボタン（static/js/submit_feedback.js） */
 form[aria-busy="true"] button[type="submit"] {
   color: rgb(var(--c-on-surface-variant));
