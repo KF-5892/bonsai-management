@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import hashlib
+import os
+import re
+import unicodedata
 from typing import Any
 
 from django.core.cache import caches
@@ -18,6 +21,13 @@ class CachedUrlS3Storage(S3Storage):
     署名は作るたびに変わるため、そのままでは画面を開くたびに別の URL になり、
     ブラウザが保存済みの写真を使えない。
     """
+
+    def get_valid_name(self, name: str) -> str:
+        """保存名を半角英数字にそろえる。Supabase は日本語や全角文字を含む名前を 400 で拒否する。"""
+        stem, ext = os.path.splitext(unicodedata.normalize("NFKC", name))
+        stem = re.sub(r"[^A-Za-z0-9_-]+", "_", stem).strip("_")
+        ext = re.sub(r"[^A-Za-z0-9.]", "", ext)
+        return f"{stem or 'photo'}{ext}"
 
     @staticmethod
     def _url_key(name: str) -> str:
