@@ -64,7 +64,8 @@
             <div class="flex shrink-0 flex-col items-end gap-2">
               {# ステータス（未対応 / 処理中 / 完了）。選ぶとすぐ保存する #}
               {% with ym=todo.period_start|default:year_month %}
-                <form method="post"
+                <form method="post" data-todo-status="{{ todo.status }}" data-month="{{ ym|date:'Y-n' }}" data-bonsai="{{ todo.bonsai_id|default:'' }}"
+                      data-name="{% if todo.bonsai_name %}{{ todo.bonsai_name }}の{% endif %}{{ todo.task_type_label }}"
                       action="{% url 'schedules:todo_status' source_type=todo.source_type source_ref=todo.source_ref %}">
                   {% csrf_token %}
                   <input type="hidden" name="year" value="{{ ym|date:'Y' }}">

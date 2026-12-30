@@ -3,7 +3,7 @@
    やること一覧とホームで共用する。必要な変数: status_chips（todo_status_chips() の結果）
    bulk_status_url: あれば「まとめて変更する」（専用画面へのリンク）を横に出す
 {% endcomment %}
-<div class="flex flex-wrap items-center justify-between gap-x-2">
+<div data-live="chips" class="flex flex-wrap items-center justify-between gap-x-2">
   <div class="flex gap-2 py-1" role="group" aria-label="表示するステータス">
     {% for chip in status_chips %}
       <a href="{{ chip.url }}" role="checkbox" aria-checked="{% if chip.active %}true{% else %}false{% endif %}"

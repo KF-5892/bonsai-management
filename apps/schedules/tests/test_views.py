@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import re
+
+import pytest
 from django.urls import reverse
 
 
@@ -497,3 +500,18 @@ def test_bulk_status_screen_is_a_table(client, user):
         ("松A", "芽摘み"),
         ("松B", "芽摘み"),
     ]
+
+
+@pytest.mark.parametrize("name", ["schedules:list", "bonsai:home"])
+def test_todo_status_can_be_changed_in_place(client, user, name):
+    """static/js/todo_status.js が差し替える部分が、やることの有無によらず画面にある。"""
+    client.force_login(user)
+    parts = {"chips", "results"} | ({"summary"} if name == "bonsai:home" else set())
+    empty = client.get(reverse(name)).content.decode()
+    _make_plants(user)
+    filled = client.get(reverse(name), ALL_STATUSES).content.decode()
+    for html in (empty, filled):
+        assert set(re.findall(r'data-live="(\w+)"', html)) == parts
+        assert html.count("data-live=") == len(parts)
+        assert 'id="todo-snackbar"' in html
+        assert "js/todo_status.js" in html
