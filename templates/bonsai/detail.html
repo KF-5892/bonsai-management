@@ -187,7 +187,7 @@
             {% for item in media %}
               <a href="{% url 'bonsai:media_gallery' pk=plant.pk %}" class="aspect-square overflow-hidden rounded-sm bg-surface-container-highest">
                 {% if item.image_thumbnail %}
-                  <img src="{{ item.image_thumbnail.url }}" alt="{{ item.caption|default:plant.name }}" class="h-full w-full object-cover">
+                  <img src="{{ item.image_thumbnail.url }}" loading="lazy" decoding="async" alt="{{ item.caption|default:plant.name }}" class="h-full w-full object-cover">
                 {% endif %}
               </a>
             {% endfor %}

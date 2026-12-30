@@ -34,6 +34,11 @@ SECURE_HSTS_PRELOAD = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"
 
+# DB への接続を使い回す。画面を開くたびに Supabase へつなぎ直すと、その分だけ表示が遅れる。
+# 切れた接続は使う前に確かめて作り直す。同時に持つのは gunicorn のスレッド数（4）まで
+DATABASES["default"]["CONN_MAX_AGE"] = 300  # noqa: F405
+DATABASES["default"]["CONN_HEALTH_CHECKS"] = True  # noqa: F405
+
 # Supabase Storage（S3互換）経由のメディア配信。
 # 静的ファイルの保存先（staticfiles）は base.py の WhiteNoise のまま変えない。
 # Docker ビルド時の collectstatic は USE_S3_STORAGE=False で走るため、ここで staticfiles まで

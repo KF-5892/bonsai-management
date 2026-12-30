@@ -156,3 +156,35 @@ print(json.dumps([default_storage.generate_filename("bonsai/2026/12/" + n) for n
         "bonsai/2026/12/IMG_9296_1.jpg",
         "bonsai/2026/12/original.jpg",
     ]
+
+
+def test_photo_urls_share_one_connection_between_threads():
+    """接続の準備は遅いので、スレッドごとに作り直さない。"""
+    values = prod_values(
+        """
+import threading
+from django.core.files.storage import default_storage
+seen = []
+def work():
+    default_storage.url("photo.jpg")
+    seen.append(id(default_storage.connection))
+threads = [threading.Thread(target=work) for _ in range(4)]
+[t.start() for t in threads]
+[t.join() for t in threads]
+print(json.dumps([len(seen), len(set(seen))]))
+"""
+    )
+    assert values == [4, 1]
+
+
+def test_startup_prepares_photo_connection_without_database_access():
+    """起動時に済ませる準備。DB への接続はワーカーに引き継げないので開かない。"""
+    values = prod_values(
+        """
+import config.wsgi
+from django.core.files.storage import default_storage
+from django.db import connection
+print(json.dumps([default_storage._shared_connection is not None, connection.connection is None]))
+"""
+    )
+    assert values == [True, True]

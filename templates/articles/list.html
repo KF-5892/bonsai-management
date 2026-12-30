@@ -16,7 +16,7 @@
                class="card card-link w-64 flex-none overflow-hidden">
               <div class="aspect-[16/9] bg-surface-container-highest">
                 {% if article.cover_image %}
-                  <img src="{{ article.cover_image.url }}" alt="" class="h-full w-full object-cover">
+                  <img src="{{ article.cover_image.url }}" alt="" loading="lazy" decoding="async" class="h-full w-full object-cover">
                 {% else %}
                   <div class="flex h-full w-full items-center justify-center">
                     <span class="material-symbols-outlined text-outline" aria-hidden="true">auto_stories</span>

@@ -17,6 +17,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
+from typing import Any
 
 from django.conf import settings
 from django.db import models
@@ -323,6 +324,13 @@ class CareLog(models.Model):
         upload_to="care_logs/%Y/%m/",
         blank=True,
     )
+    photo_thumbnail = models.ImageField(
+        _("写真（一覧用）"),
+        upload_to="care_logs/thumb/%Y/%m/",
+        blank=True,
+        editable=False,
+        help_text=_("写真の保存時に自動で作る。無ければ一覧でも元の写真を使う"),
+    )
     fertilizer = models.ForeignKey(
         Fertilizer,
         on_delete=models.SET_NULL,
@@ -385,6 +393,20 @@ class CareLog(models.Model):
 
     def __str__(self) -> str:
         return f"{self.bonsai.name} - {self.task_label} ({self.performed_at})"
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        """写真が新しく選ばれたとき（外したときも）、一覧用の小さい画像を作り直す。"""
+        from apps.bonsai.services.images import make_thumbnail  # 循環回避のため遅延 import
+
+        if self.photo and not self.photo._committed:
+            thumbnail = make_thumbnail(self.photo)
+            if thumbnail is None:
+                self.photo_thumbnail = ""
+            else:
+                self.photo_thumbnail.save(thumbnail.name, thumbnail, save=False)
+        elif not self.photo:
+            self.photo_thumbnail = ""
+        super().save(*args, **kwargs)
 
     @property
     def task_type_values(self) -> list[str]:

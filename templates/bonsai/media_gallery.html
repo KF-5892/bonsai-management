@@ -30,9 +30,12 @@
               <figure class="min-w-0">
                 <div class="aspect-square overflow-hidden rounded-sm bg-surface-container-highest">
                   {% if item.image_medium %}
-                    <img src="{{ item.image_medium.url }}"
-                         alt="{{ item.caption|default:plant.name }}"
-                         class="h-full w-full object-cover">
+                    {# 一覧は軽いサムネイルを見える分だけ読み、押すと大きい写真を開く #}
+                    <a href="{{ item.image_medium.url }}" class="block h-full w-full">
+                      <img src="{% if item.image_thumbnail %}{{ item.image_thumbnail.url }}{% else %}{{ item.image_medium.url }}{% endif %}"
+                           alt="{{ item.caption|default:plant.name }}" loading="lazy" decoding="async"
+                           class="h-full w-full object-cover">
+                    </a>
                   {% endif %}
                 </div>
                 <figcaption class="pt-1">
