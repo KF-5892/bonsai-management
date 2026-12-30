@@ -48,14 +48,15 @@ COPY --from=assets /app/static/css/tailwind.css ./static/css/tailwind.css
 COPY --from=assets /app/static/js ./static/js
 RUN python -m compileall -q --invalidation-mode unchecked-hash apps config
 
-# 静的ファイルを収集（WhiteNoise が配信）。ビルド時はダミーの環境変数で十分
+# 設定の検査と、静的ファイルの収集（WhiteNoise が配信）。ビルド時はダミーの環境変数で十分。
+# 検査は起動時には行わない（起動を速くするため）
 RUN DJANGO_SETTINGS_MODULE=config.settings.prod \
     DJANGO_SECRET_KEY=build-only-not-a-secret \
     DJANGO_DEBUG=False \
     DJANGO_ALLOWED_HOSTS=localhost \
     DATABASE_URL=sqlite:////tmp/build.sqlite3 \
     USE_S3_STORAGE=False \
-    python manage.py collectstatic --noinput
+    sh -c "python manage.py check && python manage.py collectstatic --noinput"
 
 RUN useradd --create-home --uid 1000 app && chown -R app:app /app
 USER app
