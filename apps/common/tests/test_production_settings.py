@@ -138,3 +138,21 @@ print(json.dumps([*urls, url_at("a.jpg", 2)]))
     assert first == second
     assert "/b.jpg?" in other
     assert after_delete != first
+
+
+def test_photo_names_are_accepted_by_supabase():
+    """日本語や全角文字の名前は Supabase に拒否され、アップロードが 500 になる。"""
+    names = prod_values(
+        """
+from django.core.files.storage import default_storage
+names = ["IMG_9296２.jpg", "盆栽.JPG", "黒松 春 2026.png", "IMG_9296 (1).jpg", "盆栽_original.jpg"]
+print(json.dumps([default_storage.generate_filename("bonsai/2026/12/" + n) for n in names]))
+"""
+    )
+    assert names == [
+        "bonsai/2026/12/IMG_92962.jpg",
+        "bonsai/2026/12/photo.JPG",
+        "bonsai/2026/12/2026.png",
+        "bonsai/2026/12/IMG_9296_1.jpg",
+        "bonsai/2026/12/original.jpg",
+    ]
