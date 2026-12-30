@@ -9,7 +9,7 @@
       <h1 class="text-xl font-bold text-on-surface">{% if object %}ログを編集{% else %}ログを記録{% endif %}</h1>
     </header>
 
-    <form method="post" enctype="multipart/form-data"
+    <form method="post" enctype="multipart/form-data" data-sending-label="保存中…"
           x-data="{ tasks: [] }"
           x-init="tasks = Array.from($root.querySelectorAll('input[name=task_type]:checked')).map(el => el.value)"
           class="space-y-4 rounded-xl bg-surface-container-lowest p-4">

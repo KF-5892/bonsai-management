@@ -28,3 +28,9 @@
 [x-cloak] {
   display: none !important;
 }
+
+/* 送信中のボタン（static/js/submit_feedback.js） */
+form[aria-busy="true"] button[type="submit"] {
+  opacity: 0.6;
+  cursor: progress;
+}

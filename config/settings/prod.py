@@ -47,9 +47,21 @@ if env("USE_S3_STORAGE", default=True, cast=bool):
     AWS_S3_REGION_NAME = env("AWS_S3_REGION_NAME")
     AWS_S3_FILE_OVERWRITE = False
     AWS_DEFAULT_ACL = None
+    CACHES = {
+        "default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"},
+        # 署名付き URL の使い回し用（apps/common/storage.py）。プロセス内に置く
+        "photo_urls": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+            "LOCATION": "photo_urls",
+            "OPTIONS": {"MAX_ENTRIES": 2000},
+        },
+    }
     STORAGES["default"] = {  # noqa: F405
-        "BACKEND": "storages.backends.s3.S3Storage",
+        "BACKEND": "apps.common.storage.CachedUrlS3Storage",
         "OPTIONS": {
+            # 写真をブラウザに保存させる。Supabase の既定は no-cache で、表示のたびに読み直しになる。
+            # 他人と共有されるキャッシュには残さない（private）
+            "object_parameters": {"CacheControl": "private, max-age=3600"},
             # boto3 の既定値は AWS 本家向けで、Supabase では写真を表示できない。
             # - 署名付き URL: 既定は旧方式（SigV2）になるが、Supabase は SigV4 しか受け付けない
             # - URL の形: バケット名をホスト名でなくパスに置く
