@@ -96,3 +96,15 @@ def test_prefetch_skips_links_that_change_settings(client, user):
     group_links = re.search(r'<div class="segmented".*?</div>', html, re.DOTALL)
     assert group_links is not None
     assert len(re.findall("view=(?:bonsai|task)", group_links[0])) == 2
+
+
+def test_browser_shrinks_photos_to_the_size_the_server_keeps(client, settings):
+    """端末側の縮小がサーバーの上限より小さいと、保存される写真の画質が落ちる。"""
+    script = (settings.BASE_DIR / "static" / "js" / "shrink_photo.js").read_text(encoding="utf-8")
+    limit = re.search(r"MAX_LONG_EDGE = (\d+);", script)
+    assert limit is not None
+    assert int(limit[1]) == settings.BONSAI_IMAGE_MAX_LONG_EDGE
+
+    # 縮小を待ってから送信中表示に進むので、先に読み込む
+    html = client.get(reverse("account_login")).content.decode()
+    assert html.index("js/shrink_photo.js") < html.index("js/submit_feedback.js")
