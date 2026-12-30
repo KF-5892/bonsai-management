@@ -5,6 +5,7 @@ Django 5 + PostgreSQL、モバイル優先の UI（Tailwind CSS / Alpine.js / ht
 
 - 画面構成: [docs/サイトマップ.md](docs/サイトマップ.md)
 - 技術要件: [docs/技術要件書.md](docs/技術要件書.md)
+- デザイン（Material Design 3）: [docs/デザインガイド.md](docs/デザインガイド.md)
 - 本番デプロイ: [docs/デプロイ手順.md](docs/デプロイ手順.md)（Render + Supabase）
 - 画面プレビュー（静的）: `docs/preview/index.html`
 
@@ -27,11 +28,10 @@ uv run python manage.py runserver
 （SQLite に投入して `docs/preview/` を再生成。ログイン: `demo@example.com` / `demo-preview-pass`）。
 
 ## テーマ
-
-設定 > テーマ で配色を切り替えられる（モス / 和のエディトリアル / ナイトガーデン / ユーティリティ / 端末に合わせる）。
+設定 > テーマ で配色を切り替えられる（標準 / モス / 和のエディトリアル / ナイトガーデン / ユーティリティ / 端末に合わせる）。
 テーマは `static/css/src/input.css` の CSS 変数の組で、`tailwind.config.js` の色・フォント・角丸がそれを参照する。
-`<html data-theme>` の値で切り替わるため、テンプレートはトークン名（`bg-surface-container-lowest` など）だけを使い、
-色コードを直接書かない。一覧とフォントの定義は `apps/common/themes.py`。`?theme=<key>` を付けるとそのページだけプレビューできる。
+一覧とフォントの定義は `apps/common/themes.py`。`?theme=<key>` を付けるとそのページだけプレビューできる。
+使い分けの決まりは [デザインガイド](docs/デザインガイド.md) を参照。
 
 ## テスト・Lint
 

@@ -154,3 +154,178 @@ def test_home_filters_keep_scroll_position(client, user, bonsai_species):
     assert "#viewing" not in res.context["viewing_owned_url"]
     # マイ盆栽の絞り込みでも見ごろの切替を保つ
     assert "?status=good&amp;viewing=all" in html
+
+
+def test_home_has_section_nav(client, user, bonsai_species):
+    """ホーム上部の切替バーから、各セクションへ直接移動できる（盆栽が未登録でも出す）。"""
+    client.force_login(user)
+    for _ in range(2):
+        html = client.get(reverse("bonsai:home")).content.decode()
+        for section_id in ("todos", "viewing", "plants"):
+            assert f'<a href="#{section_id}"' in html
+            assert html.count(f'<section id="{section_id}"') == 1
+        # 複数行に書いた {# #} はコメントにならず、本文として表示されてしまう
+        assert "{#" not in html and "#}" not in html
+        BonsaiPlant.objects.create(user=user, species=bonsai_species, name="黒松 太郎")
+
+
+# ---------------------------------------------------------------------------
+# やることの表示切替（盆栽ごと / 作業ごと）
+# ---------------------------------------------------------------------------
+def test_home_todos_switch_between_bonsai_and_task_groups(client, user):
+    month = timezone.localdate().month
+    species = BonsaiSpecies.objects.create(
+        slug="home-group-pine",
+        name="黒松",
+        monthly_tasks=[{"month": month, "task_type": "fertilizing", "description": "置き肥"}],
+    )
+    BonsaiPlant.objects.create(user=user, name="松A", species=species)
+    BonsaiPlant.objects.create(user=user, name="松B", species=species)
+    client.force_login(user)
+
+    res = client.get(reverse("bonsai:home"))
+    assert res.context["todo_group_mode"] == "bonsai"
+    assert [g.label for g in res.context["todo_groups"] if g.bonsai_id] == ["松A", "松B"]
+
+    res = client.get(reverse("bonsai:home"), {"todo_view": "task", "range": "month"})
+    assert res.context["todo_group_mode"] == "task"
+    group = next(g for g in res.context["todo_groups"] if g.label == "施肥")
+    assert [t.bonsai_name for t in group.todos] == ["松A", "松B"]
+    # 切替リンクはほかの条件を保つ
+    urls = [url for _value, _label, url in res.context["todo_group_modes"]]
+    assert all("range=month" in url for url in urls)
+
+    # 選択はやること一覧とも共有され、マイ盆栽の ?view= とは干渉しない
+    assert client.get(reverse("schedules:list")).context["group_mode"] == "task"
+    res = client.get(reverse("bonsai:home"), {"view": "species"})
+    assert res.context["todo_group_mode"] == "task"
+    assert res.context["view_mode"] == "species"
+
+
+def test_home_todos_can_be_filtered(client, user):
+    month = timezone.localdate().month
+    pine = BonsaiSpecies.objects.create(
+        slug="home-filter-pine",
+        name="黒松",
+        monthly_tasks=[
+            {"month": month, "task_type": "fertilizing", "description": "置き肥"},
+            {"month": month, "task_type": "pruning", "description": "剪定"},
+        ],
+    )
+    BonsaiPlant.objects.create(user=user, name="松A", species=pine, health_status="good")
+    plant_b = BonsaiPlant.objects.create(user=user, name="松B", species=pine, health_status="watch")
+    client.force_login(user)
+
+    def pairs(res):
+        return sorted((t.bonsai_name, t.task_type) for t in res.context["todos"] if t.bonsai_name)
+
+    res = client.get(reverse("bonsai:home"), {"todo_task_type": "pruning"})
+    assert pairs(res) == [("松A", "pruning"), ("松B", "pruning")]
+    assert res.context["todo_filter_active"]
+    assert res.context["todo_total"] == 2
+
+    # 作業種別は複数選択できる
+    res = client.get(reverse("bonsai:home"), {"todo_task_type": ["pruning", "fertilizing"]})
+    assert pairs(res) == [
+        ("松A", "fertilizing"),
+        ("松A", "pruning"),
+        ("松B", "fertilizing"),
+        ("松B", "pruning"),
+    ]
+    checked = [o["label"] for o in res.context["task_type_options"] if o["checked"]]
+    assert checked == ["施肥", "剪定"]
+    # 期間の切替は複数選択を保ち、条件クリアは外す
+    assert "todo_task_type=pruning&todo_task_type=fertilizing" in res.context["range_week_url"]
+    assert "todo_task_type" not in res.context["todo_filter_clear_url"]
+
+    # マイ盆栽の ?status=（健康状態）とは別の条件として扱う
+    res = client.get(
+        reverse("bonsai:home"),
+        {"todo_bonsai": plant_b.pk, "status": "good", "range": "week", "todos": "all"},
+    )
+    assert {name for name, _task in pairs(res)} <= {"松B"}
+    assert [p.name for p in res.context["plants"]] == ["松A"]
+    # 絞り込みフォームと条件クリアは、ほかの条件を保つ
+    assert ("status", "good") in res.context["todo_filter_hidden"]
+    assert ("range", "week") in res.context["todo_filter_hidden"]
+    assert "todo_bonsai" not in res.context["todo_filter_clear_url"]
+    assert "status=good" in res.context["todo_filter_clear_url"]
+    # 期間の切替は絞り込みを保つ
+    assert f"todo_bonsai={plant_b.pk}" in res.context["range_month_url"]
+
+    # ステータスは複数選択。既定は未対応・処理中で、完了は隠す
+    listed = [t for t in client.get(reverse("bonsai:home")).context["todos"] if t.bonsai_name]
+    first, second = listed[0], listed[1]
+    for todo, status in ((first, "in_progress"), (second, "done")):
+        client.post(
+            reverse(
+                "schedules:todo_status",
+                kwargs={"source_type": todo.source_type, "source_ref": todo.source_ref},
+            ),
+            data={"year": timezone.localdate().year, "month": month, "status": status},
+        )
+
+    res = client.get(reverse("bonsai:home"))
+    refs = {t.source_ref for t in res.context["todos"]}
+    assert first.source_ref in refs and second.source_ref not in refs
+    # 完了は隠しても件数には数える
+    assert res.context["todo_done"] == 1
+    assert res.context["todo_total"] == len(res.context["todos"]) + 1
+
+    res = client.get(reverse("bonsai:home"), {"todo_status": ["in_progress", "done"]})
+    assert {t.source_ref for t in res.context["todos"]} == {first.source_ref, second.source_ref}
+    chips = {chip["value"]: chip for chip in res.context["status_chips"]}
+    assert [chips[v]["active"] for v in ("pending", "in_progress", "done")] == [False, True, True]
+    assert chips["pending"]["url"].endswith("#todos")
+    # 絞り込みフォームはステータスの選択（複数）を引き継ぐ
+    hidden = res.context["todo_filter_hidden"]
+    assert ("todo_status", "in_progress") in hidden and ("todo_status", "done") in hidden
+    html = res.content.decode()
+    assert 'aria-label="表示するステータス"' in html
+    assert 'name="todo_task_type"' in html
+
+
+def test_home_links_to_bulk_status_screen_for_the_current_range(client, user):
+    from apps.schedules.services import current_week_range
+
+    today = timezone.localdate()
+    week_start, week_end = current_week_range(today)
+    plant = BonsaiPlant.objects.create(user=user, name="松A")
+    for title, run_at in (("今週の作業", today), ("範囲外の作業", week_end + timedelta(days=40))):
+        CareSchedule.objects.create(
+            bonsai=plant,
+            user=user,
+            task_type="watering",
+            title=title,
+            repeat_type=RepeatType.NONE,
+            start_date=run_at,
+            next_run_at=run_at,
+            is_active=True,
+        )
+    client.force_login(user)
+
+    res = client.get(reverse("bonsai:home"), {"range": "week", "todo_bonsai": plant.pk})
+    url = res.context["bulk_status_url"]
+    assert f"from={week_start.isoformat()}" in url and f"to={week_end.isoformat()}" in url
+    assert f"bonsai={plant.pk}" in url
+    assert "まとめて変更する" in res.content.decode()
+
+    bulk = client.get(url)
+    assert [t.title for t in bulk.context["todos"]] == ["今週の作業"]
+    assert bulk.context["next_url"].endswith("#todos")
+
+    # 週をまたぐ期間でも、それぞれの月の完了として記録される
+    todo = bulk.context["todos"][0]
+    res = client.post(
+        reverse("schedules:todo_bulk_status"),
+        data={
+            "from": week_start.isoformat(),
+            "to": week_end.isoformat(),
+            "todo": [todo.key],
+            "status": "done",
+            "next": bulk.context["next_url"],
+        },
+    )
+    assert res.url == bulk.context["next_url"]
+    res = client.get(reverse("bonsai:home"), {"range": "week", "todo_status": "done"})
+    assert [t.title for t in res.context["todos"]] == ["今週の作業"]

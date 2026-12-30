@@ -5,16 +5,18 @@
 {% block content %}
   <div class="space-y-4">
     <header>
-      <a href="{% url 'bonsai:media_gallery' pk=plant.pk %}" class="text-sm font-bold text-primary">← メディア</a>
-      <h1 class="text-xl font-bold text-on-surface">写真を追加</h1>
+      <div class="-ml-3 flex items-center">
+        <a href="{% url 'bonsai:media_gallery' pk=plant.pk %}" class="icon-btn" aria-label="メディアへ戻る"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span></a>
+        <h1 class="text-title-large text-on-surface">写真を追加</h1>
+      </div>
     </header>
-    <form method="post" enctype="multipart/form-data" data-sending-label="アップロード中…" class="space-y-4 rounded-xl bg-surface-container-lowest p-4">
+    <form method="post" enctype="multipart/form-data" data-sending-label="アップロード中…" class="space-y-6 pt-2">
       {% csrf_token %}
       {% include "_partials/form_fields.html" %}
       <div class="flex gap-2 pt-2">
-        <button type="submit" class="rounded-full bg-primary px-6 py-2.5 font-bold text-on-primary">アップロード</button>
+        <button type="submit" class="btn btn-filled">アップロード</button>
         <a href="{% url 'bonsai:media_gallery' pk=plant.pk %}"
-           class="rounded-full bg-surface-container-high px-6 py-2.5 font-bold text-on-surface-variant">キャンセル</a>
+           class="btn btn-text">キャンセル</a>
       </div>
     </form>
   </div>

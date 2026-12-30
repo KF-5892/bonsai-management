@@ -84,15 +84,15 @@ def test_custom_period_form_is_outside_scrolling_chip_row(client, user, bonsai_s
     client.force_login(user)
 
     html = client.get(reverse("bonsai:home")).content.decode()
-    toggle = html.index('aria-controls="custom-period"')
-    form = html.index('id="custom-period"')
+    toggle = html.index('aria-controls="todos-period"')
+    form = html.index('id="todos-period"')
     assert "</div>" in html[toggle:form]  # ボタンの行が閉じてからフォームが始まる
-    assert "periodOpen: false" in html
+    assert "period: false" in html
 
     html = client.get(
         reverse("bonsai:home"), {"range": "custom", "from": "2026-12-01", "to": "2026-12-31"}
     ).content.decode()
-    assert "periodOpen: true" in html
+    assert "period: true" in html
     assert 'name="from" value="2026-12-01"' in html
     assert 'name="to" value="2026-12-31"' in html
 
@@ -102,7 +102,7 @@ def test_custom_period_form_keeps_plant_filters(client, user, bonsai_species):
     BonsaiPlant.objects.create(user=user, species=bonsai_species, name="黒松 太郎")
     client.force_login(user)
     html = client.get(reverse("bonsai:home"), {"q": "黒松", "status": "good"}).content.decode()
-    start = html.index('id="custom-period"')
+    start = html.index('id="todos-period"')
     form = html[start : html.index("</form>", start)]
     assert '<input type="hidden" name="q" value="黒松">' in form
     assert '<input type="hidden" name="status" value="good">' in form

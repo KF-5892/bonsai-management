@@ -1,17 +1,12 @@
 /** @type {import('tailwindcss').Config} */
-// デザイントークン（Material Design 3 由来）。色・フォント・角丸は CSS 変数を参照し、
-// 実際の値はテーマごとに static/css/src/input.css で定義する（<html data-theme> で切替）。
-// 変更後は `npm run build` で再生成する。
+// Material Design 3 のデザイントークン（色・文字・角丸・影）の役割名を決める場所。
+// 色・フォント・角丸の値はテーマごとに static/css/src/input.css の CSS 変数で持つ（<html data-theme> で切替）。
+// ボタンやチップなどの部品も input.css にある。変更後は `npm run build` で再生成する。
+// 色の使い分けは docs/デザインガイド.md「配色」。ここに役割を足したら、全テーマに値を足す。
 const colorTokens = [
   "background",
   "on-background",
   "surface",
-  "surface-bright",
-  "surface-dim",
-  "surface-tint",
-  "surface-variant",
-  "surface-container-lowest",
-  "surface-container-low",
   "surface-container",
   "surface-container-high",
   "surface-container-highest",
@@ -19,42 +14,22 @@ const colorTokens = [
   "on-surface-variant",
   "inverse-surface",
   "inverse-on-surface",
+  "outline",
+  "outline-variant",
   "primary",
   "on-primary",
-  "primary-container",
-  "on-primary-container",
-  "primary-fixed",
-  "primary-fixed-dim",
-  "on-primary-fixed",
-  "on-primary-fixed-variant",
   "inverse-primary",
   "secondary",
-  "on-secondary",
   "secondary-container",
   "on-secondary-container",
-  "secondary-fixed",
-  "secondary-fixed-dim",
-  "on-secondary-fixed",
-  "on-secondary-fixed-variant",
-  "tertiary",
-  "on-tertiary",
-  "tertiary-container",
-  "on-tertiary-container",
-  "tertiary-fixed",
-  "tertiary-fixed-dim",
-  "on-tertiary-fixed",
-  "on-tertiary-fixed-variant",
+  "warning",
   "error",
   "on-error",
   "error-container",
   "on-error-container",
-  "outline",
-  "outline-variant",
-  "success",
-  "success-container",
-  "on-success-container",
-  "warning-container",
-  "on-warning-container",
+  "season-flower",
+  "season-fruit",
+  "season-foliage",
 ];
 
 const colors = Object.fromEntries(
@@ -62,14 +37,6 @@ const colors = Object.fromEntries(
 );
 
 module.exports = {
-  // `dark:` はナイトガーデンと、「端末に合わせる」で端末がダーク表示のときに効く
-  darkMode: [
-    "variant",
-    [
-      '&:is([data-theme="night"] *)',
-      '@media (prefers-color-scheme: dark) { &:is([data-theme="auto"] *) }',
-    ],
-  ],
   content: [
     "./templates/**/*.html",
     "./apps/**/templates/**/*.html",
@@ -80,20 +47,29 @@ module.exports = {
     extend: {
       colors,
       fontFamily: {
-        headline: ["var(--font-display)"],
-        body: ["var(--font-body)"],
-        label: ["var(--font-body)"],
+        "body": ["var(--font-body)"]
       },
-      borderRadius: {
-        md: "var(--radius-sm)",
-        DEFAULT: "var(--radius)",
-        lg: "var(--radius-lg)",
-        xl: "var(--radius-xl)",
-        "2xl": "var(--radius-2xl)",
-        "3xl": "var(--radius-3xl)",
-        full: "9999px",
+      // 文字の役割（M3 type scale）。和文が中心なので字間は既定のまま
+      fontSize: {
+        "headline-small": ["1.5rem", { lineHeight: "2rem", fontWeight: "400" }],
+        "title-large": ["1.375rem", { lineHeight: "1.75rem", fontWeight: "400" }],
+        "title-medium": ["1rem", { lineHeight: "1.5rem", fontWeight: "500" }],
+        "title-small": ["0.875rem", { lineHeight: "1.25rem", fontWeight: "500" }],
+        "body-large": ["1rem", { lineHeight: "1.5rem", fontWeight: "400" }],
+        "body-medium": ["0.875rem", { lineHeight: "1.25rem", fontWeight: "400" }],
+        "body-small": ["0.75rem", { lineHeight: "1rem", fontWeight: "400" }],
+        "label-large": ["0.875rem", { lineHeight: "1.25rem", fontWeight: "500" }],
+        "label-medium": ["0.75rem", { lineHeight: "1rem", fontWeight: "500" }],
+        "label-small": ["0.6875rem", { lineHeight: "1rem", fontWeight: "500" }]
       },
+      // 影は浮いている要素（FAB・スナックバーなど）だけに使う（M3 elevation）
+      boxShadow: {
+        "elevation-2": "0 1px 2px rgb(0 0 0 / .3), 0 2px 6px 2px rgb(0 0 0 / .15)",
+        "elevation-3": "0 1px 3px rgb(0 0 0 / .3), 0 4px 8px 3px rgb(0 0 0 / .15)"
+      }
     },
+    // 角丸は M3 shape scale に限定する（入力欄 xs / チップ sm / カード md / FAB lg / ダイアログ xl）
+    borderRadius: { "none": "0", "xs": "var(--radius-xs)", "sm": "var(--radius-sm)", "md": "var(--radius-md)", "lg": "var(--radius-lg)", "xl": "var(--radius-xl)", "full": "9999px" }
   },
   plugins: [
     require("@tailwindcss/forms"),

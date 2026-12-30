@@ -5,7 +5,7 @@
 配色見本・読み込むフォント）と、リクエストからの解決ルールを持つ。
 
 解決の優先順位: ``?theme=`` クエリ（プレビュー用）> ログインユーザーの設定 >
-Cookie（未ログイン画面でも前回の選択を保つ）> 既定（モス）。
+Cookie（未ログイン画面でも前回の選択を保つ）> 既定（標準）。
 """
 
 from __future__ import annotations
@@ -18,11 +18,9 @@ if TYPE_CHECKING:
 
 THEME_COOKIE = "theme"
 THEME_COOKIE_MAX_AGE = 60 * 60 * 24 * 365
-DEFAULT_THEME = "moss"
+DEFAULT_THEME = "standard"
 
 GOOGLE_FONTS_BASE = "https://fonts.googleapis.com/css2?"
-# Material Symbols はどのテーマでも使う
-ICON_FONT = "family=Material+Symbols+Outlined:wght,FILL@100..700,0..1"
 
 
 @dataclass(frozen=True)
@@ -37,17 +35,28 @@ class Theme:
 
     @property
     def font_url(self) -> str:
-        families = "&".join((*self.font_families, ICON_FONT))
-        return f"{GOOGLE_FONTS_BASE}{families}&display=swap"
+        return f"{GOOGLE_FONTS_BASE}{'&'.join(self.font_families)}&display=swap"
 
 
 _SANS = ("family=Inter:wght@400;500;600;700", "family=Noto+Sans+JP:wght@400;500;700")
 
 THEMES: dict[str, Theme] = {
+    "standard": Theme(
+        key="standard",
+        name="標準",
+        description="白とグレーの地に千歳緑を 1 色だけ使い、盆栽の写真を引き立てます。",
+        color_scheme="light",
+        theme_color="#ffffff",
+        swatches=("#ffffff", "#dedede", "#36563c", "#1b1b1b"),
+        font_families=(
+            "family=Roboto:wght@400;500;700",
+            "family=Noto+Sans+JP:wght@400;500;700",
+        ),
+    ),
     "moss": Theme(
         key="moss",
         name="モス",
-        description="やわらかな緑と大きな角丸。これまでどおりの標準テーマ。",
+        description="淡い緑の地と大きめの角丸。",
         color_scheme="light",
         theme_color="#f6faf6",
         swatches=("#f6faf6", "#0d631b", "#a3f69c", "#181d1a"),
@@ -56,7 +65,7 @@ THEMES: dict[str, Theme] = {
     "editorial": Theme(
         key="editorial",
         name="和のエディトリアル",
-        description="和紙色の地に明朝体の見出し。罫線で区切る雑誌のような静かな見た目。",
+        description="和紙色の地に明朝体の見出し。角丸は小さめです。",
         color_scheme="light",
         theme_color="#f6f5f0",
         swatches=("#f6f5f0", "#1d1c19", "#4b6b3a", "#d9d6cb"),
@@ -68,7 +77,7 @@ THEMES: dict[str, Theme] = {
     "night": Theme(
         key="night",
         name="ナイトガーデン",
-        description="深い緑黒にガラスのパネルとライムの差し色。暗い場所でも見やすいダーク配色。",
+        description="深い緑黒の地に明るい緑の差し色。暗い場所で見やすいダーク配色です。",
         color_scheme="dark",
         theme_color="#0f1512",
         swatches=("#0f1512", "#182019", "#a3f69c", "#ecf2ea"),
@@ -80,7 +89,7 @@ THEMES: dict[str, Theme] = {
     "utility": Theme(
         key="utility",
         name="ユーティリティ",
-        description="白地と単色の緑、小さな角丸。数字と一覧を詰めて見せる業務向け。",
+        description="白地にはっきりした緑、小さめの角丸。",
         color_scheme="light",
         theme_color="#ffffff",
         swatches=("#ffffff", "#0f7b3f", "#e6f4ec", "#111111"),

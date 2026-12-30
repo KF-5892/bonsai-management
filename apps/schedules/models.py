@@ -72,11 +72,14 @@ class CompletionSourceType(models.TextChoices):
 
 
 class CompletionStatus(models.TextChoices):
-    """完了状態。"""
+    """ToDo の作業ステータス。
 
+    完了レコードが無い ToDo は「未対応」として扱う。
+    """
+
+    PENDING = "pending", _("未対応")
+    IN_PROGRESS = "in_progress", _("処理中")
     DONE = "done", _("完了")
-    SKIPPED = "skipped", _("スキップ")
-    PENDING = "pending", _("保留")
 
 
 # ---------------------------------------------------------------------------
@@ -208,7 +211,8 @@ class CareScheduleCompletion(models.Model):
     `source_type` / `source_ref` の組で「どの ToDo の完了か」を一意に特定する。
     `source_ref` の規約:
 
-    - ``species_task:{species_id}:{month}:{task_index}``
+    - ``species_task:{species_id}:{month}:{task_index}:{bonsai_id}``
+      （同じ品種を複数鉢持っていても、鉢ごとに完了を記録する）
     - ``schedule:{schedule_id}``
     - ``advice:{advice_id}``
     """
@@ -234,7 +238,7 @@ class CareScheduleCompletion(models.Model):
         _("参照キー"),
         max_length=200,
         help_text=_(
-            "例: species_task:{species_id}:{month}:{task_index} / "
+            "例: species_task:{species_id}:{month}:{task_index}:{bonsai_id} / "
             "schedule:{schedule_id} / advice:{advice_id}"
         ),
     )

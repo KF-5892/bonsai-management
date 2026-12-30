@@ -5,98 +5,91 @@
 {% block content %}
   <div class="space-y-4">
     <header class="flex items-center justify-between gap-2">
-      <h1 class="text-xl font-bold text-on-surface">作業ログ</h1>
-      <span class="flex shrink-0 gap-2">
+      <h1 class="text-title-large text-on-surface">作業ログ</h1>
+      <span class="flex shrink-0 items-center gap-1">
         <a href="{% url 'logs:bulk_create' %}"
-           class="rounded-full bg-surface-container-high px-4 py-2 text-sm font-bold text-on-surface-variant">一括記録</a>
+           class="btn btn-text">一括記録</a>
         <a href="{% url 'logs:create' %}"
-           class="rounded-full bg-primary px-4 py-2 text-sm font-bold text-on-primary">+ 記録</a>
+           class="btn btn-filled"><span class="material-symbols-outlined" aria-hidden="true">add</span>記録</a>
       </span>
     </header>
 
     {# 検索 + 絞り込み（盆栽 / 作業種別 / 期間）。事業者の多鉢運用と記録の見返しに使う #}
-    <form method="get" class="space-y-2 rounded-xl bg-surface-container-lowest p-4" x-data="{ open: {{ is_filtered|yesno:'true,false' }} }">
-      <div class="relative">
-        <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-          <span class="material-symbols-outlined text-outline" aria-hidden="true">search</span>
-        </div>
-        <input type="search" name="q" value="{{ filters.q }}" placeholder="盆栽名・メモで検索" aria-label="ログを検索"
-               class="block w-full rounded-lg border border-outline-variant bg-surface-container-lowest py-2.5 pl-10 pr-3 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40">
+    <form method="get" x-data="{ open: {{ is_filtered|yesno:'true,false' }} }">
+      <div class="search-bar">
+        <span class="material-symbols-outlined" aria-hidden="true">search</span>
+        <input type="search" name="q" value="{{ filters.q }}" placeholder="盆栽名・メモで検索" aria-label="ログを検索">
       </div>
-      <button type="button" @click="open = !open" class="flex items-center gap-1 text-sm font-bold text-primary" :aria-expanded="open">
-        <span class="material-symbols-outlined text-lg" aria-hidden="true">tune</span>
+      <div class="-mx-3 flex items-center justify-between pt-1">
+      <button type="button" @click="open = !open" class="btn btn-text" :aria-expanded="open">
+        <span class="material-symbols-outlined" aria-hidden="true">filter_list</span>
         絞り込み{% if is_filtered %}（適用中）{% endif %}
       </button>
-      <div x-show="open" x-cloak class="grid grid-cols-2 gap-2">
-        <label class="block text-xs font-bold text-on-surface-variant">盆栽
-          <select name="bonsai" class="mt-1 w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-2 py-2 text-sm text-on-surface">
+        <a href="{% url 'logs:export' %}?{{ filter_query|slice:'1:' }}" class="btn btn-text"><span class="material-symbols-outlined" aria-hidden="true">download</span>CSV</a>
+      </div>
+      <div x-show="open" x-cloak class="grid grid-cols-2 gap-x-2 gap-y-4 pt-3">
+        <label class="field"><span class="field-label">盆栽</span>
+          <select name="bonsai" class="text-field h-12">
             <option value="">すべて</option>
             {% for plant in plants %}
               <option value="{{ plant.pk }}" {% if filters.bonsai == plant.pk %}selected{% endif %}>{{ plant.name }}</option>
             {% endfor %}
           </select>
         </label>
-        <label class="block text-xs font-bold text-on-surface-variant">作業種別
-          <select name="task_type" class="mt-1 w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-2 py-2 text-sm text-on-surface">
+        <label class="field"><span class="field-label">作業種別</span>
+          <select name="task_type" class="text-field h-12">
             <option value="">すべて</option>
             {% for value, label in task_types %}
               <option value="{{ value }}" {% if filters.task_type == value %}selected{% endif %}>{{ label }}</option>
             {% endfor %}
           </select>
         </label>
-        <label class="block text-xs font-bold text-on-surface-variant">開始日
+        <label class="field"><span class="field-label">開始日</span>
           <input type="date" name="from" value="{{ filters.from }}"
-                 class="mt-1 w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-2 py-2 text-sm text-on-surface">
+                 class="text-field h-12">
         </label>
-        <label class="block text-xs font-bold text-on-surface-variant">終了日
+        <label class="field"><span class="field-label">終了日</span>
           <input type="date" name="to" value="{{ filters.to }}"
-                 class="mt-1 w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-2 py-2 text-sm text-on-surface">
+                 class="text-field h-12">
         </label>
       </div>
-      <div class="flex flex-wrap items-center gap-2 pt-1">
-        <button type="submit" class="rounded-full bg-primary px-5 py-2 text-sm font-bold text-on-primary">検索</button>
+      <div x-show="open" x-cloak class="flex flex-wrap items-center gap-2 pt-4">
+        <button type="submit" class="btn btn-filled">検索</button>
         {% if is_filtered %}
-          <a href="{% url 'logs:list' %}" class="rounded-full bg-surface-container-high px-5 py-2 text-sm font-bold text-on-surface-variant">条件クリア</a>
+          <a href="{% url 'logs:list' %}" class="btn btn-text">条件クリア</a>
         {% endif %}
-        <a href="{% url 'logs:export' %}?{{ filter_query|slice:'1:' }}"
-           class="ml-auto flex items-center gap-1 text-sm font-bold text-primary">
-          <span class="material-symbols-outlined text-lg" aria-hidden="true">download</span>CSV
-        </a>
+        
       </div>
     </form>
 
     {% if selected_plant %}
-      <p class="text-sm text-on-surface-variant">
+      <p class="text-body-medium text-on-surface-variant">
         「{{ selected_plant.name }}」のログを表示中 ・
-        <a href="{% url 'bonsai:detail' pk=selected_plant.pk %}" class="font-bold text-primary">盆栽詳細へ</a>
+        <a href="{% url 'bonsai:detail' pk=selected_plant.pk %}" class="link">盆栽詳細へ</a>
       </p>
     {% endif %}
 
     {% if logs %}
-      <ul class="space-y-2">
+      <ul class="list list-bleed">
         {% for log in logs %}
           <li>
-            <a href="{% url 'logs:detail' pk=log.pk %}" class="flex gap-3 rounded-xl bg-surface-container-lowest p-3">
-              <span class="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-surface-container-low">
+            <a href="{% url 'logs:detail' pk=log.pk %}" class="list-link items-start py-3">
+              <span class="h-14 w-14 shrink-0 overflow-hidden rounded-sm bg-surface-container-highest">
                 {% if log.photo %}
                   <img src="{{ log.photo.url }}" alt="" class="h-full w-full object-cover" loading="lazy">
                 {% else %}
                   <span class="flex h-full w-full items-center justify-center">
-                    <span class="material-symbols-outlined text-outline-variant" aria-hidden="true">
+                    <span class="material-symbols-outlined text-outline" aria-hidden="true">
                       {% if log.task_type == "watering" or log.task_type == "leaf_misting" %}water_drop{% elif log.task_type == "fertilizing" %}compost{% elif log.task_type == "repotting" %}potted_plant{% elif log.task_type == "pruning" or log.task_type == "bud_pinching" or log.task_type == "defoliation" %}content_cut{% elif log.task_type == "observation" %}visibility{% else %}edit_note{% endif %}
                     </span>
                   </span>
                 {% endif %}
               </span>
               <span class="min-w-0 flex-1">
-                <span class="block truncate text-xs font-medium text-on-surface-variant">
-                  {{ log.bonsai.name }}・{{ log.performed_at|date:"Y/m/d H:i" }}
-                </span>
-                <span class="block font-bold text-on-surface">
-                  {{ log.task_label }}
-                </span>
+                <span class="block">{{ log.task_label }}</span>
+                <span class="block truncate text-body-medium text-on-surface-variant">{{ log.bonsai.name }}・{{ log.performed_at|date:"Y/m/d H:i" }}</span>
                 {% if log.notes %}
-                  <span class="mt-0.5 block text-sm text-on-surface-variant line-clamp-2">{{ log.notes }}</span>
+                  <span class="line-clamp-2 text-body-medium text-on-surface-variant">{{ log.notes }}</span>
                 {% endif %}
               </span>
             </a>
@@ -105,22 +98,22 @@
       </ul>
 
       {% if is_paginated %}
-        <nav class="flex justify-between text-sm font-bold text-primary">
+        <nav class="-mx-3 flex justify-between" aria-label="ページの切替">
           {% if page_obj.has_previous %}
-            <a href="?page={{ page_obj.previous_page_number }}{{ filter_query }}">← 前のページ</a>
+            <a href="?page={{ page_obj.previous_page_number }}{{ filter_query }}" class="btn btn-text"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>前のページ</a>
           {% else %}<span></span>{% endif %}
           {% if page_obj.has_next %}
-            <a href="?page={{ page_obj.next_page_number }}{{ filter_query }}">次のページ →</a>
+            <a href="?page={{ page_obj.next_page_number }}{{ filter_query }}" class="btn btn-text">次のページ<span class="material-symbols-outlined icon-end" aria-hidden="true">chevron_right</span></a>
           {% endif %}
         </nav>
       {% endif %}
     {% else %}
-      <div class="rounded-xl bg-surface-container-low p-6 text-center">
-        <p class="text-sm text-on-surface-variant">
-          {% if is_filtered %}条件に一致するログがありません。{% else %}まだログがありません。今日の水やりから記録を始めましょう。{% endif %}
+      <div class="empty">
+        <p class="text-body-medium text-on-surface-variant">
+          {% if is_filtered %}条件に一致するログがありません。{% else %}まだログがありません。{% endif %}
         </p>
         {% if not is_filtered %}
-          <a href="{% url 'logs:create' %}" class="mt-3 inline-block rounded-full bg-primary px-5 py-2 text-sm font-bold text-on-primary">最初のログを記録</a>
+          <a href="{% url 'logs:create' %}" class="mt-3 btn btn-filled">最初のログを記録</a>
         {% endif %}
       </div>
     {% endif %}

@@ -4,40 +4,29 @@
 {% block title %}ログイン | 盆栽管理{% endblock %}
 
 {% block content %}
-  <div class="mx-auto max-w-sm space-y-6">
-    <header class="text-center">
-      <span class="material-symbols-outlined text-5xl text-primary" aria-hidden="true">potted_plant</span>
-      <h1 class="text-2xl font-bold text-on-surface">ログイン</h1>
-      <p class="mt-1 text-sm text-on-surface-variant">今月のやることと、盆栽の記録を続けましょう。</p>
-    </header>
+  <div class="mx-auto max-w-sm space-y-6 pt-4">
+    <h1 class="text-headline-small text-on-surface">ログイン</h1>
 
-    <form method="post" action="{% url 'account_login' %}" class="space-y-4 rounded-xl bg-surface-container-lowest p-4">
+    <form method="post" action="{% url 'account_login' %}" class="space-y-6 pt-2">
       {% csrf_token %}
       {% include "account/_form_fields.html" %}
       {% if redirect_field_value %}
         <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">
       {% endif %}
-      <button type="submit" class="w-full rounded-full bg-primary px-6 py-3 font-bold text-on-primary">ログイン</button>
-      <p class="text-center text-sm">
-        <a href="{% url 'account_reset_password' %}" class="font-medium text-primary">パスワードをお忘れですか？</a>
-      </p>
+      <button type="submit" class="btn btn-filled w-full">ログイン</button>
+      <a href="{% url 'account_reset_password' %}" class="btn btn-text w-full">パスワードをお忘れですか？</a>
     </form>
 
     {% get_providers as socialaccount_providers %}
     {% if socialaccount_providers %}
-      <div class="relative">
-        <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-outline-variant"></div></div>
-        <div class="relative flex justify-center"><span class="bg-background px-2 text-xs text-on-surface-variant">または</span></div>
-      </div>
+      <div class="flex items-center gap-4 text-body-small text-on-surface-variant before:h-px before:flex-1 before:bg-outline-variant after:h-px after:flex-1 after:bg-outline-variant">または</div>
       <a href="{% provider_login_url 'google' %}"
-         class="flex w-full items-center justify-center gap-2 rounded-full bg-surface-container-lowest px-6 py-3 text-sm font-bold text-on-surface ring-1 ring-outline-variant">
-        <span aria-hidden="true">G</span><span>Google でログイン</span>
-      </a>
+         class="btn btn-outlined w-full">Google でログイン</a>
     {% endif %}
 
-    <p class="text-center text-sm text-on-surface-variant">
+    <p class="text-body-medium text-on-surface-variant">
       アカウントをお持ちでない方は
-      <a href="{% url 'account_signup' %}" class="font-bold text-primary">新規登録</a>
+      <a href="{% url 'account_signup' %}" class="link">新規登録</a>
     </p>
   </div>
 {% endblock %}

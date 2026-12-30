@@ -9,14 +9,17 @@
     <meta name="theme-color" content="{{ theme.theme_color }}">
     <title>{% block title %}盆栽管理{% endblock %}</title>
 
-    {# Tailwind はビルド済み CSS を配信する（設定は tailwind.config.js、再生成は `npm run build`） #}
-    <link rel="stylesheet" href="{% static 'css/tailwind.css' %}">
     <script src="{% static 'js/htmx.min.js' %}"></script>
     <script defer src="{% static 'js/alpine.min.js' %}"></script>
     <script defer src="{% static 'js/submit_feedback.js' %}"></script>
 
-    {# テーマごとのフォント + Material Symbols（FILL 軸付き＝アクティブ時の塗りつぶしアイコン対応）。URL は apps/common/themes.py #}
+    {# テーマごとのフォント。URL は apps/common/themes.py。アイコン（FILL 軸付き）は読み込み前に英単語が見えないよう display=block で分ける #}
     <link href="{{ theme.font_url }}" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@400,0..1&display=block" rel="stylesheet">
+
+    {# Tailwind はビルド済み CSS を配信する（色の値と部品は static/css/src/input.css、役割名は tailwind.config.js。再生成は `npm run build`） #}
+    {# アイコンの大きさなどを上書きできるよう、Google Fonts より後に読み込む #}
+    <link rel="stylesheet" href="{% static 'css/tailwind.css' %}">
     <link rel="stylesheet" href="{% static 'css/app.css' %}">
 
     {% block extra_head %}{% endblock %}
@@ -27,14 +30,25 @@
   >
     {% include "_partials/header.html" %}
 
-    {# pt-20: 固定ヘッダー（h-16）の高さ + 余白。pb-32: 固定ボトムナビ（h-20）+ FAB + iOS safe-area の余裕 #}
-    <main class="mx-auto w-full max-w-screen-md px-4 pt-20 pb-32">
+    {# pt-20: 固定ヘッダー（h-16）の高さ + 余白。pb-40: 下部ナビ（h-20）+ FAB（h-14）+ 余白。広い画面ではナビが左のレールになる #}
+    <main class="mx-auto w-full max-w-screen-md px-4 pt-20 pb-40 lg:pb-24">
       {% include "_partials/messages.html" %}
       {% block content %}{% endblock %}
     </main>
 
     {% include "_partials/bottom_nav.html" %}
 
+    {# スクロール中は上部バーの面の色を変え、下にもぐる内容と見分けられるようにする #}
+    <script>
+      (() => {
+        const update = () => document.body.classList.toggle("scrolled", window.scrollY > 0);
+        window.addEventListener("scroll", update, { passive: true });
+        update();
+        // 横に並びきらないタブは、選択中のタブが見える位置まで送る
+        const tab = document.querySelector(".tabs [aria-current]");
+        if (tab) tab.parentElement.scrollLeft = tab.offsetLeft - (tab.parentElement.clientWidth - tab.offsetWidth) / 2;
+      })();
+    </script>
     {% block extra_js %}{% endblock %}
   </body>
 </html>

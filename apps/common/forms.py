@@ -2,7 +2,7 @@
 
 Tailwind CSS のクラスをまとめて適用するための ``TailwindFormMixin`` を提供する。
 ModelForm に多重継承させると、初期化時に各フィールドの widget へ統一的な
-CSS クラスを付与する。色は base.html の Material Design 3 トークンに揃える。
+CSS クラスを付与する。
 """
 
 from __future__ import annotations
@@ -11,18 +11,15 @@ from typing import Any
 
 from django import forms
 
-INPUT_CLASS = (
-    "w-full rounded-lg border border-outline-variant bg-surface-container-lowest "
-    "px-3 py-2.5 text-sm text-on-surface placeholder-on-surface-variant/60 "
-    "focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40"
-)
-TEXTAREA_CLASS = INPUT_CLASS + " min-h-[6rem]"
+# 見た目の定義は static/css/src/input.css（.text-field / .checkbox）にまとめてある
+INPUT_CLASS = "text-field"
+TEXTAREA_CLASS = INPUT_CLASS
 SELECT_CLASS = INPUT_CLASS
-CHECKBOX_CLASS = "h-5 w-5 rounded-sm border-outline-variant text-primary focus:ring-primary"
+CHECKBOX_CLASS = "checkbox"
 FILE_CLASS = (
-    "block w-full text-sm text-on-surface-variant "
-    "file:mr-3 file:rounded-full file:border-0 file:bg-secondary-container "
-    "file:px-4 file:py-2 file:text-sm file:font-bold file:text-on-secondary-container"
+    "block w-full text-body-medium text-on-surface-variant "
+    "file:mr-4 file:h-10 file:cursor-pointer file:rounded-full file:border file:border-solid "
+    "file:border-outline file:bg-transparent file:px-6 file:text-label-large file:text-primary"
 )
 
 # ブラウザの <input type="datetime-local"> が受け付ける唯一の書式。

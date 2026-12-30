@@ -3,77 +3,74 @@
 {% block title %}{{ log.task_label }} | {{ log.bonsai.name }}{% endblock %}
 
 {% block content %}
-  <div class="space-y-4">
-    <header class="rounded-xl bg-surface-container-lowest p-4">
-      <p class="text-xs font-medium text-on-surface-variant">
-        <a href="{% url 'bonsai:detail' pk=log.bonsai.pk %}" class="font-bold text-primary">{{ log.bonsai.name }}</a>
-        ・{{ log.performed_at|date:"Y/m/d H:i" }}
-      </p>
-      <h1 class="mt-1 text-xl font-bold text-on-surface">
-        {{ log.task_label }}
-      </h1>
-      <div class="mt-3 flex gap-3 text-sm font-bold">
-        <a href="{% url 'logs:edit' pk=log.pk %}" class="text-primary">編集</a>
-        <a href="{% url 'logs:delete' pk=log.pk %}" class="text-error">削除</a>
+  <div class="space-y-6">
+    <header class="flex items-start justify-between gap-2">
+      <div class="min-w-0">
+        <h1 class="text-headline-small text-on-surface">{{ log.task_label }}</h1>
+        <p class="mt-1 text-body-medium text-on-surface-variant">
+          <a href="{% url 'bonsai:detail' pk=log.bonsai.pk %}" class="link">{{ log.bonsai.name }}</a>・{{ log.performed_at|date:"Y/m/d H:i" }}
+        </p>
       </div>
+      <span class="-mr-3 -mt-2 flex shrink-0">
+        <a href="{% url 'logs:edit' pk=log.pk %}" class="icon-btn" aria-label="編集" title="編集"><span class="material-symbols-outlined" aria-hidden="true">edit</span></a>
+        <a href="{% url 'logs:delete' pk=log.pk %}" class="icon-btn" aria-label="削除" title="削除"><span class="material-symbols-outlined" aria-hidden="true">delete</span></a>
+      </span>
     </header>
 
     {% if log.photo %}
-      <img src="{{ log.photo.url }}" alt="" class="w-full rounded-xl">
+      <img src="{{ log.photo.url }}" alt="" class="w-full rounded-md">
     {% endif %}
 
     {% if log.weather or log.temperature_c or log.fertilizer or log.fertilizer_amount or log.health_evaluation %}
-      <dl class="space-y-2 rounded-xl bg-surface-container-lowest p-4 text-sm">
+      <dl class="list border-y border-outline-variant text-body-medium">
         {% if log.weather %}
-          <div class="flex justify-between"><dt class="text-on-surface-variant">天候</dt><dd class="text-on-surface">{{ log.get_weather_display }}</dd></div>
+          <div class="flex justify-between gap-4 py-3"><dt class="text-on-surface-variant">天候</dt><dd class="text-on-surface">{{ log.get_weather_display }}</dd></div>
         {% endif %}
         {% if log.temperature_c %}
-          <div class="flex justify-between"><dt class="text-on-surface-variant">気温</dt><dd class="text-on-surface">{{ log.temperature_c }}℃</dd></div>
+          <div class="flex justify-between gap-4 py-3"><dt class="text-on-surface-variant">気温</dt><dd class="text-on-surface">{{ log.temperature_c }}℃</dd></div>
         {% endif %}
         {% if log.fertilizer %}
-          <div class="flex justify-between"><dt class="text-on-surface-variant">肥料</dt><dd class="text-on-surface">{{ log.fertilizer.name }}</dd></div>
+          <div class="flex justify-between gap-4 py-3"><dt class="text-on-surface-variant">肥料</dt><dd class="text-on-surface">{{ log.fertilizer.name }}</dd></div>
         {% endif %}
         {% if log.fertilizer_amount %}
-          <div class="flex justify-between"><dt class="text-on-surface-variant">肥料の量</dt><dd class="text-on-surface">{{ log.fertilizer_amount }}</dd></div>
+          <div class="flex justify-between gap-4 py-3"><dt class="text-on-surface-variant">肥料の量</dt><dd class="text-on-surface">{{ log.fertilizer_amount }}</dd></div>
         {% endif %}
         {% if log.health_evaluation %}
-          <div class="flex justify-between"><dt class="text-on-surface-variant">状態評価</dt><dd class="text-on-surface">{{ log.get_health_evaluation_display }}</dd></div>
+          <div class="flex justify-between gap-4 py-3"><dt class="text-on-surface-variant">状態評価</dt><dd class="text-on-surface">{{ log.get_health_evaluation_display }}</dd></div>
         {% endif %}
       </dl>
     {% endif %}
 
     {% if log.has_pest_control_details %}
-      <section class="rounded-xl bg-surface-container-lowest p-4">
-        <h2 class="mb-2 text-sm font-bold text-on-surface-variant">消毒</h2>
-        <dl class="space-y-2 text-sm">
+      <section>
+        <h2 class="mb-2 text-title-medium text-on-surface">消毒</h2>
+        <dl class="list text-body-medium">
           {% if log.pest_control_purposes %}
-            <div class="flex justify-between gap-4"><dt class="shrink-0 text-on-surface-variant">目的</dt><dd class="text-right text-on-surface">{{ log.pest_control_purpose_label }}</dd></div>
+            <div class="flex justify-between gap-4 py-3"><dt class="shrink-0 text-on-surface-variant">目的</dt><dd class="text-right text-on-surface">{{ log.pest_control_purpose_label }}</dd></div>
           {% endif %}
           {% if log.pesticide_names %}
-            <div class="flex justify-between gap-4"><dt class="shrink-0 text-on-surface-variant">薬剤</dt><dd class="text-right text-on-surface">{{ log.pesticide_names }}</dd></div>
+            <div class="flex justify-between gap-4 py-3"><dt class="shrink-0 text-on-surface-variant">薬剤</dt><dd class="text-right text-on-surface">{{ log.pesticide_names }}</dd></div>
           {% endif %}
           {% if log.pesticide_dilution %}
-            <div class="flex justify-between gap-4"><dt class="shrink-0 text-on-surface-variant">希釈倍率</dt><dd class="text-right text-on-surface">{{ log.pesticide_dilution }}</dd></div>
+            <div class="flex justify-between gap-4 py-3"><dt class="shrink-0 text-on-surface-variant">希釈倍率</dt><dd class="text-right text-on-surface">{{ log.pesticide_dilution }}</dd></div>
           {% endif %}
           {% if log.spreader_used %}
-            <div class="flex justify-between gap-4"><dt class="shrink-0 text-on-surface-variant">展着剤</dt><dd class="text-right text-on-surface">使用</dd></div>
+            <div class="flex justify-between gap-4 py-3"><dt class="shrink-0 text-on-surface-variant">展着剤</dt><dd class="text-right text-on-surface">使用</dd></div>
           {% endif %}
           {% if log.pest_target %}
-            <div class="flex justify-between gap-4"><dt class="shrink-0 text-on-surface-variant">対象の病害虫</dt><dd class="text-right text-on-surface">{{ log.pest_target }}</dd></div>
+            <div class="flex justify-between gap-4 py-3"><dt class="shrink-0 text-on-surface-variant">対象の病害虫</dt><dd class="text-right text-on-surface">{{ log.pest_target }}</dd></div>
           {% endif %}
         </dl>
       </section>
     {% endif %}
 
     {% if log.notes %}
-      <section class="rounded-xl bg-surface-container-lowest p-4">
-        <h2 class="mb-2 text-sm font-bold text-on-surface-variant">メモ</h2>
-        <p class="whitespace-pre-line text-sm text-on-surface">{{ log.notes }}</p>
+      <section>
+        <h2 class="mb-2 text-title-medium text-on-surface">メモ</h2>
+        <p class="whitespace-pre-line text-body-medium text-on-surface">{{ log.notes }}</p>
       </section>
     {% endif %}
 
-    <p class="text-sm">
-      <a href="{% url 'logs:list' %}?bonsai={{ log.bonsai.pk }}" class="font-bold text-primary">この盆栽のログ一覧 →</a>
-    </p>
+    <a href="{% url 'logs:list' %}?bonsai={{ log.bonsai.pk }}" class="btn btn-text -ml-3">この盆栽のログ一覧</a>
   </div>
 {% endblock %}

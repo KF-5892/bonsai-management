@@ -4,15 +4,15 @@
 
 {% block content %}
   <div class="space-y-4">
-    <h1 class="text-xl font-bold text-on-surface">盆栽を削除</h1>
-    <div class="rounded-xl bg-surface-container-lowest p-4">
-      <p class="text-sm text-on-surface">
+    <h1 class="text-title-large text-on-surface">盆栽を削除</h1>
+    <div>
+      <p class="text-body-medium text-on-surface">
         「{{ object.name }}」を削除します。作業ログ・スケジュール・写真もすべて削除され、元に戻せません。
       </p>
       <form method="post" class="mt-4 flex gap-2">
         {% csrf_token %}
-        <button type="submit" class="rounded-full bg-error px-6 py-2.5 font-bold text-on-error">削除する</button>
-        <a href="{% url 'bonsai:detail' pk=object.pk %}" class="rounded-full bg-surface-container-high px-6 py-2.5 font-bold text-on-surface-variant">キャンセル</a>
+        <button type="submit" class="btn btn-danger">削除する</button>
+        <a href="{% url 'bonsai:detail' pk=object.pk %}" class="btn btn-text">キャンセル</a>
       </form>
     </div>
   </div>

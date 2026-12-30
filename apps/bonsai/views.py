@@ -13,7 +13,7 @@ from typing import Any
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Count, QuerySet
-from django.http import HttpRequest, HttpResponse
+from django.http import HttpRequest, HttpResponse, QueryDict
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.utils import timezone
@@ -33,12 +33,30 @@ from apps.logs.models import with_task_type
 from apps.schedules.services.todos import (
     DEFAULT_VIEWING_KIND_LABEL,
     VIEWING_KIND_LABELS,
+    TodoGroupMode,
+    ViewingCalendarRow,
     compose_monthly_todos,
     compose_todos_for_range,
     compose_viewing_seasons,
     current_week_range,
     format_jun_range,
+    group_todos,
     shifted_viewing_range,
+    user_viewing_bars,
+)
+from apps.schedules.views import (
+    TODO_FILTER_KEYS,
+    filter_by_status,
+    filter_by_task_types,
+    filter_todos,
+    read_todo_filters,
+    read_todo_statuses,
+    read_todo_task_types,
+    resolve_group_mode,
+    todo_bulk_status_url,
+    todo_filter_options,
+    todo_status_chips,
+    todo_task_type_options,
 )
 
 from .forms import BonsaiMediaForm, BonsaiPlantForm, TagForm
@@ -153,7 +171,9 @@ class HomeView(LoginRequiredMixin, TemplateView):
     """ホーム画面。
 
     - 「やること」: ``compose_monthly_todos`` / ``compose_todos_for_range``
-      の結果（``?range=month|week|custom`` で期間を切替）
+      の結果（``?range=month|week|custom`` で期間を切替、
+      ``?todo_view=bonsai|task`` で盆栽ごと / 作業ごとの表示を切替、
+      ``?todo_status=``（複数可。既定は未対応・処理中）と ``?todo_bonsai=`` などで絞り込み）
     - 「見ごろ」: ``compose_viewing_seasons`` の結果（``?viewing=owned|all`` で
       保有品種のみ / すべての品種を切替。既定は保有品種のみ）
     - 「マイ盆栽」: ``BonsaiPlant.objects.filter(user=request.user)``
@@ -195,7 +215,7 @@ class HomeView(LoginRequiredMixin, TemplateView):
         for todo in ctx["monthly_todos"]:
             if not todo.bonsai_id or todo.bonsai_id in next_tasks:
                 continue
-            if todo.completion and todo.completion.get("status") == "done":
+            if todo.is_done:
                 continue
             try:
                 label = str(TaskType(todo.task_type).label)
@@ -273,21 +293,94 @@ class HomeView(LoginRequiredMixin, TemplateView):
         else:
             todos = monthly_todos
 
-        done = sum(
-            1 for todo in todos if todo.completion and todo.completion.get("status") == "done"
+        # 絞り込み（作業種別は複数選択 / 盆栽 / 品種 / タグ）。マイ盆栽の ?status= などと
+        # ぶつからないよう、クエリ名には todo_ を付ける
+        filters = read_todo_filters(self.request, prefix="todo_")
+        task_types = read_todo_task_types(self.request, param="todo_task_type")
+        task_type_options = todo_task_type_options(todos, task_types)
+        todos = filter_todos(self.request.user, todos, filters)
+        todos = filter_by_task_types(todos, task_types)
+        filter_names = {f"todo_{key}" for key in TODO_FILTER_KEYS} | {"todo_task_type"}
+
+        def url_with(remove: set[str], **changes: str) -> str:
+            # ほかの条件は保ったまま、指定したクエリだけ外す・差し替える
+            params = self.request.GET.copy()
+            for name in remove:
+                params.pop(name, None)
+            for name, value in changes.items():
+                params[name] = value
+            query = params.urlencode()
+            return f"?{query}#todos" if query else f"{self.request.path}#todos"
+
+        def range_url(value: str) -> str:
+            # 期間だけ差し替える（range を先頭に置き、カスタム期間の from/to は外す）
+            params = QueryDict(mutable=True)
+            params["range"] = value
+            for name, values in self.request.GET.lists():
+                if name not in {"range", "from", "to", "todos"}:
+                    params.setlist(name, values)
+            return f"?{params.urlencode()}"
+
+        def hidden_fields(exclude: set[str]) -> list[tuple[str, str]]:
+            # GET フォームで、ほかの条件を引き継ぐための hidden 項目（複数値もそのまま）
+            return [
+                (name, value)
+                for name, values in self.request.GET.lists()
+                if name not in exclude
+                for value in values
+            ]
+
+        # 件数は、ステータスで絞り込む前のもの（完了を隠していても「何件完了」を出す）
+        total = len(todos)
+        done = sum(1 for todo in todos if todo.is_done)
+        # 表示するステータス（複数選択）。既定は未対応・処理中で、完了は隠す
+        statuses = read_todo_statuses(self.request, param="todo_status")
+        status_chips = todo_status_chips(
+            self.request, todos, statuses, param="todo_status", anchor="#todos"
         )
+        todos = filter_by_status(todos, statuses)
         # 多鉢だと ToDo が数十件になるため、先頭だけ見せて残りは展開リンクで表示する
         show_all = self.request.GET.get("todos") == "all"
         visible_todos = todos if show_all else todos[:HOME_TODO_LIMIT]
+        # 表示方法（盆栽ごと / 作業ごと）。``view`` はマイ盆栽の表示切替で使用済み
+        group_mode = resolve_group_mode(self.request, param="todo_view")
+
         return {
             "todos": visible_todos,
+            "todo_groups": group_todos(visible_todos, group_mode),
+            "todo_group_mode": group_mode,
+            "todo_group_modes": [
+                (value, label, url_with(set(), todo_view=value))
+                for value, label in TodoGroupMode.CHOICES
+            ],
             "hidden_todo_count": len(todos) - len(visible_todos),
             "todos_expanded": show_all,
+            "todo_filters": filters,
+            "todo_filter_active": any(filters.values()) or bool(task_types),
+            "task_type_options": task_type_options,
+            "todo_filter_hidden": hidden_fields(filter_names),
+            "todo_filter_clear_url": url_with(filter_names | {"todo_status"}),
+            "status_chips": status_chips,
+            "todo_matched": total,
+            "bulk_status_url": todo_bulk_status_url(
+                next_url=f"{self.request.get_full_path()}#todos",
+                year_month=year_month,
+                start=range_start,
+                end=range_end,
+                filters=filters,
+                task_types=task_types,
+                statuses=statuses,
+            ),
+            **todo_filter_options(self.request.user),
+            "range_month_url": range_url("month"),
+            "range_week_url": range_url("week"),
+            "range_form_hidden": hidden_fields({"range", "from", "to", "todos"}),
+            "show_all_todos_url": url_with(set(), todos="all"),
             "monthly_todos": monthly_todos,
             "range_mode": range_mode,
             "range_start": range_start,
             "range_end": range_end,
-            "todo_total": len(todos),
+            "todo_total": total,
             "todo_done": done,
         }
 
@@ -343,6 +436,23 @@ class BonsaiPlantDetailView(LoginRequiredMixin, DetailView):
             for todo in compose_monthly_todos(self.request.user, year_month)
             if todo.bonsai_id == plant.id
         ]
+
+        # 概要タブ: この鉢の見ごろ（花・実・紅葉）。ユーザーの地域に合わせて補正する
+        species = plant.species
+        bars = user_viewing_bars(self.request.user, species) if species else []
+        ctx["viewing_row"] = (
+            ViewingCalendarRow(
+                label=plant.name,
+                species_name=species.name,
+                species_slug=species.slug,
+                bonsai_id=plant.id,
+                bars=bars,
+            )
+            if species and bars
+            else None
+        )
+        ctx["months"] = range(1, 13)
+        ctx["highlight_month"] = today.month
 
         ctx["recent_logs"] = (
             plant.logs.select_related("fertilizer").prefetch_related("extra_tasks").all()[:10]

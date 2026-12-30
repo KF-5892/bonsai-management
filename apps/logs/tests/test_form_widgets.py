@@ -29,13 +29,13 @@ def test_care_log_form_accepts_datetime_local_value(user, bonsai_species):
     assert form.is_valid(), form.errors
 
 
-def test_tag_checkboxes_render_as_option_cards(client, user, bonsai_species):
+def test_tag_checkboxes_render_as_rows(client, user, bonsai_species):
     """チェックボックス群のラッパーに入力欄用の枠クラスが付かない。"""
     Tag.objects.create(user=user, name="ベランダ")
     form = BonsaiPlantForm(user=user)
-    assert "border-outline-variant" in str(form["tags"].subwidgets[0].tag())
+    assert 'class="checkbox"' in str(form["tags"].subwidgets[0].tag())
 
     client.force_login(user)
     html = client.get(reverse("bonsai:create")).content.decode()
     assert 'role="group"' in html
-    assert 'id="id_tags" class="w-full' not in html
+    assert 'id="id_tags" class="text-field' not in html

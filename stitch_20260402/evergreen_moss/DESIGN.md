@@ -1,3 +1,5 @@
+> **この規約は使われていません。** 現在のデザインは Material Design 3 に準拠しています（[docs/デザインガイド.md](../../docs/デザインガイド.md)）。以下は当初案の記録です。
+
 # Mobile Design System: The Digital Arboretums
 
 ## 1. Overview & Creative North Star

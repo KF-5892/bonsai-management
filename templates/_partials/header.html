@@ -1,43 +1,21 @@
-{# 上部固定ヘッダー。背景・罫線・ぼかしはテーマ変数（.app-header）で切り替わる #}
-<header class="app-header fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between px-4">
-  <div class="flex items-center gap-3">
-    {% if user.is_authenticated %}
-      <a
-        href="{% url 'accounts:settings' %}"
-        class="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-secondary-fixed text-base font-bold text-on-secondary-fixed"
-        aria-label="アカウント"
-      >
-        {{ user.email|slice:":1"|upper }}
-      </a>
-    {% endif %}
-    <a href="{% url 'bonsai:home' %}" class="app-header__brand font-headline text-xl font-bold">盆栽管理</a>
-  </div>
+{# 上部アプリバー（M3 small top app bar） #}
+<header class="top-app-bar">
+  <a href="{% url 'bonsai:home' %}" class="text-title-large text-on-surface">盆栽管理</a>
 
-  <div class="flex items-center gap-1">
+  <div class="flex items-center">
     {% if user.is_authenticated %}
-      <a
-        href="{% url 'search' %}"
-        class="app-header__icon rounded-full p-2 transition-colors duration-200 hover:bg-surface-container-high"
-        aria-label="検索"
-      >
-        <span class="material-symbols-outlined">search</span>
+      <a href="{% url 'search' %}" class="icon-btn" aria-label="検索">
+        <span class="material-symbols-outlined" aria-hidden="true">search</span>
       </a>
       {# 通知の配信は Phase 3。押しても何も起きないボタンにはせず、通知設定へ案内する #}
-      <a
-        href="{% url 'accounts:notifications' %}"
-        class="app-header__icon rounded-full p-2 transition-colors duration-200 hover:bg-surface-container-high"
-        aria-label="通知設定"
-        title="通知設定"
-      >
-        <span class="material-symbols-outlined">notifications</span>
+      <a href="{% url 'accounts:notifications' %}" class="icon-btn" aria-label="通知設定" title="通知設定">
+        <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
+      </a>
+      <a href="{% url 'accounts:settings' %}" class="icon-btn" aria-label="アカウント">
+        <span class="flex h-8 w-8 items-center justify-center rounded-full bg-surface-container-highest text-label-large text-on-surface">{{ user.email|slice:":1"|upper }}</span>
       </a>
     {% else %}
-      <a
-        href="{% url 'account_login' %}"
-        class="rounded-full px-4 py-1.5 text-sm font-bold text-primary hover:bg-surface-container-high"
-      >
-        ログイン
-      </a>
+      <a href="{% url 'account_login' %}" class="btn btn-text">ログイン</a>
     {% endif %}
   </div>
 </header>

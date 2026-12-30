@@ -19,7 +19,9 @@ from apps.bonsai.models import BonsaiPlant, BonsaiSpecies
 from apps.common.regions import ClimateAdjust, ClimateZone, Region, viewing_offset, zone_for_region
 from apps.schedules.models import CareSchedule, TaskType
 from apps.schedules.services import (
+    ViewingBar,
     compose_monthly_todos,
+    compose_viewing_calendar,
     compose_viewing_seasons,
     format_jun_range,
     shifted_viewing_range,
@@ -305,3 +307,132 @@ def test_seed_viewing_seasons_are_valid():
     for slug, entry in entries:
         assert shifted_viewing_range(entry) is not None, slug
         assert entry["kind"] in {"flower", "foliage", "fruit"}, slug
+
+
+# ---------------------------------------------------------------------------
+# 見ごろカレンダー（盆栽 × 月の帯グラフ）
+# ---------------------------------------------------------------------------
+@pytest.fixture
+def calendar_user(db):
+    """梅（花 2 月・実 6 月）2 鉢、もみじ（紅葉 11 月）1 鉢、見ごろ情報なし 1 鉢を持つユーザー。"""
+    owner = User.objects.create_user(email="calendar@example.com", password="pw12345!")
+    ume = BonsaiSpecies.objects.create(
+        slug="cal-ume",
+        name="梅",
+        viewing_seasons=[
+            season("fruit", 6, "上旬", 6, "中旬"),
+            season("flower", 2, "上旬", 3, "上旬"),
+        ],
+    )
+    momiji = BonsaiSpecies.objects.create(
+        slug="cal-momiji",
+        name="もみじ",
+        viewing_seasons=[season("foliage", 11, "中旬", 12, "上旬")],
+    )
+    pine = BonsaiSpecies.objects.create(slug="cal-pine", name="黒松")
+    BonsaiSpecies.objects.create(
+        slug="cal-sakura",
+        name="桜",
+        viewing_seasons=[season("flower", 3, "下旬", 4, "上旬")],
+    )
+    BonsaiPlant.objects.create(user=owner, name="梅B", species=ume)
+    BonsaiPlant.objects.create(user=owner, name="梅A", species=ume)
+    BonsaiPlant.objects.create(user=owner, name="もみじC", species=momiji)
+    BonsaiPlant.objects.create(user=owner, name="松D", species=pine)
+    return owner
+
+
+def test_viewing_bar_segments_and_months():
+    bar = ViewingBar("flower", "花", 3, 6, "", "")  # 2月上旬〜3月上旬
+    assert bar.segments == [(4, 4)]
+    assert bar.months == {2, 3}
+
+    # 年をまたぐ見ごろ（12月中旬〜1月中旬）は 2 区間に分かれる
+    wrapped = ViewingBar("flower", "花", 34, 1, "", "")
+    assert wrapped.segments == [(35, 2), (1, 2)]
+    assert wrapped.months == {12, 1}
+
+    single = ViewingBar("fruit", "実", 35, 35, "", "")
+    assert single.segments == [(36, 1)]
+    assert single.months == {12}
+
+
+def test_viewing_calendar_has_one_row_per_plant(calendar_user):
+    rows = compose_viewing_calendar(calendar_user)
+
+    # 見ごろが早い順（梅 2 月 → もみじ 11 月）。見ごろ情報のない松は含めない
+    assert [row.label for row in rows] == ["梅A", "梅B", "もみじC"]
+    ume = rows[0]
+    # 帯は 花 → 実 の順で、種別ごとに 1 段
+    assert [(bar.kind, bar.period_label) for bar in ume.bars] == [
+        ("flower", "2月上旬〜3月上旬"),
+        ("fruit", "6月上旬〜6月中旬"),
+    ]
+    assert [track.kind for track in ume.tracks] == ["flower", "fruit"]
+
+
+def test_viewing_calendar_filters_by_kind_and_month(calendar_user):
+    fruit = compose_viewing_calendar(calendar_user, kind="fruit")
+    assert [row.label for row in fruit] == ["梅A", "梅B"]
+    assert [bar.kind for bar in fruit[0].bars] == ["fruit"]
+
+    # 月で絞っても、残った行の帯は 1 年ぶん残す
+    november = compose_viewing_calendar(calendar_user, month=11)
+    assert [row.label for row in november] == ["もみじC"]
+    march = compose_viewing_calendar(calendar_user, month=3)
+    assert [row.label for row in march] == ["梅A", "梅B"]
+    assert len(march[0].bars) == 2
+
+    assert compose_viewing_calendar(calendar_user, kind="fruit", month=2) == []
+
+
+def test_viewing_calendar_can_include_unowned_species(calendar_user):
+    rows = compose_viewing_calendar(calendar_user, owned_only=False)
+    assert [row.label for row in rows] == ["梅A", "梅B", "もみじC", "桜"]
+    assert rows[-1].bonsai_id is None
+
+
+def test_viewing_calendar_shifts_with_region(calendar_user):
+    calendar_user.region = Region.HOKKAIDO_NE
+    calendar_user.save()
+    shifted = compose_viewing_calendar(calendar_user, kind="flower")[0].bars[0]
+    assert shifted.start_index > 3  # 花は寒い地域ほど遅い
+
+
+def test_viewing_calendar_page(client, calendar_user):
+    client.force_login(calendar_user)
+    res = client.get(reverse("schedules:viewing"))
+    assert res.status_code == 200
+    assert [row.label for row in res.context["rows"]] == ["梅A", "梅B", "もみじC"]
+    assert [plant.name for plant in res.context["plants_without_viewing"]] == ["松D"]
+    html = res.content.decode()
+    assert "grid-column: 4 / span 4" in html
+    assert "2月上旬〜3月上旬" in html
+
+    res = client.get(reverse("schedules:viewing"), {"kind": "flower", "month": "3", "scope": "all"})
+    assert [row.label for row in res.context["rows"]] == ["梅A", "梅B", "桜"]
+    assert res.context["highlight_month"] == 3
+    # 切替リンクはほかの条件を保つ
+    fruit_chip = next(chip for chip in res.context["kind_chips"] if chip["value"] == "fruit")
+    assert fruit_chip["url"] == "?kind=fruit&month=3&scope=all"
+
+    # 不正な値は無視する
+    res = client.get(reverse("schedules:viewing"), {"kind": "x", "month": "13"})
+    assert res.context["kind"] == ""
+    assert res.context["month"] == 0
+
+
+def test_viewing_calendar_requires_login(client):
+    assert client.get(reverse("schedules:viewing")).status_code == 302
+
+
+def test_bonsai_detail_shows_viewing(client, calendar_user):
+    client.force_login(calendar_user)
+    ume = BonsaiPlant.objects.get(user=calendar_user, name="梅A")
+    res = client.get(reverse("bonsai:detail", kwargs={"pk": ume.pk}))
+    assert [bar.kind for bar in res.context["viewing_row"].bars] == ["flower", "fruit"]
+    assert "6月上旬〜6月中旬" in res.content.decode()
+
+    pine = BonsaiPlant.objects.get(user=calendar_user, name="松D")
+    res = client.get(reverse("bonsai:detail", kwargs={"pk": pine.pk}))
+    assert res.context["viewing_row"] is None

@@ -1,26 +1,13 @@
+{# 操作結果の通知（M3 snackbar）。成功は 6 秒で消す。エラーと、リンク付きの通知は閉じるまで残す #}
 {% if messages %}
-  <div class="mb-4 space-y-2">
+  <div class="snackbar-host">
     {% for message in messages %}
-      {# MD3 トークンで着色。No-Line ルールに従いボーダーなし・背景色のみで区分 #}
-      <div
-        x-data="{ show: true }"
-        x-show="show"
-        x-transition
-        class="flex items-start justify-between gap-3 rounded-2xl px-4 py-3 text-sm font-medium
-          {% if message.tags == 'error' %}bg-error-container text-on-error-container
-          {% elif message.tags == 'warning' %}bg-warning-container text-on-warning-container
-          {% elif message.tags == 'success' %}bg-secondary-container text-on-secondary-container
-          {% else %}bg-surface-container-high text-on-surface-variant{% endif %}"
-        role="alert"
-      >
-        <span>{{ message }}</span>
-        <button
-          type="button"
-          @click="show = false"
-          class="text-current/70 hover:text-current"
-          aria-label="閉じる"
-        >
-          ×
+      <div x-data="{ show: true }" x-show="show" x-transition.opacity
+           {% if message.level_tag == "success" or message.level_tag == "info" %}x-init="$el.querySelector('a') || setTimeout(() => show = false, 6000)"{% endif %}
+           class="snackbar" role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}">
+        <span class="min-w-0 flex-1 py-2">{{ message }}</span>
+        <button type="button" @click="show = false" class="icon-btn h-10 w-10 text-inverse-on-surface" aria-label="閉じる">
+          <span class="material-symbols-outlined text-xl" aria-hidden="true">close</span>
         </button>
       </div>
     {% endfor %}

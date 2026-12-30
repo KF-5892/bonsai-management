@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 from django.conf import settings
 from django.urls import reverse
 
@@ -82,13 +84,17 @@ def test_theme_page_loads_fonts_of_every_theme(client, user):
         assert family in html
 
 
-def test_card_surface_rule_does_not_override_utilities():
-    """カード面の枠・影の指定は、utilities より前に出力されていなければならない。
-
-    入力欄や選択カードも ``bg-surface-container-lowest`` を使うため、後ろに出ると
-    ``border`` / ``border-2`` / ``ring-*`` が打ち消され、入力欄の枠が見えなくなる。
-    """
-    css = (settings.BASE_DIR / "static" / "css" / "tailwind.css").read_text(encoding="utf-8")
-    card_rule = css.index("border:var(--card-border)")
-    for utility in (".border{border-width:1px}", ".border-2{border-width:2px}"):
-        assert card_rule < css.index(utility), utility
+def test_every_theme_defines_every_token():
+    """色や角丸の定義が欠けたテーマでは、その色が透明になるなどして画面が崩れる。"""
+    config = (settings.BASE_DIR / "tailwind.config.js").read_text(encoding="utf-8")
+    css = (settings.BASE_DIR / "static" / "css" / "src" / "input.css").read_text(encoding="utf-8")
+    token_list = re.search(r"const colorTokens = \[(.*?)\];", config, re.DOTALL)
+    assert token_list is not None
+    expected = {f"--c-{token}" for token in re.findall(r'"([\w-]+)"', token_list[1])}
+    expected |= set(re.findall(r"var\((--[\w-]+)\)", config))
+    defined = set()
+    for selectors, body in re.findall(r"([^{}]*)\{([^{}]*--c-background:[^{}]*)\}", css):
+        keys = set(re.findall(r'\[data-theme="(\w+)"\]', selectors))
+        assert expected <= set(re.findall(r"(--[\w-]+):", body)), keys
+        defined |= keys
+    assert defined == set(THEMES)
