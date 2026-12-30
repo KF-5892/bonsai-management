@@ -1,10 +1,12 @@
 
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-theme="moss">
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="9QkSrSIUfJSzHsGxYsuEDmcNpKm3Xv1XulSt1YrElTrLOe05g42RKdrAKmJiwJjc">
+    <meta name="csrf-token" content="fEyouo5yeABUQihdDrGzXyxGLDVCKk48GigPQ6AcROa8RxLwKE7FxjAzpZS5tOK0">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#f6faf6">
     <title>ケヤキ | 品種マスタ</title>
 
     
@@ -13,17 +15,17 @@
     <script defer src="alpine.min.js"></script>
 
     
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+JP:wght@400;500;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="app.css">
 
     
   </head>
   <body
     class="min-h-screen bg-background font-body text-on-background antialiased"
-    hx-headers='{"X-CSRFToken": "9QkSrSIUfJSzHsGxYsuEDmcNpKm3Xv1XulSt1YrElTrLOe05g42RKdrAKmJiwJjc"}'
+    hx-headers='{"X-CSRFToken": "fEyouo5yeABUQihdDrGzXyxGLDVCKk48GigPQ6AcROa8RxLwKE7FxjAzpZS5tOK0"}'
   >
     
-<header class="fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between bg-[#f6faf6]/80 px-4 backdrop-blur-md">
+<header class="app-header fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between px-4">
   <div class="flex items-center gap-3">
     
       <a
@@ -34,32 +36,27 @@
         D
       </a>
     
-    <a href="home.html" class="font-['Inter'] text-xl font-bold text-green-900">盆栽管理</a>
+    <a href="home.html" class="app-header__brand font-headline text-xl font-bold">盆栽管理</a>
   </div>
 
   <div class="flex items-center gap-1">
     
       <a
         href="#"
-        class="rounded-full p-2 transition-colors duration-200 hover:bg-green-50"
+        class="app-header__icon rounded-full p-2 transition-colors duration-200 hover:bg-surface-container-high"
         aria-label="検索"
       >
-        <span class="material-symbols-outlined text-green-800">search</span>
+        <span class="material-symbols-outlined">search</span>
       </a>
-    
-
-    
       
       <a
         href="settings_notifications.html"
-        class="rounded-full p-2 transition-colors duration-200 hover:bg-green-50"
+        class="app-header__icon rounded-full p-2 transition-colors duration-200 hover:bg-surface-container-high"
         aria-label="通知設定"
         title="通知設定"
       >
-        <span class="material-symbols-outlined text-green-800">notifications</span>
+        <span class="material-symbols-outlined">notifications</span>
       </a>
-    
-
     
   </div>
 </header>
@@ -82,6 +79,22 @@
         <p class="mt-3 whitespace-pre-line text-sm text-on-surface">ほうき作りで知られる雑木盆栽。細かい枝分かれの繊細な樹形が美しい。水を好み夏場の灌水は十分に。</p>
       
     </header>
+
+    
+      <section class="rounded-xl bg-surface-container-lowest p-4">
+        <h2 class="mb-1 text-sm font-bold text-on-surface-variant">見ごろ</h2>
+        <p class="mb-3 text-xs text-on-surface-variant">関東〜九州の平野部を基準にした目安です。</p>
+        <ul class="space-y-2">
+          
+            <li class="text-sm text-on-surface">
+              <span class="mr-1 rounded-full bg-secondary-container px-2 py-0.5 text-xs font-bold text-on-secondary-container">紅葉</span>
+              <span class="font-bold">11月中旬〜11月下旬</span>
+              <span class="block text-on-surface-variant">黄葉・紅葉の見ごろ。落葉後はほうき立ちの枝ぶりが見どころ。</span>
+            </li>
+          
+        </ul>
+      </section>
+    
 
     <section class="rounded-xl bg-surface-container-lowest p-4">
       <h2 class="mb-3 text-sm font-bold text-on-surface-variant">月別作業カレンダー</h2>
@@ -148,8 +161,8 @@
               </ul>
             </li>
           
-            <li class="flex gap-3 ">
-              <span class="w-10 shrink-0 text-sm font-bold text-on-surface-variant">
+            <li class="flex gap-3 rounded-lg bg-primary-fixed/30 p-2 -mx-2">
+              <span class="w-10 shrink-0 text-sm font-bold text-primary">
                 12月
               </span>
               <ul class="min-w-0 flex-1 space-y-1.5">
@@ -176,41 +189,38 @@
 
     
 
-  <nav
-    class="fixed inset-x-0 bottom-0 z-50 flex h-20 items-center justify-around rounded-t-3xl bg-[#f6faf6]/80 shadow-[0_-4px_16px_rgba(24,29,26,0.08)] backdrop-blur-md"
-    aria-label="メインナビゲーション"
-  >
+  <nav class="app-nav" aria-label="メインナビゲーション">
     <a
       href="home.html"
-      class="flex flex-col items-center justify-center px-4 py-1 transition-transform active:scale-90 scale-95 rounded-full bg-[#a3f69c] text-green-900"
+      class="app-nav__item"
       aria-current="page"
     >
       <span class="material-symbols-outlined" aria-hidden="true" style="font-variation-settings: 'FILL' 1;">home</span>
-      <span class="font-['Inter'] text-[10px] font-bold uppercase tracking-wider">ホーム</span>
+      <span class="app-nav__label">ホーム</span>
     </a>
     <a
       href="schedules.html"
-      class="flex flex-col items-center justify-center px-4 py-1 transition-transform active:scale-90 text-slate-500 hover:opacity-80"
+      class="app-nav__item"
       
     >
       <span class="material-symbols-outlined" aria-hidden="true" >calendar_month</span>
-      <span class="font-['Inter'] text-[10px] font-bold uppercase tracking-wider">スケジュール</span>
+      <span class="app-nav__label">スケジュール</span>
     </a>
     <a
       href="logs.html"
-      class="flex flex-col items-center justify-center px-4 py-1 transition-transform active:scale-90 text-slate-500 hover:opacity-80"
+      class="app-nav__item"
       
     >
       <span class="material-symbols-outlined" aria-hidden="true" >edit_note</span>
-      <span class="font-['Inter'] text-[10px] font-bold uppercase tracking-wider">ログ記録</span>
+      <span class="app-nav__label">ログ記録</span>
     </a>
     <a
       href="articles.html"
-      class="flex flex-col items-center justify-center px-4 py-1 transition-transform active:scale-90 text-slate-500 hover:opacity-80"
+      class="app-nav__item"
       
     >
       <span class="material-symbols-outlined" aria-hidden="true" >auto_stories</span>
-      <span class="font-['Inter'] text-[10px] font-bold uppercase tracking-wider">お役立ち</span>
+      <span class="app-nav__label">お役立ち</span>
     </a>
   </nav>
 

@@ -10,7 +10,7 @@
         <h1 class="text-title-large text-on-surface">写真を追加</h1>
       </div>
     </header>
-    <form method="post" enctype="multipart/form-data" class="space-y-6 pt-2">
+    <form method="post" enctype="multipart/form-data" data-sending-label="アップロード中…" class="space-y-6 pt-2">
       {% csrf_token %}
       {% include "_partials/form_fields.html" %}
       <div class="flex gap-2 pt-2">

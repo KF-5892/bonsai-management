@@ -11,7 +11,7 @@
       </div>
     </header>
 
-    <form method="post" enctype="multipart/form-data"
+    <form method="post" enctype="multipart/form-data" data-sending-label="保存中…"
           x-data="{ tasks: [] }"
           x-init="tasks = Array.from($root.querySelectorAll('input[name=task_type]:checked')).map(el => el.value)"
           class="space-y-6 pt-2">

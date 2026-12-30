@@ -1,6 +1,41 @@
 /** @type {import('tailwindcss').Config} */
-// Material Design 3 のデザイントークン（色・文字・角丸・影）の単一の定義元。
-// ボタンやチップなどの部品は static/css/src/input.css にある。変更後は `npm run build` で再生成する。
+// Material Design 3 のデザイントークン（色・文字・角丸・影）の役割名を決める場所。
+// 色・フォント・角丸の値はテーマごとに static/css/src/input.css の CSS 変数で持つ（<html data-theme> で切替）。
+// ボタンやチップなどの部品も input.css にある。変更後は `npm run build` で再生成する。
+// 色の使い分けは docs/デザインガイド.md「配色」。ここに役割を足したら、全テーマに値を足す。
+const colorTokens = [
+  "background",
+  "on-background",
+  "surface",
+  "surface-container",
+  "surface-container-high",
+  "surface-container-highest",
+  "on-surface",
+  "on-surface-variant",
+  "inverse-surface",
+  "inverse-on-surface",
+  "outline",
+  "outline-variant",
+  "primary",
+  "on-primary",
+  "inverse-primary",
+  "secondary",
+  "secondary-container",
+  "on-secondary-container",
+  "warning",
+  "error",
+  "on-error",
+  "error-container",
+  "on-error-container",
+  "season-flower",
+  "season-fruit",
+  "season-foliage",
+];
+
+const colors = Object.fromEntries(
+  colorTokens.map((token) => [token, `rgb(var(--c-${token}) / <alpha-value>)`]),
+);
+
 module.exports = {
   content: [
     "./templates/**/*.html",
@@ -10,40 +45,9 @@ module.exports = {
   ],
   theme: {
     extend: {
-      // 色の役割。名前は M3 のまま、配色は次のルールで決める（docs/デザインガイド.md「配色」）
-      //   1. 地・面・選択中は無彩色。色みを足さない
-      //   2. 緑（千歳緑）は primary の 1 色だけ。押せるものと現在地に使い、面や装飾には使わない
-      //   3. ほかの色は、状態（要注意・エラー）と季節（花・実・紅葉）を伝えるときだけ使う
-      colors: {
-        "background": "#ffffff",
-        "on-background": "#1b1b1b",
-        "surface": "#ffffff",
-        "surface-container": "#f3f3f3",
-        "surface-container-high": "#eeeeee",
-        "surface-container-highest": "#e8e8e8",
-        "on-surface": "#1b1b1b",
-        "on-surface-variant": "#4c4c4c",
-        "inverse-surface": "#303030",
-        "inverse-on-surface": "#f1f1f1",
-        "outline": "#777777",
-        "outline-variant": "#d0d0d0",
-        "primary": "#36563c",
-        "on-primary": "#ffffff",
-        "inverse-primary": "#b5cdb8",
-        "secondary": "#5e5e5e",
-        "secondary-container": "#dedede",
-        "on-secondary-container": "#1b1b1b",
-        "warning": "#8a5300",
-        "error": "#ba1a1a",
-        "on-error": "#ffffff",
-        "error-container": "#ffdad6",
-        "on-error-container": "#93000a",
-        "season-flower": "#b14b6f",
-        "season-fruit": "#c4501b",
-        "season-foliage": "#a87b00"
-      },
+      colors,
       fontFamily: {
-        "body": ["Roboto", "Noto Sans JP", "sans-serif"]
+        "body": ["var(--font-body)"]
       },
       // 文字の役割（M3 type scale）。和文が中心なので字間は既定のまま
       fontSize: {
@@ -65,7 +69,7 @@ module.exports = {
       }
     },
     // 角丸は M3 shape scale に限定する（入力欄 xs / チップ sm / カード md / FAB lg / ダイアログ xl）
-    borderRadius: { "none": "0", "xs": "4px", "sm": "8px", "md": "12px", "lg": "16px", "xl": "28px", "full": "9999px" }
+    borderRadius: { "none": "0", "xs": "var(--radius-xs)", "sm": "var(--radius-sm)", "md": "var(--radius-md)", "lg": "var(--radius-lg)", "xl": "var(--radius-xl)", "full": "9999px" }
   },
   plugins: [
     require("@tailwindcss/forms"),

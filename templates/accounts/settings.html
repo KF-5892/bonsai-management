@@ -22,6 +22,13 @@
 
     <section>
       <h2 class="text-title-small text-on-surface-variant">アプリ設定</h2>
+      <a href="{% url 'accounts:theme' %}" class="list-link -mx-4 border-b border-outline-variant">
+        <span class="material-symbols-outlined text-on-surface-variant" aria-hidden="true">palette</span>テーマ
+        <span class="ml-auto flex min-w-0 items-center gap-2 text-body-medium text-on-surface-variant">
+          {% include "accounts/_theme_swatches.html" with swatches=theme.swatches %}
+          <span class="truncate">{{ theme.name }}</span>
+        </span>
+      </a>
       <dl class="list">
         <div class="flex items-center justify-between gap-4 py-4 text-body-large text-on-surface"><dt>タイムゾーン</dt><dd class="text-body-medium text-on-surface-variant">{{ user.time_zone }}</dd></div>
         <div class="flex items-center justify-between gap-4 py-4 text-body-large text-on-surface"><dt>言語</dt><dd class="text-body-medium text-on-surface-variant">{{ user.language }}</dd></div>

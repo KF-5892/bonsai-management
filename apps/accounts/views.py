@@ -11,11 +11,14 @@ from typing import Any
 
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.http import HttpResponse
+from django.http import HttpRequest, HttpResponse
+from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
+from django.views import View
 from django.views.generic import TemplateView, UpdateView
 
 from apps.bonsai.models import BonsaiPlant, BonsaiSpecies, Tag
+from apps.common.themes import THEME_COOKIE, THEME_COOKIE_MAX_AGE, THEMES, resolve_theme
 from apps.logs.models import Fertilizer, Pesticide
 
 from .forms import NotificationSettingForm, ProfileForm
@@ -76,3 +79,40 @@ class LibraryView(LoginRequiredMixin, TemplateView):
         ctx["species_list"] = BonsaiSpecies.objects.all()[:50]
         ctx["plants"] = BonsaiPlant.objects.filter(user=user).select_related("species")
         return ctx
+
+
+class ThemeView(LoginRequiredMixin, View):
+    """配色テーマの選択。
+
+    GET はテーマ一覧（選択中をハイライト、Alpine で即時プレビュー）、
+    POST は ``User.theme`` に保存し、未ログイン画面でも同じ見た目になるよう
+    Cookie にも書く。
+    """
+
+    template_name = "accounts/theme_form.html"
+
+    def get(self, request: HttpRequest) -> HttpResponse:
+        return render(
+            request,
+            self.template_name,
+            {"themes": THEMES.values(), "current": resolve_theme(request)},
+        )
+
+    def post(self, request: HttpRequest) -> HttpResponse:
+        key = request.POST.get("theme", "")
+        if key not in THEMES:
+            messages.error(request, "選べないテーマが指定されました。")
+            return redirect("accounts:theme")
+        user = request.user
+        user.theme = key
+        user.save(update_fields=["theme", "updated_at"])
+        messages.success(request, f"テーマを「{THEMES[key].name}」に変更しました。")
+        response = redirect("accounts:settings")
+        response.set_cookie(
+            THEME_COOKIE,
+            key,
+            max_age=THEME_COOKIE_MAX_AGE,
+            samesite="Lax",
+            secure=request.is_secure(),
+        )
+        return response

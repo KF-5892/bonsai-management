@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="ja" data-theme="moss">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="uKRb4YeFjm6qjBDqP1VAuWld7MmZnOpyVozCqGJjWAFEkQ7JWemG4Ho6L8js6i5q">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#f6faf6">
+    <title>ピラカンサ | 品種マスタ</title>
+
+    
+    <link rel="stylesheet" href="tailwind.css">
+    <script src="htmx.min.js"></script>
+    <script defer src="alpine.min.js"></script>
+
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+JP:wght@400;500;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="app.css">
+
+    
+  </head>
+  <body
+    class="min-h-screen bg-background font-body text-on-background antialiased"
+    hx-headers='{"X-CSRFToken": "uKRb4YeFjm6qjBDqP1VAuWld7MmZnOpyVozCqGJjWAFEkQ7JWemG4Ho6L8js6i5q"}'
+  >
+    
+<header class="app-header fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between px-4">
+  <div class="flex items-center gap-3">
+    
+      <a
+        href="settings.html"
+        class="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-secondary-fixed text-base font-bold text-on-secondary-fixed"
+        aria-label="アカウント"
+      >
+        D
+      </a>
+    
+    <a href="home.html" class="app-header__brand font-headline text-xl font-bold">盆栽管理</a>
+  </div>
+
+  <div class="flex items-center gap-1">
+    
+      <a
+        href="#"
+        class="app-header__icon rounded-full p-2 transition-colors duration-200 hover:bg-surface-container-high"
+        aria-label="検索"
+      >
+        <span class="material-symbols-outlined">search</span>
+      </a>
+      
+      <a
+        href="settings_notifications.html"
+        class="app-header__icon rounded-full p-2 transition-colors duration-200 hover:bg-surface-container-high"
+        aria-label="通知設定"
+        title="通知設定"
+      >
+        <span class="material-symbols-outlined">notifications</span>
+      </a>
+    
+  </div>
+</header>
+
+
+    
+    <main class="mx-auto w-full max-w-screen-md px-4 pt-20 pb-32">
+      
+
+      
+  <div class="space-y-4">
+    <header class="rounded-xl bg-surface-container-lowest p-4">
+      <p class="text-xs font-bold uppercase tracking-wider text-primary">品種ガイド</p>
+      <h1 class="text-xl font-bold text-on-surface">ピラカンサ</h1>
+      <p class="mt-0.5 text-sm text-on-surface-variant">
+        実物
+        ・<i>Pyracantha</i>
+      </p>
+      
+        <p class="mt-3 whitespace-pre-line text-sm text-on-surface">秋に赤や橙の実を枝いっぱいに付ける実物。丈夫で育てやすい。</p>
+      
+    </header>
+
+    
+      <section class="rounded-xl bg-surface-container-lowest p-4">
+        <h2 class="mb-1 text-sm font-bold text-on-surface-variant">見ごろ</h2>
+        <p class="mb-3 text-xs text-on-surface-variant">関東〜九州の平野部を基準にした目安です。</p>
+        <ul class="space-y-2">
+          
+            <li class="text-sm text-on-surface">
+              <span class="mr-1 rounded-full bg-secondary-container px-2 py-0.5 text-xs font-bold text-on-secondary-container">実</span>
+              <span class="font-bold">10月上旬〜12月下旬</span>
+              <span class="block text-on-surface-variant">10月ごろから実が色付く。</span>
+            </li>
+          
+        </ul>
+      </section>
+    
+
+    <section class="rounded-xl bg-surface-container-lowest p-4">
+      <h2 class="mb-3 text-sm font-bold text-on-surface-variant">月別作業カレンダー</h2>
+      
+        <p class="text-sm text-on-surface-variant">登録された作業はありません。</p>
+      
+    </section>
+
+    
+
+    
+  </div>
+
+    </main>
+
+    
+
+  <nav class="app-nav" aria-label="メインナビゲーション">
+    <a
+      href="home.html"
+      class="app-nav__item"
+      aria-current="page"
+    >
+      <span class="material-symbols-outlined" aria-hidden="true" style="font-variation-settings: 'FILL' 1;">home</span>
+      <span class="app-nav__label">ホーム</span>
+    </a>
+    <a
+      href="schedules.html"
+      class="app-nav__item"
+      
+    >
+      <span class="material-symbols-outlined" aria-hidden="true" >calendar_month</span>
+      <span class="app-nav__label">スケジュール</span>
+    </a>
+    <a
+      href="logs.html"
+      class="app-nav__item"
+      
+    >
+      <span class="material-symbols-outlined" aria-hidden="true" >edit_note</span>
+      <span class="app-nav__label">ログ記録</span>
+    </a>
+    <a
+      href="articles.html"
+      class="app-nav__item"
+      
+    >
+      <span class="material-symbols-outlined" aria-hidden="true" >auto_stories</span>
+      <span class="app-nav__label">お役立ち</span>
+    </a>
+  </nav>
+
+
+
+    
+  </body>
+</html>

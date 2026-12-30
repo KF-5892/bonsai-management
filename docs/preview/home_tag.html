@@ -1,10 +1,12 @@
 
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-theme="moss">
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="OpPXqFmypSKElDa7K0Tu6YiNEqQbASJJ9Uny0L5iv2jQspuF2CrHdPxAZ2dq961Y">
+    <meta name="csrf-token" content="ohEqhweXWsURpvaTPQxZRTTpceGxik3FPVmRDeJBzGt5qKEcW3Y5rEWiQAD01OJx">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#f6faf6">
     <title>ホーム | 盆栽管理</title>
 
     
@@ -13,17 +15,17 @@
     <script defer src="alpine.min.js"></script>
 
     
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+JP:wght@400;500;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="app.css">
 
     
   </head>
   <body
     class="min-h-screen bg-background font-body text-on-background antialiased"
-    hx-headers='{"X-CSRFToken": "OpPXqFmypSKElDa7K0Tu6YiNEqQbASJJ9Uny0L5iv2jQspuF2CrHdPxAZ2dq961Y"}'
+    hx-headers='{"X-CSRFToken": "ohEqhweXWsURpvaTPQxZRTTpceGxik3FPVmRDeJBzGt5qKEcW3Y5rEWiQAD01OJx"}'
   >
     
-<header class="fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between bg-[#f6faf6]/80 px-4 backdrop-blur-md">
+<header class="app-header fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between px-4">
   <div class="flex items-center gap-3">
     
       <a
@@ -34,32 +36,27 @@
         D
       </a>
     
-    <a href="home.html" class="font-['Inter'] text-xl font-bold text-green-900">盆栽管理</a>
+    <a href="home.html" class="app-header__brand font-headline text-xl font-bold">盆栽管理</a>
   </div>
 
   <div class="flex items-center gap-1">
     
       <a
         href="#"
-        class="rounded-full p-2 transition-colors duration-200 hover:bg-green-50"
+        class="app-header__icon rounded-full p-2 transition-colors duration-200 hover:bg-surface-container-high"
         aria-label="検索"
       >
-        <span class="material-symbols-outlined text-green-800">search</span>
+        <span class="material-symbols-outlined">search</span>
       </a>
-    
-
-    
       
       <a
         href="settings_notifications.html"
-        class="rounded-full p-2 transition-colors duration-200 hover:bg-green-50"
+        class="app-header__icon rounded-full p-2 transition-colors duration-200 hover:bg-surface-container-high"
         aria-label="通知設定"
         title="通知設定"
       >
-        <span class="material-symbols-outlined text-green-800">notifications</span>
+        <span class="material-symbols-outlined">notifications</span>
       </a>
-    
-
     
   </div>
 </header>
@@ -72,15 +69,30 @@
       
   <div class="space-y-6">
     
-    <section id="todos">
-      <header class="mb-3 flex items-end justify-between">
+    
+    <section id="todos"
+             x-data="{
+               open: (() => { try { return localStorage.getItem('home.todosOpen') !== '0' } catch (e) { return true } })(),
+               toggle() {
+                 this.open = !this.open
+                 try { localStorage.setItem('home.todosOpen', this.open ? '1' : '0') } catch (e) {}
+               }
+             }">
+      <header class="flex items-end justify-between" :class="open ? 'mb-3' : ''">
         <div>
           <h1 class="text-xl font-bold text-on-surface">
-            2026年11月のやること
-            
+            <button type="button" @click="toggle()" :aria-expanded="open" aria-controls="todos-body"
+                    class="-ml-1 flex items-center gap-0.5 rounded-md pr-1 text-left">
+              <span class="material-symbols-outlined transition-transform" :class="open ? '' : '-rotate-90'"
+                    aria-hidden="true">expand_more</span>
+              <span>
+                2026年12月のやること
+                
+              </span>
+            </button>
           </h1>
           <p class="mt-0.5 text-xs font-medium text-on-surface-variant">
-            6件中 1件完了
+            4件中 1件完了
           </p>
         </div>
         <span class="flex shrink-0 items-center gap-3">
@@ -92,29 +104,39 @@
         </span>
       </header>
 
+      <div id="todos-body" x-show="open" x-cloak>
       
-      <div class="mb-3 flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
-        <a href="home.html"
-           class="flex-none rounded-full px-4 py-2 text-sm font-bold bg-primary text-on-primary shadow-sm">今月</a>
-        <a href="home_week.html"
-           class="flex-none rounded-full px-4 py-2 text-sm font-bold bg-surface-container-high text-on-surface-variant">今週</a>
-        <details class="flex-none" >
-          <summary class="cursor-pointer list-none rounded-full px-4 py-2 text-sm font-bold bg-surface-container-high text-on-surface-variant">
+      <div class="mb-3" x-data="{ periodOpen: false }">
+        <div class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide">
+          <a href="home.html"
+             class="flex-none rounded-full px-4 py-2 text-sm font-bold bg-primary text-on-primary shadow-sm">今月</a>
+          <a href="home_week.html"
+             class="flex-none rounded-full px-4 py-2 text-sm font-bold bg-surface-container-high text-on-surface-variant">今週</a>
+          <button type="button" @click="periodOpen = !periodOpen" :aria-expanded="periodOpen" aria-controls="custom-period"
+                  class="flex flex-none items-center gap-0.5 rounded-full py-2 pl-4 pr-3 text-sm font-bold bg-surface-container-high text-on-surface-variant">
             カスタム期間
-          </summary>
-          <form method="get" class="mt-2 flex flex-wrap items-end gap-2 rounded-xl bg-surface-container-lowest p-3">
-            <input type="hidden" name="range" value="custom">
-            <label class="text-xs font-bold text-on-surface-variant">開始
+            <span class="material-symbols-outlined !text-xl !leading-none transition-transform" :class="periodOpen ? 'rotate-180' : ''"
+                  aria-hidden="true">expand_more</span>
+          </button>
+        </div>
+        <form method="get" id="custom-period" x-show="periodOpen" x-cloak
+              class="mt-2 rounded-xl bg-surface-container-lowest p-4">
+          <input type="hidden" name="range" value="custom">
+          
+          
+          
+          <div class="grid gap-3 min-[360px]:grid-cols-2">
+            <label class="block min-w-0 text-xs font-bold text-on-surface-variant">開始日
               <input type="date" name="from" value=""
-                     class="mt-1 block rounded-md border border-outline-variant px-2 py-1.5 text-sm">
+                     class="mt-1 block w-full min-w-0 rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2 text-sm text-on-surface">
             </label>
-            <label class="text-xs font-bold text-on-surface-variant">終了
+            <label class="block min-w-0 text-xs font-bold text-on-surface-variant">終了日
               <input type="date" name="to" value=""
-                     class="mt-1 block rounded-md border border-outline-variant px-2 py-1.5 text-sm">
+                     class="mt-1 block w-full min-w-0 rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2 text-sm text-on-surface">
             </label>
-            <button type="submit" class="rounded-full bg-primary px-4 py-2 text-sm font-bold text-on-primary">表示</button>
-          </form>
-        </details>
+          </div>
+          <button type="submit" class="mt-3 rounded-full bg-primary px-5 py-2 text-sm font-bold text-on-primary">表示</button>
+        </form>
       </div>
 
       
@@ -128,20 +150,20 @@
                     
                     
                   </p>
-                  <p class="font-bold text-on-surface">紅葉鑑賞と落葉後の整理</p>
+                  <p class="font-bold text-on-surface">越冬準備と寒樹姿の整理</p>
                   
-                    <p class="mt-1 text-sm text-on-surface-variant line-clamp-2">楓・ケヤキなど雑木の紅葉が見頃。落葉後は枝振りが見やすくなるので、不要枝を確認し透かし剪定の計画を立てる。松柏類は古葉抜きの適期。</p>
+                    <p class="mt-1 text-sm text-on-surface-variant line-clamp-2">霜よけ・防寒の準備を完了させる。落葉樹は寒樹姿の透かし剪定や針金かけの好機。灌水は鉢土が完全に乾いてから晴れた日の午前中に。</p>
                   
                 </div>
                 <div class="shrink-0 text-right">
                   
                     <form method="post"
                           action="#">
-                      <input type="hidden" name="csrfmiddlewaretoken" value="OpPXqFmypSKElDa7K0Tu6YiNEqQbASJJ9Uny0L5iv2jQspuF2CrHdPxAZ2dq961Y">
+                      <input type="hidden" name="csrfmiddlewaretoken" value="ohEqhweXWsURpvaTPQxZRTTpceGxik3FPVmRDeJBzGt5qKEcW3Y5rEWiQAD01OJx">
                       <input type="hidden" name="year" value="2026">
-                      <input type="hidden" name="month" value="11">
+                      <input type="hidden" name="month" value="12">
                       
-                      <input type="hidden" name="task_type" value="鑑賞">
+                      <input type="hidden" name="task_type" value="防寒">
                       <button type="submit"
                               class="rounded-full bg-primary px-4 py-1.5 text-xs font-bold text-on-primary shadow-sm transition-transform active:scale-95">
                         記録する
@@ -157,41 +179,7 @@
                 <div class="min-w-0 flex-1">
                   <p class="text-xs font-medium text-on-surface-variant">
                     もみじ 花子
-                    ・五葉松
-                    ・下旬
-                  </p>
-                  <p class="font-bold text-on-surface">古葉抜きで樹冠内部の通風と採光を確保する。</p>
-                  
-                    <p class="mt-1 text-sm text-on-surface-variant line-clamp-2">古葉抜きで樹冠内部の通風と採光を確保する。</p>
-                  
-                </div>
-                <div class="shrink-0 text-right">
-                  
-                    <form method="post"
-                          action="#">
-                      <input type="hidden" name="csrfmiddlewaretoken" value="OpPXqFmypSKElDa7K0Tu6YiNEqQbASJJ9Uny0L5iv2jQspuF2CrHdPxAZ2dq961Y">
-                      <input type="hidden" name="year" value="2026">
-                      <input type="hidden" name="month" value="11">
-                      
-                        <input type="hidden" name="bonsai" value="06ae9472-267b-7bc2-8000-a731d5ca4353">
-                      
-                      <input type="hidden" name="task_type" value="defoliation">
-                      <button type="submit"
-                              class="rounded-full bg-primary px-4 py-1.5 text-xs font-bold text-on-primary shadow-sm transition-transform active:scale-95">
-                        記録する
-                      </button>
-                    </form>
-                  
-                </div>
-              </div>
-            </li>
-          
-            <li class="rounded-xl bg-surface-container-lowest p-4">
-              <div class="flex items-start justify-between gap-3">
-                <div class="min-w-0 flex-1">
-                  <p class="text-xs font-medium text-on-surface-variant">
-                    もみじ 花子
-                    ・五葉松
+                    ・楓
                     
                   </p>
                   <p class="font-bold text-on-surface">もみじの置き肥</p>
@@ -201,11 +189,11 @@
                   
                     <form method="post"
                           action="#">
-                      <input type="hidden" name="csrfmiddlewaretoken" value="OpPXqFmypSKElDa7K0Tu6YiNEqQbASJJ9Uny0L5iv2jQspuF2CrHdPxAZ2dq961Y">
+                      <input type="hidden" name="csrfmiddlewaretoken" value="ohEqhweXWsURpvaTPQxZRTTpceGxik3FPVmRDeJBzGt5qKEcW3Y5rEWiQAD01OJx">
                       <input type="hidden" name="year" value="2026">
-                      <input type="hidden" name="month" value="11">
+                      <input type="hidden" name="month" value="12">
                       
-                        <input type="hidden" name="bonsai" value="06ae9472-267b-7bc2-8000-a731d5ca4353">
+                        <input type="hidden" name="bonsai" value="06b2f19c-9f80-77dd-8000-631e42239ff0">
                       
                       <input type="hidden" name="task_type" value="fertilizing">
                       <button type="submit"
@@ -222,26 +210,26 @@
               <div class="flex items-start justify-between gap-3">
                 <div class="min-w-0 flex-1">
                   <p class="text-xs font-medium text-on-surface-variant">
-                    五葉松 次郎
-                    ・五葉松
-                    ・下旬
+                    黒松 太郎
+                    ・黒松
+                    ・上旬
                   </p>
-                  <p class="font-bold text-on-surface">古葉抜きで樹冠内部の通風と採光を確保する。</p>
+                  <p class="font-bold text-on-surface">休眠期に入ったら針金かけ。樹液の動きが少なく形が決まりやすい。</p>
                   
-                    <p class="mt-1 text-sm text-on-surface-variant line-clamp-2">古葉抜きで樹冠内部の通風と採光を確保する。</p>
+                    <p class="mt-1 text-sm text-on-surface-variant line-clamp-2">休眠期に入ったら針金かけ。樹液の動きが少なく形が決まりやすい。</p>
                   
                 </div>
                 <div class="shrink-0 text-right">
                   
                     <form method="post"
                           action="#">
-                      <input type="hidden" name="csrfmiddlewaretoken" value="OpPXqFmypSKElDa7K0Tu6YiNEqQbASJJ9Uny0L5iv2jQspuF2CrHdPxAZ2dq961Y">
+                      <input type="hidden" name="csrfmiddlewaretoken" value="ohEqhweXWsURpvaTPQxZRTTpceGxik3FPVmRDeJBzGt5qKEcW3Y5rEWiQAD01OJx">
                       <input type="hidden" name="year" value="2026">
-                      <input type="hidden" name="month" value="11">
+                      <input type="hidden" name="month" value="12">
                       
-                        <input type="hidden" name="bonsai" value="06ae9472-2684-740f-8000-b8fa60100e2c">
+                        <input type="hidden" name="bonsai" value="06b2f19c-9f74-7f3c-8000-9581b782bd39">
                       
-                      <input type="hidden" name="task_type" value="defoliation">
+                      <input type="hidden" name="task_type" value="wiring">
                       <button type="submit"
                               class="rounded-full bg-primary px-4 py-1.5 text-xs font-bold text-on-primary shadow-sm transition-transform active:scale-95">
                         記録する
@@ -258,29 +246,18 @@
                   <p class="text-xs font-medium text-on-surface-variant">
                     黒松 太郎
                     ・黒松
-                    ・中旬
+                    
                   </p>
-                  <p class="font-bold text-on-surface">古葉抜き。前年の古い葉を手で引き抜き、内部の日当たりと風通しを確保する。</p>
+                  <p class="font-bold text-on-surface">黒松の水やり</p>
                   
-                    <p class="mt-1 text-sm text-on-surface-variant line-clamp-2">古葉抜き。前年の古い葉を手で引き抜き、内部の日当たりと風通しを確保する。</p>
+                    <p class="mt-1 text-sm text-on-surface-variant line-clamp-2">朝夕の2回。</p>
                   
                 </div>
                 <div class="shrink-0 text-right">
                   
-                    <form method="post"
-                          action="#">
-                      <input type="hidden" name="csrfmiddlewaretoken" value="OpPXqFmypSKElDa7K0Tu6YiNEqQbASJJ9Uny0L5iv2jQspuF2CrHdPxAZ2dq961Y">
-                      <input type="hidden" name="year" value="2026">
-                      <input type="hidden" name="month" value="11">
-                      
-                        <input type="hidden" name="bonsai" value="06ae9472-2673-732d-8000-fa7414817e56">
-                      
-                      <input type="hidden" name="task_type" value="defoliation">
-                      <button type="submit"
-                              class="rounded-full bg-primary px-4 py-1.5 text-xs font-bold text-on-primary shadow-sm transition-transform active:scale-95">
-                        記録する
-                      </button>
-                    </form>
+                    <span class="inline-flex items-center gap-1 rounded-full bg-success-container px-2.5 py-1 text-xs font-bold text-on-success-container">
+                      <span class="material-symbols-outlined text-xs" aria-hidden="true">check</span>完了
+                    </span>
                   
                 </div>
               </div>
@@ -288,136 +265,62 @@
           
         </ul>
         
-          <a href="#"
-             class="mt-2 block rounded-xl bg-surface-container-low px-4 py-3 text-center text-sm font-bold text-primary">
-            残り 1 件を表示
-          </a>
-        
       
+      </div>
     </section>
 
     
-    
-      <section>
-        <header class="mb-3 flex items-end justify-between">
-          <h2 class="text-xl font-bold text-on-surface">最近の活動</h2>
-          <a href="logs.html" class="text-sm font-bold text-primary hover:opacity-80">すべて見る</a>
-        </header>
+    <section id="viewing">
+      <header class="mb-3">
+        <h2 class="text-xl font-bold text-on-surface">12月の見ごろ</h2>
+        <p class="mt-0.5 text-xs font-medium text-on-surface-variant">
+          保有している品種・1件
+        </p>
+        <p class="mt-0.5 text-xs text-on-surface-variant">
+          
+            関東〜九州の平野部を基準にした目安です。
+          
+          <a href="settings_profile.html" class="font-bold text-primary hover:opacity-80">地域を設定</a>
+        </p>
+      </header>
+
+      
+      <div class="mb-3 flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
+        <a href="home_tag.html" aria-current="true"
+           class="flex-none rounded-full px-4 py-2 text-sm font-bold bg-primary text-on-primary shadow-sm">保有品種のみ</a>
+        <a href="#" 
+           class="flex-none rounded-full px-4 py-2 text-sm font-bold bg-surface-container-high text-on-surface-variant">すべての品種</a>
+      </div>
+
+      
         <ul class="space-y-2">
           
-            <li>
-              <a href="log_5.html"
-                 class="flex items-center gap-3 rounded-xl bg-surface-container-lowest p-3">
-                <span class="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-surface-container-low">
-                  
-                    <span class="flex h-full w-full items-center justify-center">
-                      <span class="material-symbols-outlined text-outline-variant" aria-hidden="true">edit_note</span>
-                    </span>
-                  
-                </span>
-                <span class="min-w-0 flex-1">
-                  <span class="block truncate text-xs font-medium text-on-surface-variant">
-                    黒松 太郎・11/2
-                  </span>
-                  <span class="block truncate font-bold text-on-surface">潅水</span>
-                  
-                    <span class="block truncate text-xs text-on-surface-variant">たっぷり灌水。</span>
-                  
-                </span>
-              </a>
-            </li>
-          
-            <li>
-              <a href="log_4.html"
-                 class="flex items-center gap-3 rounded-xl bg-surface-container-lowest p-3">
-                <span class="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-surface-container-low">
-                  
-                    <span class="flex h-full w-full items-center justify-center">
-                      <span class="material-symbols-outlined text-outline-variant" aria-hidden="true">edit_note</span>
-                    </span>
-                  
-                </span>
-                <span class="min-w-0 flex-1">
-                  <span class="block truncate text-xs font-medium text-on-surface-variant">
-                    もみじ 花子・10/31
-                  </span>
-                  <span class="block truncate font-bold text-on-surface">施肥</span>
-                  
-                    <span class="block truncate text-xs text-on-surface-variant">置き肥を交換。</span>
-                  
-                </span>
-              </a>
-            </li>
-          
-            <li>
-              <a href="log_3.html"
-                 class="flex items-center gap-3 rounded-xl bg-surface-container-lowest p-3">
-                <span class="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-surface-container-low">
-                  
-                    <span class="flex h-full w-full items-center justify-center">
-                      <span class="material-symbols-outlined text-outline-variant" aria-hidden="true">edit_note</span>
-                    </span>
-                  
-                </span>
-                <span class="min-w-0 flex-1">
-                  <span class="block truncate text-xs font-medium text-on-surface-variant">
-                    黒松 太郎・10/29
-                  </span>
-                  <span class="block truncate font-bold text-on-surface">芽摘み</span>
-                  
-                    <span class="block truncate text-xs text-on-surface-variant">強い芽を元から摘んだ。</span>
-                  
-                </span>
-              </a>
-            </li>
-          
-            <li>
-              <a href="log_2.html"
-                 class="flex items-center gap-3 rounded-xl bg-surface-container-lowest p-3">
-                <span class="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-surface-container-low">
-                  
-                    <span class="flex h-full w-full items-center justify-center">
-                      <span class="material-symbols-outlined text-outline-variant" aria-hidden="true">edit_note</span>
-                    </span>
-                  
-                </span>
-                <span class="min-w-0 flex-1">
-                  <span class="block truncate text-xs font-medium text-on-surface-variant">
-                    もみじ 花子・10/26
-                  </span>
-                  <span class="block truncate font-bold text-on-surface">観察</span>
-                  
-                    <span class="block truncate text-xs text-on-surface-variant">葉先が少し茶色い。風通しを改善。</span>
-                  
-                </span>
-              </a>
-            </li>
-          
-            <li>
-              <a href="log_1.html"
-                 class="flex items-center gap-3 rounded-xl bg-surface-container-lowest p-3">
-                <span class="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-surface-container-low">
-                  
-                    <span class="flex h-full w-full items-center justify-center">
-                      <span class="material-symbols-outlined text-outline-variant" aria-hidden="true">edit_note</span>
-                    </span>
-                  
-                </span>
-                <span class="min-w-0 flex-1">
-                  <span class="block truncate text-xs font-medium text-on-surface-variant">
-                    五葉松 次郎・10/22
-                  </span>
-                  <span class="block truncate font-bold text-on-surface">針金かけ</span>
-                  
-                    <span class="block truncate text-xs text-on-surface-variant">下枝にアルミ線をかけた。</span>
-                  
-                </span>
-              </a>
+            <li class="flex items-start gap-3 rounded-xl bg-surface-container-lowest p-4">
+              <span class="material-symbols-outlined mt-0.5 shrink-0 text-primary" aria-hidden="true">local_florist</span>
+              <div class="min-w-0 flex-1">
+                <p class="text-xs font-medium text-on-surface-variant">
+                  紅葉・11月下旬〜12月上旬
+                </p>
+                <p class="font-bold text-on-surface">
+                  <a href="species_kaede.html" class="hover:underline">楓</a>
+                </p>
+                
+                  <p class="mt-1 text-sm text-on-surface-variant">紅葉の見ごろ。落葉後は寒樹姿も楽しめる。</p>
+                
+                
+                  <p class="mt-2 flex flex-wrap gap-1.5">
+                    
+                      <a href="bonsai_2.html"
+                         class="rounded-full bg-surface-container-high px-2.5 py-1 text-xs font-bold text-on-surface-variant">もみじ 花子</a>
+                    
+                  </p>
+                
+              </div>
             </li>
           
         </ul>
-      </section>
-    
+      
+    </section>
 
     
     <section>
@@ -437,6 +340,7 @@
             aria-label="盆栽を検索"
             class="block w-full rounded-2xl border-none bg-surface-container-low py-4 pl-12 pr-4 font-medium text-on-surface placeholder-on-surface-variant/60 focus:ring-2 focus:ring-primary"
           >
+          
           
         </form>
 
@@ -511,19 +415,19 @@
         <div class="flex items-start justify-between gap-2">
           <h3 class="truncate text-lg font-bold text-on-surface">もみじ 花子</h3>
           
-            <span class="flex shrink-0 items-center gap-1 rounded bg-[#FCE4EC] px-2 py-0.5 text-[10px] font-bold text-[#BA1A1A]">
+            <span class="flex shrink-0 items-center gap-1 rounded bg-warning-container px-2 py-0.5 text-[10px] font-bold text-on-warning-container">
               <span class="material-symbols-outlined text-xs" aria-hidden="true">warning</span>要注意
             </span>
           
         </div>
         <p class="mt-0.5 text-sm text-on-surface-variant">
-          品種：五葉松
+          品種：楓
         </p>
       </div>
       
         <div class="mt-4 flex items-center gap-2 font-bold text-tertiary">
-          <span class="material-symbols-outlined text-lg" aria-hidden="true">content_cut</span>
-          <span class="truncate text-xs uppercase tracking-wider">次の作業：葉刈り（下旬）</span>
+          <span class="material-symbols-outlined text-lg" aria-hidden="true">compost</span>
+          <span class="truncate text-xs uppercase tracking-wider">次の作業：施肥</span>
         </div>
       
     </div>
@@ -533,10 +437,10 @@
                     
   <a href="bonsai_1.html"
      class="relative flex overflow-hidden rounded-xl bg-surface-container-lowest">
-    <div class="absolute left-0 top-0 h-full w-1 bg-green-600"></div>
+    <div class="absolute left-0 top-0 h-full w-1 bg-success"></div>
     <div class="aspect-square w-1/3 max-w-[120px] bg-surface-container-low">
       
-        <img src="/media/bonsai/thumb/2026/11/demo_thumb_CDViIEN.jpg"
+        <img src="/media/bonsai/thumb/2026/12/demo_thumb_A505JZv.jpg"
              alt="黒松 太郎"
              class="h-full w-full object-cover">
       
@@ -546,7 +450,7 @@
         <div class="flex items-start justify-between gap-2">
           <h3 class="truncate text-lg font-bold text-on-surface">黒松 太郎</h3>
           
-            <span class="flex shrink-0 items-center gap-1 rounded bg-[#E8F5E9] px-2 py-0.5 text-[10px] font-bold text-[#2E7D32]">
+            <span class="flex shrink-0 items-center gap-1 rounded bg-success-container px-2 py-0.5 text-[10px] font-bold text-on-success-container">
               <span class="material-symbols-outlined text-xs" aria-hidden="true">check</span>良好
             </span>
           
@@ -557,8 +461,8 @@
       </div>
       
         <div class="mt-4 flex items-center gap-2 font-bold text-primary">
-          <span class="material-symbols-outlined text-lg" aria-hidden="true">content_cut</span>
-          <span class="truncate text-xs uppercase tracking-wider">次の作業：葉刈り（中旬）</span>
+          <span class="material-symbols-outlined text-lg" aria-hidden="true">cable</span>
+          <span class="truncate text-xs uppercase tracking-wider">次の作業：針金かけ（上旬）</span>
         </div>
       
     </div>
@@ -582,7 +486,7 @@
                     
   <a href="bonsai_3.html"
      class="relative flex overflow-hidden rounded-xl bg-surface-container-lowest">
-    <div class="absolute left-0 top-0 h-full w-1 bg-green-600"></div>
+    <div class="absolute left-0 top-0 h-full w-1 bg-success"></div>
     <div class="aspect-square w-1/3 max-w-[120px] bg-surface-container-low">
       
         <div class="flex h-full w-full items-center justify-center">
@@ -595,7 +499,7 @@
         <div class="flex items-start justify-between gap-2">
           <h3 class="truncate text-lg font-bold text-on-surface">五葉松 次郎</h3>
           
-            <span class="flex shrink-0 items-center gap-1 rounded bg-[#E8F5E9] px-2 py-0.5 text-[10px] font-bold text-[#2E7D32]">
+            <span class="flex shrink-0 items-center gap-1 rounded bg-success-container px-2 py-0.5 text-[10px] font-bold text-on-success-container">
               <span class="material-symbols-outlined text-xs" aria-hidden="true">check</span>良好
             </span>
           
@@ -604,11 +508,6 @@
           品種：五葉松
         </p>
       </div>
-      
-        <div class="mt-4 flex items-center gap-2 font-bold text-primary">
-          <span class="material-symbols-outlined text-lg" aria-hidden="true">content_cut</span>
-          <span class="truncate text-xs uppercase tracking-wider">次の作業：葉刈り（下旬）</span>
-        </div>
       
     </div>
   </a>
@@ -636,46 +535,76 @@
 
     
 
-  <nav
-    class="fixed inset-x-0 bottom-0 z-50 flex h-20 items-center justify-around rounded-t-3xl bg-[#f6faf6]/80 shadow-[0_-4px_16px_rgba(24,29,26,0.08)] backdrop-blur-md"
-    aria-label="メインナビゲーション"
-  >
+  <nav class="app-nav" aria-label="メインナビゲーション">
     <a
       href="home.html"
-      class="flex flex-col items-center justify-center px-4 py-1 transition-transform active:scale-90 scale-95 rounded-full bg-[#a3f69c] text-green-900"
+      class="app-nav__item"
       aria-current="page"
     >
       <span class="material-symbols-outlined" aria-hidden="true" style="font-variation-settings: 'FILL' 1;">home</span>
-      <span class="font-['Inter'] text-[10px] font-bold uppercase tracking-wider">ホーム</span>
+      <span class="app-nav__label">ホーム</span>
     </a>
     <a
       href="schedules.html"
-      class="flex flex-col items-center justify-center px-4 py-1 transition-transform active:scale-90 text-slate-500 hover:opacity-80"
+      class="app-nav__item"
       
     >
       <span class="material-symbols-outlined" aria-hidden="true" >calendar_month</span>
-      <span class="font-['Inter'] text-[10px] font-bold uppercase tracking-wider">スケジュール</span>
+      <span class="app-nav__label">スケジュール</span>
     </a>
     <a
       href="logs.html"
-      class="flex flex-col items-center justify-center px-4 py-1 transition-transform active:scale-90 text-slate-500 hover:opacity-80"
+      class="app-nav__item"
       
     >
       <span class="material-symbols-outlined" aria-hidden="true" >edit_note</span>
-      <span class="font-['Inter'] text-[10px] font-bold uppercase tracking-wider">ログ記録</span>
+      <span class="app-nav__label">ログ記録</span>
     </a>
     <a
       href="articles.html"
-      class="flex flex-col items-center justify-center px-4 py-1 transition-transform active:scale-90 text-slate-500 hover:opacity-80"
+      class="app-nav__item"
       
     >
       <span class="material-symbols-outlined" aria-hidden="true" >auto_stories</span>
-      <span class="font-['Inter'] text-[10px] font-bold uppercase tracking-wider">お役立ち</span>
+      <span class="app-nav__label">お役立ち</span>
     </a>
   </nav>
 
 
 
     
+  
+  <script>
+    (() => {
+      const KEY = "home.scroll";
+      const remember = () => {
+        try {
+          sessionStorage.setItem(KEY, JSON.stringify({ y: window.scrollY, at: Date.now() }));
+        } catch (e) {}
+      };
+      // このページ内の絞り込み = 「?」で始まるリンクと、送信先を持たない GET フォーム
+      document.addEventListener("click", (event) => {
+        const link = event.target.closest("a[href]");
+        if (link && link.getAttribute("href").startsWith("?")) remember();
+      });
+      document.addEventListener("submit", (event) => {
+        const form = event.target;
+        if (form.method === "get" && !form.getAttribute("action")) remember();
+      });
+
+      let saved = null;
+      try {
+        saved = JSON.parse(sessionStorage.getItem(KEY) || "null");
+        sessionStorage.removeItem(KEY);
+      } catch (e) {}
+      // 直前の絞り込み操作から来たときだけ復元する（別ページから戻った場合は先頭のまま）
+      if (!saved || Date.now() - saved.at > 10000) return;
+      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+      const restore = () => window.scrollTo(0, saved.y);
+      restore();
+      window.addEventListener("load", restore, { once: true });
+    })();
+  </script>
+
   </body>
 </html>

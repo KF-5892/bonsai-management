@@ -15,6 +15,7 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 
 from apps.common.regions import ClimateAdjust, Region
+from apps.common.themes import DEFAULT_THEME, THEME_CHOICES
 
 
 def _uuid7() -> str:
@@ -103,6 +104,14 @@ class User(AbstractUser):
         choices=ClimateAdjust.choices,
         default=ClimateAdjust.NONE,
         help_text=_("同じ地域でも標高などで時期がずれる場合に選びます。"),
+    )
+
+    # 配色テーマ（設定 > テーマ で選ぶ。定義は apps/common/themes.py）
+    theme = models.CharField(
+        _("テーマ"),
+        max_length=16,
+        choices=THEME_CHOICES,
+        default=DEFAULT_THEME,
     )
 
     # 通知設定（Phase 3 で利用）

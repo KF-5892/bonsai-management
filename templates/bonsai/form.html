@@ -13,7 +13,7 @@
         <p class="mt-1 text-body-medium text-on-surface-variant">品種を選ぶと、その品種の月別の推奨作業が「やること」に自動で並びます。</p>
       {% endif %}
     </header>
-    <form method="post" enctype="multipart/form-data" class="space-y-6 pt-2">
+    <form method="post" enctype="multipart/form-data" data-sending-label="保存中…" class="space-y-6 pt-2">
       {% csrf_token %}
       {% include "_partials/form_fields.html" %}
       <div class="flex gap-2 pt-2">

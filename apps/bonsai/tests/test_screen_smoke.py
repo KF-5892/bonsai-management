@@ -72,6 +72,7 @@ def test_all_get_screens(client, user, bonsai_species):
         reverse("accounts:profile"),
         reverse("accounts:notifications"),
         reverse("accounts:library"),
+        reverse("accounts:theme"),
     ]
     failures = []
     for url in urls:

@@ -3,6 +3,226 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ==========================================================================
+   テーマ（<html data-theme="…"> で切替。一覧は apps/common/themes.py）
+   色は RGB の三つ組で持ち、tailwind.config.js が rgb(var(--c-x) / <alpha>) で参照する。
+   役割の意味は docs/デザインガイド.md「配色」。テーマが変えるのは色・書体・角丸だけで、部品の形や配置は共通。
+   ========================================================================== */
+:root,
+[data-theme="standard"] {
+  --c-background: 255 255 255;
+  --c-on-background: 27 27 27;
+  --c-surface: 255 255 255;
+  --c-surface-container: 243 243 243;
+  --c-surface-container-high: 238 238 238;
+  --c-surface-container-highest: 232 232 232;
+  --c-on-surface: 27 27 27;
+  --c-on-surface-variant: 76 76 76;
+  --c-inverse-surface: 48 48 48;
+  --c-inverse-on-surface: 241 241 241;
+  --c-outline: 119 119 119;
+  --c-outline-variant: 208 208 208;
+  --c-primary: 54 86 60;
+  --c-on-primary: 255 255 255;
+  --c-inverse-primary: 181 205 184;
+  --c-secondary: 94 94 94;
+  --c-secondary-container: 222 222 222;
+  --c-on-secondary-container: 27 27 27;
+  --c-warning: 138 83 0;
+  --c-error: 186 26 26;
+  --c-on-error: 255 255 255;
+  --c-error-container: 255 218 214;
+  --c-on-error-container: 147 0 10;
+  --c-season-flower: 177 75 111;
+  --c-season-fruit: 196 80 27;
+  --c-season-foliage: 168 123 0;
+  --font-display: "Roboto", "Noto Sans JP", sans-serif;
+  --font-body: "Roboto", "Noto Sans JP", sans-serif;
+  --radius-xs: 4px; --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 28px;
+  color-scheme: light;
+}
+
+[data-theme="moss"],
+[data-theme="auto"] {
+  --c-background: 246 250 246;
+  --c-on-background: 24 29 26;
+  --c-surface: 246 250 246;
+  --c-surface-container: 235 239 235;
+  --c-surface-container-high: 229 233 229;
+  --c-surface-container-highest: 223 227 224;
+  --c-on-surface: 24 29 26;
+  --c-on-surface-variant: 64 73 61;
+  --c-inverse-surface: 45 49 47;
+  --c-inverse-on-surface: 238 242 238;
+  --c-outline: 112 122 108;
+  --c-outline-variant: 191 202 186;
+  --c-primary: 13 99 27;
+  --c-on-primary: 255 255 255;
+  --c-inverse-primary: 136 217 130;
+  --c-secondary: 82 99 80;
+  --c-secondary-container: 210 229 205;
+  --c-on-secondary-container: 86 103 84;
+  --c-warning: 138 83 0;
+  --c-error: 186 26 26;
+  --c-on-error: 255 255 255;
+  --c-error-container: 255 218 214;
+  --c-on-error-container: 147 0 10;
+  --c-season-flower: 177 75 111;
+  --c-season-fruit: 196 80 27;
+  --c-season-foliage: 168 123 0;
+  --font-display: "Inter", "Noto Sans JP", sans-serif;
+  --font-body: "Inter", "Noto Sans JP", sans-serif;
+  --radius-xs: 4px; --radius-sm: 12px; --radius-md: 16px; --radius-lg: 16px; --radius-xl: 28px;
+  color-scheme: light;
+}
+
+[data-theme="editorial"] {
+  --c-background: 246 245 240;
+  --c-on-background: 29 28 25;
+  --c-surface: 246 245 240;
+  --c-surface-container: 233 231 223;
+  --c-surface-container-high: 225 223 214;
+  --c-surface-container-highest: 217 214 203;
+  --c-on-surface: 29 28 25;
+  --c-on-surface-variant: 90 89 82;
+  --c-inverse-surface: 43 42 38;
+  --c-inverse-on-surface: 241 239 232;
+  --c-outline: 138 136 127;
+  --c-outline-variant: 217 214 203;
+  --c-primary: 29 28 25;
+  --c-on-primary: 246 245 240;
+  --c-inverse-primary: 205 216 194;
+  --c-secondary: 75 107 58;
+  --c-secondary-container: 231 236 224;
+  --c-on-secondary-container: 47 68 38;
+  --c-warning: 122 63 32;
+  --c-error: 155 47 34;
+  --c-on-error: 255 255 255;
+  --c-error-container: 244 221 216;
+  --c-on-error-container: 107 29 19;
+  --c-season-flower: 177 75 111;
+  --c-season-fruit: 196 80 27;
+  --c-season-foliage: 168 123 0;
+  --font-display: "Shippori Mincho", "Noto Serif JP", serif;
+  --font-body: "Noto Sans JP", sans-serif;
+  --radius-xs: 2px; --radius-sm: 2px; --radius-md: 4px; --radius-lg: 4px; --radius-xl: 6px;
+  color-scheme: light;
+}
+
+[data-theme="night"] {
+  --c-background: 15 21 18;
+  --c-on-background: 236 242 234;
+  --c-surface: 15 21 18;
+  --c-surface-container: 27 36 32;
+  --c-surface-container-high: 34 45 39;
+  --c-surface-container-highest: 42 54 47;
+  --c-on-surface: 236 242 234;
+  --c-on-surface-variant: 157 176 154;
+  --c-inverse-surface: 236 242 234;
+  --c-inverse-on-surface: 15 21 18;
+  --c-outline: 127 143 124;
+  --c-outline-variant: 51 64 47;
+  --c-primary: 163 246 156;
+  --c-on-primary: 15 21 18;
+  --c-inverse-primary: 13 99 27;
+  --c-secondary: 185 204 181;
+  --c-secondary-container: 42 54 47;
+  --c-on-secondary-container: 210 229 205;
+  --c-warning: 246 178 107;
+  --c-error: 255 180 171;
+  --c-on-error: 105 0 5;
+  --c-error-container: 90 26 22;
+  --c-on-error-container: 255 218 214;
+  --c-season-flower: 240 150 180;
+  --c-season-fruit: 255 150 110;
+  --c-season-foliage: 226 186 70;
+  --font-display: "Zen Kaku Gothic New", "Inter Tight", sans-serif;
+  --font-body: "Zen Kaku Gothic New", "Noto Sans JP", sans-serif;
+  --radius-xs: 8px; --radius-sm: 12px; --radius-md: 16px; --radius-lg: 16px; --radius-xl: 24px;
+  color-scheme: dark;
+}
+
+[data-theme="utility"] {
+  --c-background: 255 255 255;
+  --c-on-background: 17 17 17;
+  --c-surface: 255 255 255;
+  --c-surface-container: 242 244 242;
+  --c-surface-container-high: 234 237 234;
+  --c-surface-container-highest: 228 231 228;
+  --c-on-surface: 17 17 17;
+  --c-on-surface-variant: 88 98 118;
+  --c-inverse-surface: 31 41 55;
+  --c-inverse-on-surface: 249 250 251;
+  --c-outline: 132 141 156;
+  --c-outline-variant: 228 231 228;
+  --c-primary: 15 123 63;
+  --c-on-primary: 255 255 255;
+  --c-inverse-primary: 143 211 168;
+  --c-secondary: 71 84 103;
+  --c-secondary-container: 242 244 242;
+  --c-on-secondary-container: 52 64 84;
+  --c-warning: 181 71 8;
+  --c-error: 180 35 24;
+  --c-on-error: 255 255 255;
+  --c-error-container: 254 228 226;
+  --c-on-error-container: 145 32 24;
+  --c-season-flower: 177 75 111;
+  --c-season-fruit: 196 80 27;
+  --c-season-foliage: 168 123 0;
+  --font-display: "Inter", "Noto Sans JP", sans-serif;
+  --font-body: "Inter", "Noto Sans JP", sans-serif;
+  --radius-xs: 4px; --radius-sm: 6px; --radius-md: 8px; --radius-lg: 10px; --radius-xl: 12px;
+  color-scheme: light;
+}
+
+/* 「端末に合わせる」: 端末がダーク配色のときだけナイトガーデンの値に切り替える */
+@media (prefers-color-scheme: dark) {
+  [data-theme="auto"] {
+    --c-background: 15 21 18;
+    --c-on-background: 236 242 234;
+    --c-surface: 15 21 18;
+    --c-surface-container: 27 36 32;
+    --c-surface-container-high: 34 45 39;
+    --c-surface-container-highest: 42 54 47;
+    --c-on-surface: 236 242 234;
+    --c-on-surface-variant: 157 176 154;
+    --c-inverse-surface: 236 242 234;
+    --c-inverse-on-surface: 15 21 18;
+    --c-outline: 127 143 124;
+    --c-outline-variant: 51 64 47;
+    --c-primary: 163 246 156;
+    --c-on-primary: 15 21 18;
+    --c-inverse-primary: 13 99 27;
+    --c-secondary: 185 204 181;
+    --c-secondary-container: 42 54 47;
+    --c-on-secondary-container: 210 229 205;
+    --c-warning: 246 178 107;
+    --c-error: 255 180 171;
+    --c-on-error: 105 0 5;
+    --c-error-container: 90 26 22;
+    --c-on-error-container: 255 218 214;
+    --c-season-flower: 240 150 180;
+    --c-season-fruit: 255 150 110;
+    --c-season-foliage: 226 186 70;
+    --font-display: "Zen Kaku Gothic New", "Inter Tight", sans-serif;
+    --font-body: "Zen Kaku Gothic New", "Noto Sans JP", sans-serif;
+    --radius-xs: 8px; --radius-sm: 12px; --radius-md: 16px; --radius-lg: 16px; --radius-xl: 24px;
+    color-scheme: dark;
+  }
+}
+
+@layer base {
+  h1, h2, h3 {
+    font-family: var(--font-display);
+  }
+  /* @tailwindcss/forms は入力部品の地を白に固定する。テーマの面の色に揃える */
+  [type="text"], [type="email"], [type="password"], [type="search"], [type="number"], [type="url"],
+  [type="date"], [type="time"], [type="datetime-local"], [type="checkbox"], [type="radio"],
+  select, textarea {
+    background-color: rgb(var(--c-surface));
+  }
+}
+
 /* Alpine の初期化が終わるまで x-cloak 付き要素を隠す（閉じた状態のちらつき防止） */
 [x-cloak] {
   display: none !important;
@@ -255,6 +475,9 @@
     --tw-prose-counters: theme("colors.on-surface-variant");
     --tw-prose-quotes: theme("colors.on-surface-variant");
     --tw-prose-quote-borders: theme("colors.outline-variant");
+    --tw-prose-code: theme("colors.on-surface");
+    --tw-prose-th-borders: theme("colors.outline");
+    --tw-prose-td-borders: theme("colors.outline-variant");
     --tw-prose-hr: theme("colors.outline-variant");
   }
   .prose :is(h1, h2) {

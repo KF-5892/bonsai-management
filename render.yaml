@@ -1,57 +1,46 @@
 # Render Blueprint（https://render.com/docs/blueprint-spec）
 # Render ダッシュボードの「New > Blueprint」でこのリポジトリを指定すると、
-# 以下の Web Service が作成される。sync: false の値はダッシュボードで入力する。
+# 以下の Web Service が作成される。sync: false の 5 つだけ、作成画面で入力する。
+# 手順と入力する値は docs/デプロイ手順.md を参照。
 services:
   - type: web
     name: bonsai-management
     runtime: docker
     dockerfilePath: ./Dockerfile
-    region: singapore          # 日本から最寄り
-    plan: starter              # 検証だけなら free（スリープあり）に変更可
+    region: singapore          # 日本から最寄り（東京は無い。作成後は変更できない）
+    plan: free                 # 15 分アクセスが無いとスリープ。常時起動にするなら starter
     healthCheckPath: /healthz/
     autoDeploy: true           # main への push で自動デプロイ
     envVars:
+      # --- 作成画面で入力する値 ---
+      - key: DATABASE_URL             # Supabase > Connect > Session pooler の URI
+        sync: false
+      - key: AWS_S3_ENDPOINT_URL      # Supabase > Storage > S3 の Endpoint
+        sync: false
+      - key: AWS_ACCESS_KEY_ID        # 同じ画面で発行するアクセスキー
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: DJANGO_SUPERUSER_EMAIL   # 管理者にするメールアドレス
+        sync: false
+      # --- 自動で決まる値 ---
+      - key: DJANGO_SUPERUSER_PASSWORD  # 管理者の初期パスワード。Environment 画面で確認できる
+        generateValue: true
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
       - key: DJANGO_SETTINGS_MODULE
         value: config.settings.prod
       - key: DJANGO_DEBUG
         value: "False"
       - key: DJANGO_ENV
         value: production
-      - key: DJANGO_SECRET_KEY
-        generateValue: true
-      - key: DJANGO_ALLOWED_HOSTS     # 例: bonsai.example.com,bonsai-management.onrender.com
-        sync: false
-      - key: CSRF_TRUSTED_ORIGINS     # 例: https://bonsai.example.com,https://bonsai-management.onrender.com
-        sync: false
-      - key: DATABASE_URL             # Supabase > Project Settings > Database（Session pooler の URI）
-        sync: false
       - key: USE_S3_STORAGE
         value: "True"
-      - key: AWS_ACCESS_KEY_ID        # Supabase Storage > S3 Access Keys
-        sync: false
-      - key: AWS_SECRET_ACCESS_KEY
-        sync: false
-      - key: AWS_STORAGE_BUCKET_NAME  # 例: bonsai-media
-        sync: false
-      - key: AWS_S3_ENDPOINT_URL      # 例: https://<project-ref>.supabase.co/storage/v1/s3
-        sync: false
-      - key: AWS_S3_REGION_NAME       # 例: ap-northeast-1
-        sync: false
-      - key: SENTRY_DSN
-        sync: false
-      - key: EMAIL_HOST
-        sync: false
-      - key: EMAIL_PORT
-        value: "587"
-      - key: EMAIL_HOST_USER
-        sync: false
-      - key: EMAIL_HOST_PASSWORD
-        sync: false
-      - key: DEFAULT_FROM_EMAIL
-        sync: false
-      - key: GOOGLE_OAUTH_CLIENT_ID
-        sync: false
-      - key: GOOGLE_OAUTH_CLIENT_SECRET
-        sync: false
-      - key: WEB_CONCURRENCY
-        value: "2"
+      - key: AWS_STORAGE_BUCKET_NAME
+        value: bonsai-media
+      - key: AWS_S3_REGION_NAME       # Supabase プロジェクトのリージョンと一致させる
+        value: ap-southeast-1
+      - key: WEB_CONCURRENCY          # メモリ 512MB のプランでは 1 のままにする
+        value: "1"
+# 独自ドメイン・メール・Sentry・Google ログインの変数は、必要になったときに
+# ダッシュボードの Environment で追加する（Blueprint の同期では消えない）。

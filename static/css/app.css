@@ -4,3 +4,9 @@
 .material-symbols-outlined {
   user-select: none;
 }
+
+/* 送信中のボタン（static/js/submit_feedback.js） */
+form[aria-busy="true"] button[type="submit"] {
+  color: rgb(var(--c-on-surface-variant));
+  cursor: progress;
+}

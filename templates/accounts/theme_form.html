@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}テーマ | 盆栽管理{% endblock %}
+
+{% block extra_head %}
+  {# プレビューで書体も切り替わるよう、この画面だけ全テーマのフォントを読み込む #}
+  {% for item in themes %}{% if item.key != theme.key %}<link href="{{ item.font_url }}" rel="stylesheet">{% endif %}{% endfor %}
+{% endblock %}
+
+{% block content %}
+  <div class="space-y-6">
+    <header>
+      <h1 class="text-title-large text-on-surface">テーマ</h1>
+      <p class="mt-1 text-body-medium text-on-surface-variant">選ぶとその場で見た目が切り替わります。保存すると、ほかの端末でも同じテーマになります。</p>
+    </header>
+
+    {# 選択した瞬間に <html data-theme> を書き換えてプレビューし、保存で確定する #}
+    <form method="post" x-data="{ preview(key) { document.documentElement.dataset.theme = key } }" class="space-y-6">
+      {% csrf_token %}
+      <div class="list list-bleed" role="radiogroup" aria-label="テーマ">
+        {% for item in themes %}
+          <label for="theme_{{ item.key }}" class="list-link cursor-pointer">
+            <input type="radio" name="theme" value="{{ item.key }}" id="theme_{{ item.key }}"
+                   {% if item.key == current.key %}checked{% endif %}
+                   @change="preview('{{ item.key }}')"
+                   class="checkbox h-5 w-5 rounded-full">
+            <span class="min-w-0 flex-1">
+              {{ item.name }}
+              <span class="block text-body-medium text-on-surface-variant">{{ item.description }}</span>
+            </span>
+            {% include "accounts/_theme_swatches.html" with swatches=item.swatches %}
+          </label>
+        {% endfor %}
+      </div>
+      <div class="flex gap-2">
+        <button type="submit" class="btn btn-filled">保存</button>
+        <a href="{% url 'accounts:settings' %}" class="btn btn-text">キャンセル</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

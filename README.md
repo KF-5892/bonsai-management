@@ -27,6 +27,12 @@ uv run python manage.py runserver
 デモデータ入りで全画面を確認したいときは `uv run python tools/export_static_preview.py`
 （SQLite に投入して `docs/preview/` を再生成。ログイン: `demo@example.com` / `demo-preview-pass`）。
 
+## テーマ
+設定 > テーマ で配色を切り替えられる（標準 / モス / 和のエディトリアル / ナイトガーデン / ユーティリティ / 端末に合わせる）。
+テーマは `static/css/src/input.css` の CSS 変数の組で、`tailwind.config.js` の色・フォント・角丸がそれを参照する。
+一覧とフォントの定義は `apps/common/themes.py`。`?theme=<key>` を付けるとそのページだけプレビューできる。
+使い分けの決まりは [デザインガイド](docs/デザインガイド.md) を参照。
+
 ## テスト・Lint
 
 ```bash
