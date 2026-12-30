@@ -108,3 +108,33 @@ print(json.dumps([default_storage.url("a/b.jpg"), uploads]))
     assert upload_url == "https://ref.supabase.co/storage/v1/s3/bonsai-media/a/b.jpg"
     assert "aws-chunked" not in headers.get("content-encoding", "")
     assert "x-amz-trailer" not in headers
+    assert "private, max-age=3600" in headers["cache-control"]
+
+
+def test_photo_url_is_reused_until_the_photo_is_deleted():
+    """URL が毎回変わるとブラウザのキャッシュが効かない。削除後は同じ名前でも別の URL にする。"""
+    first, second, other, after_delete = prod_values(
+        """
+import datetime
+from unittest import mock
+from botocore.awsrequest import AWSResponse
+from django.core.files.storage import default_storage
+
+raw = type("Raw", (), {"stream": lambda self, **kw: iter([b""]), "read": lambda self, *a: b""})()
+default_storage.connection.meta.client.meta.events.register(
+    "before-send.s3", lambda request, **kw: AWSResponse(request.url, 204, {}, raw)
+)
+
+def url_at(name, minute):
+    now = datetime.datetime(2026, 1, 1, 0, minute)
+    with mock.patch("botocore.auth.get_current_datetime", return_value=now):
+        return default_storage.url(name)
+
+urls = [url_at("a.jpg", 0), url_at("a.jpg", 1), url_at("b.jpg", 1)]
+default_storage.delete("a.jpg")
+print(json.dumps([*urls, url_at("a.jpg", 2)]))
+"""
+    )
+    assert first == second
+    assert "/b.jpg?" in other
+    assert after_delete != first
