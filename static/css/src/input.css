@@ -7,3 +7,327 @@
 [x-cloak] {
   display: none !important;
 }
+
+/*
+ * Material Design 3 の部品。寸法は M3 の仕様値（ボタン 40dp、チップ 32dp、タブ 48dp など）。
+ * 画面側はこの部品名と tailwind.config.js のトークンだけを使う。
+ * グラデーション・すりガラス・独自の角丸や影は足さない。
+ */
+@layer components {
+  /* ----- 状態レイヤー（hover 8% / pressed 10%）とフォーカスリング ----- */
+  .btn,
+  .icon-btn,
+  .fab,
+  .chip,
+  .segmented > a,
+  .tab,
+  .list-link,
+  .card-link {
+    @apply transition-colors;
+    -webkit-tap-highlight-color: transparent;
+  }
+  @media (hover: hover) {
+    .btn:hover,
+    .icon-btn:hover,
+    .fab:hover,
+    .chip:hover,
+    .segmented > a:hover,
+    .tab:hover,
+    .list-link:hover,
+    .card-link:hover {
+      background-image: linear-gradient(color-mix(in srgb, currentColor 8%, transparent) 0 0);
+    }
+  }
+  .btn:active,
+  .icon-btn:active,
+  .fab:active,
+  .chip:active,
+  .segmented > a:active,
+  .tab:active,
+  .list-link:active,
+  .card-link:active {
+    background-image: linear-gradient(color-mix(in srgb, currentColor 10%, transparent) 0 0);
+  }
+  a:focus-visible,
+  button:focus-visible,
+  summary:focus-visible {
+    @apply outline outline-[3px] outline-offset-2 outline-secondary;
+  }
+  .segmented > a:focus-visible,
+  .tab:focus-visible,
+  .list-link:focus-visible {
+    @apply -outline-offset-[3px];
+  }
+
+  /* ----- ボタン ----- */
+  .btn {
+    @apply inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 text-label-large;
+  }
+  .btn > .material-symbols-outlined {
+    @apply -ml-2 text-[18px];
+  }
+  .btn > .icon-end {
+    @apply -mr-2 ml-0;
+  }
+  .btn:disabled {
+    @apply pointer-events-none bg-on-surface/10 text-on-surface/40;
+  }
+  .btn-filled {
+    @apply bg-primary text-on-primary;
+  }
+  .btn-outlined {
+    @apply border border-outline text-primary;
+  }
+  .btn-text {
+    @apply px-3 text-primary;
+  }
+  .btn-text > .material-symbols-outlined {
+    @apply -ml-0.5;
+  }
+  .btn-text > .icon-end {
+    @apply -mr-0.5 ml-0;
+  }
+  .btn-danger {
+    @apply bg-error text-on-error;
+  }
+  .btn-text-danger {
+    @apply px-3 text-error;
+  }
+  .icon-btn {
+    @apply inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-on-surface-variant;
+  }
+  .fab {
+    @apply fixed bottom-24 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-lg bg-primary text-on-primary shadow-elevation-3 lg:bottom-6 lg:right-6;
+  }
+  .link {
+    @apply font-medium text-primary underline-offset-2 hover:underline;
+  }
+
+  /* ----- チップ（グレーの塗り secondary-container は「選択中」専用。選択中は aria-current / aria-checked / 直前の :checked で判定し、チェックを付ける） ----- */
+  .chip {
+    @apply inline-flex h-8 flex-none cursor-pointer items-center gap-2 whitespace-nowrap rounded-sm border border-outline-variant px-4 text-label-large text-on-surface-variant;
+  }
+  .chip > .material-symbols-outlined {
+    @apply -ml-2 text-[18px] text-primary;
+  }
+  .chip[aria-current="true"],
+  .chip[aria-checked="true"],
+  :checked + .chip {
+    @apply border-transparent bg-secondary-container pl-2 text-on-secondary-container;
+  }
+  .chip[aria-current="true"]::before,
+  .chip[aria-checked="true"]::before,
+  :checked + .chip::before,
+  .segmented > a[aria-current="true"]::before {
+    content: "check";
+    font: normal 400 18px / 1 "Material Symbols Outlined";
+    font-feature-settings: "liga";
+  }
+  .chip[aria-current="true"] > .material-symbols-outlined {
+    @apply hidden;
+  }
+  :focus-visible + .chip {
+    @apply outline outline-[3px] outline-offset-2 outline-secondary;
+  }
+  .chip-row {
+    @apply -mx-4 flex gap-2 overflow-x-auto px-4 py-1 scrollbar-hide;
+  }
+  /* 状態などの短い注記。押せないので、チップより小さく枠も付けない */
+  .badge {
+    @apply inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-xs bg-surface-container-highest px-1.5 py-0.5 text-label-medium text-on-surface-variant;
+  }
+  /* 対応が必要な状態だけ色を付ける。淡い色で塗らず、点と文字で示す */
+  .badge-warning,
+  .badge-error {
+    @apply gap-1.5 bg-transparent px-0;
+  }
+  .badge-warning::before,
+  .badge-error::before {
+    content: "";
+    @apply h-2 w-2 rounded-full bg-current;
+  }
+  .badge-warning {
+    @apply text-warning;
+  }
+  .badge-error {
+    @apply text-error;
+  }
+
+  /* ----- セグメントボタン（表示方法の切替） ----- */
+  .segmented {
+    @apply flex h-10 divide-x divide-outline overflow-hidden rounded-full border border-outline;
+  }
+  .segmented > a {
+    @apply flex flex-1 items-center justify-center gap-2 px-3 text-label-large text-on-surface;
+  }
+  .segmented > a[aria-current="true"] {
+    @apply bg-secondary-container text-on-secondary-container;
+  }
+
+  /* ----- タブ（ラベル幅の 3dp インジケーター） ----- */
+  .tabs {
+    @apply relative -mx-4 flex overflow-x-auto border-b border-outline-variant scrollbar-hide;
+  }
+  .tab {
+    @apply flex h-12 flex-none justify-center whitespace-nowrap px-4 text-title-small text-on-surface-variant;
+  }
+  .tab > span {
+    @apply relative flex items-center;
+  }
+  .tab[aria-current] {
+    @apply text-primary;
+  }
+  .tab[aria-current] > span::after {
+    content: "";
+    @apply absolute inset-x-0 bottom-0 h-[3px] rounded-t-[3px] bg-primary;
+  }
+
+  /* ----- カード（アウトライン）とリスト ----- */
+  .card {
+    @apply rounded-md border border-outline-variant bg-surface;
+  }
+  .card-link {
+    @apply block text-on-surface;
+  }
+  .list {
+    @apply divide-y divide-outline-variant;
+  }
+  /* 画面幅いっぱいのリスト。カードの中に入れるときは .list だけを使う */
+  .list-bleed {
+    @apply -mx-4 border-y border-outline-variant;
+  }
+  .list-row,
+  .list-link {
+    @apply flex min-h-14 items-center gap-4 px-4 py-2 text-body-large text-on-surface;
+  }
+  .empty {
+    @apply py-8 text-center text-body-medium text-on-surface-variant;
+  }
+
+  /* ----- 入力欄（アウトライン。ラベルは枠線の上に置く） ----- */
+  .field {
+    @apply relative block;
+  }
+  .field-label {
+    @apply absolute -top-2 left-3 z-10 max-w-[calc(100%-1.5rem)] truncate bg-surface px-1 text-body-small text-on-surface-variant;
+  }
+  .field:focus-within > .field-label {
+    @apply text-primary;
+  }
+  .text-field {
+    @apply block h-14 w-full min-w-0 rounded-xs border border-outline bg-transparent px-4 text-body-large text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary;
+  }
+  select.text-field {
+    @apply truncate pr-10;
+  }
+  textarea.text-field {
+    @apply h-auto min-h-28 py-4;
+  }
+  .text-field[aria-invalid="true"] {
+    @apply border-error focus:border-error focus:ring-error;
+  }
+  .field-support {
+    @apply mt-1 px-4 text-body-small text-on-surface-variant;
+  }
+  .field-error {
+    @apply mt-1 px-4 text-body-small text-error;
+  }
+  .checkbox {
+    @apply h-[18px] w-[18px] shrink-0 cursor-pointer rounded-[2px] border-2 border-on-surface-variant bg-transparent text-primary focus:ring-2 focus:ring-secondary focus:ring-offset-2 focus:ring-offset-surface;
+  }
+  .check-row {
+    @apply flex min-h-12 cursor-pointer items-center gap-4 text-body-large text-on-surface;
+  }
+  .search-bar {
+    @apply relative flex h-14 items-center rounded-full bg-surface-container-high pl-4 text-on-surface-variant focus-within:outline focus-within:outline-[3px] focus-within:outline-secondary;
+  }
+  .search-bar > input {
+    @apply h-full min-w-0 flex-1 border-none bg-transparent px-4 text-body-large text-on-surface placeholder:text-on-surface-variant focus:ring-0;
+  }
+
+  /* ----- 記事本文（typography プラグインの色と見出しをトークンに揃える） ----- */
+  .prose {
+    --tw-prose-body: theme("colors.on-surface");
+    --tw-prose-headings: theme("colors.on-surface");
+    --tw-prose-bold: theme("colors.on-surface");
+    --tw-prose-links: theme("colors.primary");
+    --tw-prose-bullets: theme("colors.on-surface-variant");
+    --tw-prose-counters: theme("colors.on-surface-variant");
+    --tw-prose-quotes: theme("colors.on-surface-variant");
+    --tw-prose-quote-borders: theme("colors.outline-variant");
+    --tw-prose-hr: theme("colors.outline-variant");
+  }
+  .prose :is(h1, h2) {
+    @apply text-title-large;
+  }
+  .prose :is(h3, h4) {
+    @apply text-title-medium;
+  }
+
+  /* ----- 進捗バー ----- */
+  .progress {
+    @apply h-1 w-full overflow-hidden rounded-full bg-secondary-container;
+  }
+  .progress > div {
+    @apply h-full rounded-full bg-primary;
+  }
+
+  /* ----- 上部アプリバー / ナビゲーション（スマホは下部バー、広い画面は左のレール） ----- */
+  .top-app-bar {
+    @apply fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between bg-surface pl-4 pr-1 transition-colors;
+  }
+  .sticky-tabs {
+    @apply sticky top-16 z-30 bg-surface transition-colors;
+  }
+  /* スクロール中は、下にもぐる内容と見分けられるよう面の色を 1 段上げる（base.html で付け外し） */
+  .scrolled .top-app-bar,
+  .scrolled .sticky-tabs {
+    @apply bg-surface-container;
+  }
+  .nav-bar {
+    @apply fixed inset-x-0 bottom-0 z-50 flex bg-surface-container lg:inset-x-auto lg:bottom-0 lg:left-0 lg:top-16 lg:w-20 lg:flex-col lg:gap-3 lg:bg-surface lg:pt-4;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .nav-item {
+    @apply flex h-20 flex-1 flex-col items-center justify-center gap-1 text-label-medium text-on-surface-variant lg:h-14 lg:flex-none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .nav-item > .material-symbols-outlined {
+    @apply flex h-8 w-16 items-center justify-center rounded-full text-2xl transition-colors lg:w-14;
+  }
+  .nav-item:hover > .material-symbols-outlined {
+    @apply bg-on-surface/10;
+  }
+  .nav-item[aria-current] {
+    @apply text-on-surface;
+  }
+  .nav-item[aria-current] > .material-symbols-outlined {
+    @apply bg-secondary-container text-primary;
+    font-variation-settings: "FILL" 1;
+  }
+
+  /* ----- スナックバー（FAB がある画面では重ならない幅にする） ----- */
+  .snackbar-host {
+    @apply pointer-events-none fixed inset-x-4 bottom-24 z-40 mx-auto flex max-w-xl flex-col gap-2 lg:bottom-6;
+  }
+  body:has(.fab) .snackbar-host {
+    @apply right-[5.5rem] lg:right-4;
+  }
+  .snackbar {
+    @apply pointer-events-auto flex min-h-12 items-center gap-2 rounded-xs bg-inverse-surface py-1 pl-4 pr-1 text-body-medium text-inverse-on-surface shadow-elevation-3;
+  }
+  .snackbar a {
+    @apply font-medium text-inverse-primary;
+  }
+}
+
+/* 横スクロールのチップ列・タブでスクロールバーを隠す */
+@layer utilities {
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}

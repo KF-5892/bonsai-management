@@ -86,6 +86,29 @@ class Todo:
     def is_done(self) -> bool:
         return _is_done(self)
 
+    @property
+    def status(self) -> str:
+        """作業ステータス（``pending`` / ``in_progress`` / ``done``）。記録が無ければ未対応。"""
+        value = self.completion.get("status") if self.completion else None
+        return value if value in CompletionStatus.values else CompletionStatus.PENDING.value
+
+    @property
+    def status_label(self) -> str:
+        return str(CompletionStatus(self.status).label)
+
+    @property
+    def completion_month(self) -> date | None:
+        """完了状態を記録する月（その ToDo が属する月の 1 日）。"""
+        if self.period_start is None:
+            return None
+        return date(self.period_start.year, self.period_start.month, 1)
+
+    @property
+    def key(self) -> str:
+        """フォームで ToDo を選ぶためのキー（``種別|参照キー|YYYY-MM``）。"""
+        month = self.completion_month
+        return f"{self.source_type}|{self.source_ref}|{month:%Y-%m}" if month else ""
+
 
 class TodoGroupMode:
     """やること一覧のまとめ方。"""
@@ -205,6 +228,18 @@ def _is_done(todo: Todo) -> bool:
 SPECIES_TASK_REF_PREFIX = "species_task:"
 
 
+# 並び順: 着手済み（処理中）→ 未対応 → 完了
+_STATUS_ORDER = {
+    CompletionStatus.IN_PROGRESS.value: 0,
+    CompletionStatus.PENDING.value: 1,
+    CompletionStatus.DONE.value: 2,
+}
+
+
+def _status_rank(todo: Todo) -> int:
+    return _STATUS_ORDER[todo.status]
+
+
 def _species_task_ref(species_id: str, month: int, index: int, plant_id: str) -> str:
     """品種マスタ由来の ToDo の参照キー。
 
@@ -262,7 +297,7 @@ def compose_monthly_todos(user: AbstractBaseUser, year_month: date) -> list[Todo
     :param year_month: 対象月の 1 日 (例 ``date(2026, 4, 1)``)。caller 側で必ず
         日付を 1 日に正規化して渡す前提だが、本関数内でも防御的に当月の 1 日へ
         丸める。
-    :return: ``Todo`` のリスト（未完了 → 完了 の順、関連盆栽名・作業種別で副ソート）。
+    :return: ``Todo`` のリスト（処理中 → 未対応 → 完了 の順、関連盆栽名・作業種別で副ソート）。
     """
 
     # 日付が 1 日でなくても当月の 1 日に揃えて以降の処理を一貫させる
@@ -393,11 +428,11 @@ def compose_monthly_todos(user: AbstractBaseUser, year_month: date) -> list[Todo
                 todo.completion = _completion_to_dict(c)
 
     # ------------------------------------------------------------------
-    # ソート: 未完了 → 完了、関連盆栽名、作業種別
+    # ソート: 処理中 → 未対応 → 完了、関連盆栽名、作業種別
     # ------------------------------------------------------------------
     todos.sort(
         key=lambda t: (
-            _is_done(t),
+            _status_rank(t),
             (t.bonsai_name or ""),
             t.task_type,
             t.title,
@@ -423,25 +458,13 @@ def get_todo_completion_status(
     ).first()
 
 
-def mark_todo_done(
+def _resolve_completion_target(
     user: AbstractBaseUser,
     source_type: str,
     source_ref: str,
-    year_month: date,
-    *,
-    log: CareLog | None = None,
-    bonsai: BonsaiPlant | None = None,
-    status: str = CompletionStatus.DONE,
-) -> CareScheduleCompletion:
-    """ToDo を「完了（または skipped/pending）」としてマークする。
-
-    :param log: ケアログから完了マークを行う場合の参照ログ
-    :param bonsai: 対象盆栽。省略しても species_task / schedule は参照キーから補う
-    :param status: ``done`` / ``skipped`` / ``pending``
-    """
-
-    month_start = date(year_month.year, year_month.month, 1)
-
+    bonsai: BonsaiPlant | None,
+) -> tuple[str, BonsaiPlant | None]:
+    """完了レコードの参照キーと対象盆栽を確定する。"""
     # bonsai が未指定で source_type=schedule のときは、schedule.bonsai を埋める
     if bonsai is None and source_type == CompletionSourceType.SCHEDULE:
         # source_ref は "schedule:{schedule_id}" 形式
@@ -467,6 +490,30 @@ def mark_todo_done(
                 source_ref = f"{source_ref}:{bonsai.id}"
         elif bonsai is None:
             bonsai = BonsaiPlant.objects.filter(id=plant_id, user=user).first()
+    return source_ref, bonsai
+
+
+def mark_todo_done(
+    user: AbstractBaseUser,
+    source_type: str,
+    source_ref: str,
+    year_month: date,
+    *,
+    log: CareLog | None = None,
+    bonsai: BonsaiPlant | None = None,
+    status: str = CompletionStatus.DONE,
+) -> CareScheduleCompletion:
+    """ToDo を「完了」（または指定したステータス）としてマークする。
+
+    作業ログの保存時に呼ぶ。ログを伴わないステータス変更は ``set_todo_status`` を使う。
+
+    :param log: ケアログから完了マークを行う場合の参照ログ
+    :param bonsai: 対象盆栽。省略しても species_task / schedule は参照キーから補う
+    :param status: ``pending`` / ``in_progress`` / ``done``
+    """
+
+    month_start = date(year_month.year, year_month.month, 1)
+    source_ref, bonsai = _resolve_completion_target(user, source_type, source_ref, bonsai)
 
     defaults: dict[str, Any] = {
         "status": status,
@@ -481,6 +528,39 @@ def mark_todo_done(
         year_month=month_start,
         defaults=defaults,
     )
+    return completion
+
+
+def set_todo_status(
+    user: AbstractBaseUser,
+    source_type: str,
+    source_ref: str,
+    year_month: date,
+    status: str,
+    *,
+    bonsai: BonsaiPlant | None = None,
+) -> CareScheduleCompletion:
+    """ToDo の作業ステータス（未対応 / 処理中 / 完了）だけを変える。
+
+    作業ログとの紐づけは変えない（完了を未対応へ戻しても、記録したログは残る）。
+    """
+    if status not in CompletionStatus.values:
+        raise ValueError(f"unknown status: {status}")
+
+    month_start = date(year_month.year, year_month.month, 1)
+    source_ref, bonsai = _resolve_completion_target(user, source_type, source_ref, bonsai)
+
+    defaults: dict[str, Any] = {"status": status, "completed_at": timezone.now()}
+    completion, _created = CareScheduleCompletion.objects.update_or_create(
+        user=user,
+        source_type=source_type,
+        source_ref=source_ref,
+        year_month=month_start,
+        defaults=defaults,
+    )
+    if bonsai is not None and completion.bonsai_id is None:
+        completion.bonsai = bonsai
+        completion.save(update_fields=["bonsai"])
     return completion
 
 
@@ -575,7 +655,7 @@ def group_todos(todos: list[Todo], mode: str = TodoGroupMode.DEFAULT) -> list[To
     - 作業ごと: ``TaskType`` の定義順（未定義の種別は末尾）。同じ表示名になる
       種別は 1 グループにまとめる。グループ内は盆栽名の順で「全体」が末尾。
 
-    どちらもグループ内は未完了を先に並べる。
+    どちらもグループ内は 処理中 → 未対応 → 完了 の順に並べる。
     """
     type_order = {str(TaskType(value).label): index for index, value in enumerate(TaskType.values)}
     groups: dict[str, TodoGroup] = {}
@@ -590,7 +670,7 @@ def group_todos(todos: list[Todo], mode: str = TodoGroupMode.DEFAULT) -> list[To
         for group in groups.values():
             group.todos.sort(
                 key=lambda t: (
-                    _is_done(t),
+                    _status_rank(t),
                     t.bonsai_id is None,
                     t.bonsai_name or "",
                     t.period_start or date.max,
@@ -616,7 +696,7 @@ def group_todos(todos: list[Todo], mode: str = TodoGroupMode.DEFAULT) -> list[To
     for group in groups.values():
         group.todos.sort(
             key=lambda t: (
-                _is_done(t),
+                _status_rank(t),
                 t.period_start or date.max,
                 type_order.get(t.task_type_label, len(type_order)),
                 t.title,
@@ -663,7 +743,7 @@ def compose_todos_for_range(
     filtered = [todo for todo in todos if overlaps(todo)]
     filtered.sort(
         key=lambda t: (
-            _is_done(t),
+            _status_rank(t),
             t.period_start or date.max,
             (t.bonsai_name or ""),
             t.task_type,

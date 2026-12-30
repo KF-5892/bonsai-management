@@ -1,48 +1,21 @@
-{# 上部固定ヘッダー（Stitch _2 TopAppBar 準拠: グラスモーフィズム + アバター + 通知） #}
-<header class="fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between bg-[#f6faf6]/80 px-4 backdrop-blur-md">
-  <div class="flex items-center gap-3">
-    {% if user.is_authenticated %}
-      <a
-        href="{% url 'accounts:settings' %}"
-        class="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-secondary-fixed text-base font-bold text-on-secondary-fixed"
-        aria-label="アカウント"
-      >
-        {{ user.email|slice:":1"|upper }}
-      </a>
-    {% endif %}
-    <a href="{% url 'bonsai:home' %}" class="font-['Inter'] text-xl font-bold text-green-900">盆栽管理</a>
-  </div>
+{# 上部アプリバー（M3 small top app bar） #}
+<header class="top-app-bar">
+  <a href="{% url 'bonsai:home' %}" class="text-title-large text-on-surface">盆栽管理</a>
 
-  <div class="flex items-center gap-1">
+  <div class="flex items-center">
     {% if user.is_authenticated %}
-      <a
-        href="{% url 'search' %}"
-        class="rounded-full p-2 transition-colors duration-200 hover:bg-green-50"
-        aria-label="検索"
-      >
-        <span class="material-symbols-outlined text-green-800">search</span>
+      <a href="{% url 'search' %}" class="icon-btn" aria-label="検索">
+        <span class="material-symbols-outlined" aria-hidden="true">search</span>
       </a>
-    {% endif %}
-
-    {% if user.is_authenticated %}
       {# 通知の配信は Phase 3。押しても何も起きないボタンにはせず、通知設定へ案内する #}
-      <a
-        href="{% url 'accounts:notifications' %}"
-        class="rounded-full p-2 transition-colors duration-200 hover:bg-green-50"
-        aria-label="通知設定"
-        title="通知設定"
-      >
-        <span class="material-symbols-outlined text-green-800">notifications</span>
+      <a href="{% url 'accounts:notifications' %}" class="icon-btn" aria-label="通知設定" title="通知設定">
+        <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
       </a>
-    {% endif %}
-
-    {% if not user.is_authenticated %}
-      <a
-        href="{% url 'account_login' %}"
-        class="rounded-full px-4 py-1.5 text-sm font-bold text-primary hover:bg-green-50"
-      >
-        ログイン
+      <a href="{% url 'accounts:settings' %}" class="icon-btn" aria-label="アカウント">
+        <span class="flex h-8 w-8 items-center justify-center rounded-full bg-surface-container-highest text-label-large text-on-surface">{{ user.email|slice:":1"|upper }}</span>
       </a>
+    {% else %}
+      <a href="{% url 'account_login' %}" class="btn btn-text">ログイン</a>
     {% endif %}
   </div>
 </header>

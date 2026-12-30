@@ -1,6 +1,6 @@
 /** @type {import('tailwindcss').Config} */
-// Stitch モックのデザインシステム（Material Design 3 トークン）。
-// base.html のインライン設定から移植した単一の定義元。変更後は `npm run build` で再生成する。
+// Material Design 3 のデザイントークン（色・文字・角丸・影）の単一の定義元。
+// ボタンやチップなどの部品は static/css/src/input.css にある。変更後は `npm run build` で再生成する。
 module.exports = {
   content: [
     "./templates/**/*.html",
@@ -10,62 +10,62 @@ module.exports = {
   ],
   theme: {
     extend: {
+      // 色の役割。名前は M3 のまま、配色は次のルールで決める（docs/デザインガイド.md「配色」）
+      //   1. 地・面・選択中は無彩色。色みを足さない
+      //   2. 緑（千歳緑）は primary の 1 色だけ。押せるものと現在地に使い、面や装飾には使わない
+      //   3. ほかの色は、状態（要注意・エラー）と季節（花・実・紅葉）を伝えるときだけ使う
       colors: {
-        "background": "#f6faf6",
-        "on-background": "#181d1a",
-        "surface": "#f6faf6",
-        "surface-bright": "#f6faf6",
-        "surface-dim": "#d7dbd7",
-        "surface-tint": "#1b6d24",
-        "surface-variant": "#dfe3e0",
-        "surface-container-lowest": "#ffffff",
-        "surface-container-low": "#f1f5f1",
-        "surface-container": "#ebefeb",
-        "surface-container-high": "#e5e9e5",
-        "surface-container-highest": "#dfe3e0",
-        "on-surface": "#181d1a",
-        "on-surface-variant": "#40493d",
-        "inverse-surface": "#2d312f",
-        "inverse-on-surface": "#eef2ee",
-        "primary": "#0d631b",
+        "background": "#ffffff",
+        "on-background": "#1b1b1b",
+        "surface": "#ffffff",
+        "surface-container": "#f3f3f3",
+        "surface-container-high": "#eeeeee",
+        "surface-container-highest": "#e8e8e8",
+        "on-surface": "#1b1b1b",
+        "on-surface-variant": "#4c4c4c",
+        "inverse-surface": "#303030",
+        "inverse-on-surface": "#f1f1f1",
+        "outline": "#777777",
+        "outline-variant": "#d0d0d0",
+        "primary": "#36563c",
         "on-primary": "#ffffff",
-        "primary-container": "#2e7d32",
-        "on-primary-container": "#cbffc2",
-        "primary-fixed": "#a3f69c",
-        "primary-fixed-dim": "#88d982",
-        "on-primary-fixed": "#002204",
-        "on-primary-fixed-variant": "#005312",
-        "inverse-primary": "#88d982",
-        "secondary": "#526350",
-        "on-secondary": "#ffffff",
-        "secondary-container": "#d2e5cd",
-        "on-secondary-container": "#566754",
-        "secondary-fixed": "#d5e8d0",
-        "secondary-fixed-dim": "#b9ccb5",
-        "on-secondary-fixed": "#101f10",
-        "on-secondary-fixed-variant": "#3b4b39",
-        "tertiary": "#923357",
-        "on-tertiary": "#ffffff",
-        "tertiary-container": "#b14b6f",
-        "on-tertiary-container": "#ffedf0",
-        "tertiary-fixed": "#ffd9e2",
-        "tertiary-fixed-dim": "#ffb1c7",
-        "on-tertiary-fixed": "#3f001c",
-        "on-tertiary-fixed-variant": "#7f2448",
+        "inverse-primary": "#b5cdb8",
+        "secondary": "#5e5e5e",
+        "secondary-container": "#dedede",
+        "on-secondary-container": "#1b1b1b",
+        "warning": "#8a5300",
         "error": "#ba1a1a",
         "on-error": "#ffffff",
         "error-container": "#ffdad6",
         "on-error-container": "#93000a",
-        "outline": "#707a6c",
-        "outline-variant": "#bfcaba"
+        "season-flower": "#b14b6f",
+        "season-fruit": "#c4501b",
+        "season-foliage": "#a87b00"
       },
       fontFamily: {
-        "headline": ["Inter", "Noto Sans JP", "sans-serif"],
-        "body": ["Inter", "Noto Sans JP", "sans-serif"],
-        "label": ["Inter", "Noto Sans JP", "sans-serif"]
+        "body": ["Roboto", "Noto Sans JP", "sans-serif"]
       },
-      borderRadius: { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" }
-    }
+      // 文字の役割（M3 type scale）。和文が中心なので字間は既定のまま
+      fontSize: {
+        "headline-small": ["1.5rem", { lineHeight: "2rem", fontWeight: "400" }],
+        "title-large": ["1.375rem", { lineHeight: "1.75rem", fontWeight: "400" }],
+        "title-medium": ["1rem", { lineHeight: "1.5rem", fontWeight: "500" }],
+        "title-small": ["0.875rem", { lineHeight: "1.25rem", fontWeight: "500" }],
+        "body-large": ["1rem", { lineHeight: "1.5rem", fontWeight: "400" }],
+        "body-medium": ["0.875rem", { lineHeight: "1.25rem", fontWeight: "400" }],
+        "body-small": ["0.75rem", { lineHeight: "1rem", fontWeight: "400" }],
+        "label-large": ["0.875rem", { lineHeight: "1.25rem", fontWeight: "500" }],
+        "label-medium": ["0.75rem", { lineHeight: "1rem", fontWeight: "500" }],
+        "label-small": ["0.6875rem", { lineHeight: "1rem", fontWeight: "500" }]
+      },
+      // 影は浮いている要素（FAB・スナックバーなど）だけに使う（M3 elevation）
+      boxShadow: {
+        "elevation-2": "0 1px 2px rgb(0 0 0 / .3), 0 2px 6px 2px rgb(0 0 0 / .15)",
+        "elevation-3": "0 1px 3px rgb(0 0 0 / .3), 0 4px 8px 3px rgb(0 0 0 / .15)"
+      }
+    },
+    // 角丸は M3 shape scale に限定する（入力欄 xs / チップ sm / カード md / FAB lg / ダイアログ xl）
+    borderRadius: { "none": "0", "xs": "4px", "sm": "8px", "md": "12px", "lg": "16px", "xl": "28px", "full": "9999px" }
   },
   plugins: [
     require("@tailwindcss/forms"),

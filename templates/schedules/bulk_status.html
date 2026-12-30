@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}ステータスをまとめて変更 | 盆栽管理{% endblock %}
+
+{% block content %}
+  <div class="space-y-4">
+    <header>
+      <div class="-ml-3 flex items-center">
+        <a href="{{ next_url }}" class="icon-btn" aria-label="戻る"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span></a>
+        <h1 class="text-title-large text-on-surface">ステータスをまとめて変更</h1>
+      </div>
+      <p class="text-body-medium text-on-surface-variant">
+        {% if range_start %}{{ range_start|date:"Y年n月j日" }}〜{{ range_end|date:"n月j日" }}{% else %}{{ year_month|date:"Y年n月" }}{% endif %}のやること{% if filter_active %}（絞り込み中）{% endif %}・{{ todos|length }}件
+      </p>
+    </header>
+
+    {# 表示するステータス（複数選択）。完了したものを戻したいときは「完了」も表示する #}
+    {% include "schedules/_todo_status_chips.html" with bulk_status_url="" %}
+
+    {% if todos %}
+      {# チェックの数を数え、見出しのチェックですべて選択 / 解除する（JS が無くても 1 件ずつ選べば送信できる） #}
+      <form method="post" action="{% url 'schedules:todo_bulk_status' %}" class="space-y-4"
+            x-data="{
+              count: 0,
+              boxes(scope) { return Array.from(scope.querySelectorAll('input[name=todo]')) },
+              update() { this.count = this.boxes(this.$root).filter((box) => box.checked).length },
+              setAll(scope, on) { this.boxes(scope).forEach((box) => { box.checked = on }); this.update() },
+            }"
+            x-init="update()" @change="update()">
+        {% csrf_token %}
+        {% if range_start %}
+          <input type="hidden" name="from" value="{{ range_start|date:'Y-m-d' }}">
+          <input type="hidden" name="to" value="{{ range_end|date:'Y-m-d' }}">
+        {% else %}
+          <input type="hidden" name="year" value="{{ year_month|date:'Y' }}">
+          <input type="hidden" name="month" value="{{ year_month|date:'n' }}">
+        {% endif %}
+        <input type="hidden" name="next" value="{{ next_url }}">
+        <input type="hidden" name="self" value="{{ self_url }}">
+
+        {# 表形式（盆栽名 / 作業名・時期 / 作業概要 / ステータス）。狭い画面では横にスクロールし、ステータス列は右端に固定する #}
+        <div class="card overflow-x-auto">
+          <table class="w-full min-w-[32rem] border-collapse text-left text-body-medium">
+            <caption class="sr-only">ステータスを変更するやること</caption>
+            <thead class="border-b border-outline-variant text-label-large text-on-surface-variant">
+              <tr>
+                <th scope="col" class="w-10 py-3 pl-4 pr-2">
+                  <input type="checkbox" aria-label="すべて選択" x-cloak
+                         @change.stop="setAll($root, $el.checked)"
+                         :checked="count > 0 && count === boxes($root).length"
+                         :indeterminate="count > 0 && count < boxes($root).length"
+                         class="checkbox">
+                </th>
+                <th scope="col" class="whitespace-nowrap px-2 py-3">盆栽名</th>
+                <th scope="col" class="whitespace-nowrap px-2 py-3">作業名</th>
+                <th scope="col" class="px-2 py-3">作業概要</th>
+                <th scope="col" class="sticky right-0 whitespace-nowrap bg-surface py-3 pl-2 pr-4">ステータス</th>
+              </tr>
+            </thead>
+            <tbody class="list">
+              {% for todo in todos %}
+                <tr class="align-top">
+                  <td class="py-3 pl-4 pr-2">
+                    <input type="checkbox" name="todo" value="{{ todo.key }}" id="todo-{{ forloop.counter }}"
+                           aria-label="{{ todo.bonsai_name|default:'全体' }}の{{ todo.task_type_label }}を選択"
+                           class="checkbox">
+                  </td>
+                  <th scope="row" class="px-2 py-3 font-medium text-on-surface">
+                    <label for="todo-{{ forloop.counter }}" class="block cursor-pointer whitespace-nowrap">
+                      {{ todo.bonsai_name|default:"全体" }}
+                      {% if todo.species_name %}
+                        <span class="block text-body-small text-on-surface-variant">{{ todo.species_name }}</span>
+                      {% endif %}
+                    </label>
+                  </th>
+                  <td class="whitespace-nowrap px-2 py-3 font-medium text-on-surface">
+                    {{ todo.task_type_label }}
+                    {% if todo.period %}
+                      <span class="block text-body-small text-on-surface-variant">{{ todo.period }}</span>
+                    {% endif %}
+                  </td>
+                  <td class="px-2 py-3 text-on-surface-variant">{{ todo.description|default:todo.title }}</td>
+                  <td class="sticky right-0 bg-surface py-3 pl-2 pr-4">
+                    <span class="badge {% if todo.status == 'in_progress' %}badge-warning{% endif %}">{{ todo.status_label }}</span>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        {# 変更後のステータスと確定。一覧が長くても押せるよう、ボトムナビの上に固定する #}
+        <div class="sticky bottom-24 z-30 rounded-md bg-surface-container p-4 shadow-elevation-2 lg:bottom-6">
+          <fieldset>
+            <legend class="text-title-small text-on-surface">
+              変更後のステータス<span x-cloak>（<span x-text="count"></span>件を選択中）</span>
+            </legend>
+            <div class="mt-2 flex flex-wrap items-center gap-2">
+              {% for value, label in todo_statuses %}
+                <label class="cursor-pointer">
+                  <input type="radio" name="status" value="{{ value }}" required class="peer sr-only">
+                  <span class="chip">{{ label }}</span>
+                </label>
+              {% endfor %}
+              <button type="submit" :disabled="count === 0"
+                      class="btn btn-filled ml-auto">確定</button>
+            </div>
+          </fieldset>
+        </div>
+      </form>
+    {% else %}
+      <p class="empty">
+        変更できるやることがありません。表示するステータスを切り替えてみてください。
+      </p>
+    {% endif %}
+  </div>
+{% endblock %}

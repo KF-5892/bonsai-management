@@ -1,0 +1,16 @@
+{% comment %}
+   ステータスの絞り込みチップ（複数選択。押すたびにそのステータスの表示 / 非表示が切り替わる）。
+   やること一覧とホームで共用する。必要な変数: status_chips（todo_status_chips() の結果）
+   bulk_status_url: あれば「まとめて変更する」（専用画面へのリンク）を横に出す
+{% endcomment %}
+<div class="flex flex-wrap items-center justify-between gap-x-2">
+  <div class="flex gap-2 py-1" role="group" aria-label="表示するステータス">
+    {% for chip in status_chips %}
+      <a href="{{ chip.url }}" role="checkbox" aria-checked="{% if chip.active %}true{% else %}false{% endif %}"
+         class="chip px-3">{{ chip.label }} {{ chip.count }}</a>
+    {% endfor %}
+  </div>
+  {% if bulk_status_url %}
+    <a href="{{ bulk_status_url }}" class="btn btn-text -ml-3 sm:ml-0">まとめて変更する</a>
+  {% endif %}
+</div>

@@ -3,157 +3,157 @@
 {% block title %}ホーム | 盆栽管理{% endblock %}
 
 {% block content %}
-  <div class="space-y-6">
-    {# ----- 今月のやること（実装独自機能。Stitch トーンで再スタイル） ----- #}
-    {# 見出しのトグルで一覧をしまえる。開閉状態は端末ごとに localStorage へ保存する #}
-    <section id="todos"
+  <div class="space-y-8">
+    {# ----- セクション切替（上部バーの直下に残り、1 タップで各セクションへ移動する） ----- #}
+    {# 移動先の section には、上部バー + このタブに見出しが隠れないよう scroll-mt-32 を付ける #}
+    <nav data-home-nav aria-label="ホーム内の移動" class="tabs sticky-tabs -mt-4">
+      <a href="#todos" class="tab flex-1" aria-current="true"><span>やること</span></a>
+      <a href="#viewing" class="tab flex-1"><span>見ごろ</span></a>
+      <a href="#plants" class="tab flex-1"><span>マイ盆栽</span></a>
+    </nav>
+
+    {# ----- 今月のやること（見出しのトグルで一覧をしまえる。開閉状態は端末ごとに localStorage へ保存する） ----- #}
+    <section id="todos" class="!mt-4 scroll-mt-32"
              x-data="{
                open: (() => { try { return localStorage.getItem('home.todosOpen') !== '0' } catch (e) { return true } })(),
+               period: {% if range_mode == 'custom' %}true{% else %}false{% endif %},
                toggle() {
                  this.open = !this.open
                  try { localStorage.setItem('home.todosOpen', this.open ? '1' : '0') } catch (e) {}
                }
              }">
-      <header class="flex items-end justify-between" :class="open ? 'mb-3' : ''">
-        <div>
-          <h1 class="text-xl font-bold text-on-surface">
+      <header class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <h1 class="text-title-large text-on-surface">
             <button type="button" @click="toggle()" :aria-expanded="open" aria-controls="todos-body"
-                    class="-ml-1 flex items-center gap-0.5 rounded-md pr-1 text-left">
+                    class="-ml-1 flex items-center gap-1 rounded-xs text-left">
               <span class="material-symbols-outlined transition-transform" :class="open ? '' : '-rotate-90'"
                     aria-hidden="true">expand_more</span>
               <span>
-                {% if range_mode == "month" %}{{ year_month|date:"Y年n月" }}のやること
+                {% if range_mode == "month" %}{{ year_month|date:"n月" }}のやること
                 {% elif range_mode == "week" %}今週のやること
                 {% else %}{{ range_start|date:"n/j" }}〜{{ range_end|date:"n/j" }}のやること{% endif %}
               </span>
             </button>
           </h1>
-          <p class="mt-0.5 text-xs font-medium text-on-surface-variant">
-            {{ todo_total }}件中 {{ todo_done }}件完了
-          </p>
+          <p class="mt-1 text-body-medium text-on-surface-variant">{{ todo_total }}件中 {{ todo_done }}件完了</p>
         </div>
-        <span class="flex shrink-0 items-center gap-3">
+        <span class="-mr-3 -mt-1 flex shrink-0 items-center">
           <a href="{% url 'schedules:export' %}{% if range_mode != 'month' %}?from={{ range_start|date:'Y-m-d' }}&amp;to={{ range_end|date:'Y-m-d' }}{% endif %}"
-             class="text-sm font-bold text-primary hover:opacity-80">共有</a>
-          <a href="{% url 'schedules:list' %}" class="text-sm font-bold text-primary hover:opacity-80">
-            すべて見る
-          </a>
+             class="btn btn-text">共有</a>
+          <a href="{% url 'schedules:list' %}" class="btn btn-text">すべて見る</a>
         </span>
       </header>
 
-      <div id="todos-body" x-show="open" x-cloak>
-      {# 期間切替（今月 / 今週 / カスタム期間） #}
-      <div class="mb-3 flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
-        <a href="?range=month{% if q %}&amp;q={{ q|urlencode }}{% endif %}{% if status_filter %}&amp;status={{ status_filter }}{% endif %}{% if viewing_scope == 'all' %}&amp;viewing=all{% endif %}"
-           class="flex-none rounded-full px-4 py-2 text-sm font-bold {% if range_mode == 'month' %}bg-primary text-on-primary shadow-sm{% else %}bg-surface-container-high text-on-surface-variant{% endif %}">今月</a>
-        <a href="?range=week{% if q %}&amp;q={{ q|urlencode }}{% endif %}{% if status_filter %}&amp;status={{ status_filter }}{% endif %}{% if viewing_scope == 'all' %}&amp;viewing=all{% endif %}"
-           class="flex-none rounded-full px-4 py-2 text-sm font-bold {% if range_mode == 'week' %}bg-primary text-on-primary shadow-sm{% else %}bg-surface-container-high text-on-surface-variant{% endif %}">今週</a>
-        <details class="flex-none" {% if range_mode == "custom" %}open{% endif %}>
-          <summary class="cursor-pointer list-none rounded-full px-4 py-2 text-sm font-bold {% if range_mode == 'custom' %}bg-primary text-on-primary shadow-sm{% else %}bg-surface-container-high text-on-surface-variant{% endif %}">
-            カスタム期間
+      <div id="todos-body" x-show="open" x-cloak class="mt-3 space-y-2">
+        {# 表示方法の切替（盆栽ごと / 作業ごと）。やること一覧と選択を共有する #}
+        <div class="segmented" role="group" aria-label="表示方法">
+          {% for value, label, url in todo_group_modes %}
+            <a href="{{ url }}" {% if todo_group_mode == value %}aria-current="true"{% endif %}>{{ label }}</a>
+          {% endfor %}
+        </div>
+
+        {# 期間切替（今月 / 今週 / 期間を指定） #}
+        <div class="chip-row" role="group" aria-label="期間">
+          <a href="{{ range_month_url }}" class="chip" {% if range_mode == "month" %}aria-current="true"{% endif %}>今月</a>
+          <a href="{{ range_week_url }}" class="chip" {% if range_mode == "week" %}aria-current="true"{% endif %}>今週</a>
+          <button type="button" @click="period = !period" :aria-expanded="period" aria-controls="todos-period"
+                  class="chip" {% if range_mode == "custom" %}aria-current="true"{% endif %}>期間を指定</button>
+        </div>
+        <form method="get" id="todos-period" x-show="period" x-cloak class="flex items-center gap-2 pb-2 pt-3">
+          <input type="hidden" name="range" value="custom">
+          {% for name, value in range_form_hidden %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+          <label class="field min-w-0 flex-1"><span class="field-label">開始</span>
+            <input type="date" name="from" value="{{ range_start|date:'Y-m-d' }}" class="text-field h-12 px-3">
+          </label>
+          <label class="field min-w-0 flex-1"><span class="field-label">終了</span>
+            <input type="date" name="to" value="{{ range_end|date:'Y-m-d' }}" class="text-field h-12 px-3">
+          </label>
+          <button type="submit" class="btn btn-outlined px-4">表示</button>
+        </form>
+
+        {# 表示するステータス（複数選択）。既定は未対応・処理中で、完了は隠す #}
+        {% include "schedules/_todo_status_chips.html" %}
+
+        {# 絞り込み（作業種別は複数選択 / 盆栽 / 品種 / タグ）。条件があるときは開いておく #}
+        <details class="group border-y border-outline-variant" {% if todo_filter_active %}open{% endif %}>
+          <summary class="flex h-12 cursor-pointer list-none items-center gap-2 text-label-large text-on-surface-variant">
+            <span class="material-symbols-outlined text-xl" aria-hidden="true">filter_list</span>絞り込み
+            {% if todo_filter_active %}<span class="badge">適用中</span>{% endif %}
+            <span class="material-symbols-outlined ml-auto transition-transform group-open:rotate-180" aria-hidden="true">expand_more</span>
           </summary>
-          <form method="get" class="mt-2 flex flex-wrap items-end gap-2 rounded-xl bg-surface-container-lowest p-3">
-            <input type="hidden" name="range" value="custom">
-            {% if viewing_scope == "all" %}<input type="hidden" name="viewing" value="all">{% endif %}
-            <label class="text-xs font-bold text-on-surface-variant">開始
-              <input type="date" name="from" value="{{ range_start|date:'Y-m-d' }}"
-                     class="mt-1 block rounded-md border border-outline-variant px-2 py-1.5 text-sm">
-            </label>
-            <label class="text-xs font-bold text-on-surface-variant">終了
-              <input type="date" name="to" value="{{ range_end|date:'Y-m-d' }}"
-                     class="mt-1 block rounded-md border border-outline-variant px-2 py-1.5 text-sm">
-            </label>
-            <button type="submit" class="rounded-full bg-primary px-4 py-2 text-sm font-bold text-on-primary">表示</button>
+          <form method="get" action="#todos" class="pb-4 pt-1">
+            {% for name, value in todo_filter_hidden %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+            {% include "schedules/_todo_filter_fields.html" with filters=todo_filters prefix="todo_" %}
+            <div class="mt-4 flex gap-2">
+              <button type="submit" class="btn btn-filled">絞り込む</button>
+              <a href="{{ todo_filter_clear_url }}" class="btn btn-text">条件クリア</a>
+            </div>
           </form>
         </details>
-      </div>
 
-      {# 表示方法の切替（盆栽ごと / 作業ごと）。やること一覧と選択を共有する #}
-      <div class="mb-3 flex rounded-full bg-surface-container-high p-1" role="group" aria-label="表示方法">
-        {% for value, label, url in todo_group_modes %}
-          <a href="{{ url }}" {% if todo_group_mode == value %}aria-current="true"{% endif %}
-             class="flex-1 rounded-full px-4 py-2 text-center text-sm font-bold {% if todo_group_mode == value %}bg-primary text-on-primary shadow-sm{% else %}text-on-surface-variant{% endif %}">{{ label }}</a>
-        {% endfor %}
-      </div>
-
-      {% if todos %}
-        {# 一部だけ表示しているときは、グループ見出しの件数が実態とずれるので出さない #}
-        {% if hidden_todo_count %}
-          {% include "schedules/_todo_groups.html" with groups=todo_groups group_mode=todo_group_mode show_counts=False %}
-        {% else %}
-          {% include "schedules/_todo_groups.html" with groups=todo_groups group_mode=todo_group_mode show_counts=True %}
-        {% endif %}
-        {% if hidden_todo_count %}
-          <a href="?todos=all{% if range_mode != 'month' %}&amp;range={{ range_mode }}{% endif %}{% if range_start and range_mode == 'custom' %}&amp;from={{ range_start|date:'Y-m-d' }}&amp;to={{ range_end|date:'Y-m-d' }}{% endif %}{% if view_mode != 'card' %}&amp;view={{ view_mode }}{% endif %}{% if viewing_scope == 'all' %}&amp;viewing=all{% endif %}"
-             class="mt-2 block rounded-xl bg-surface-container-low px-4 py-3 text-center text-sm font-bold text-primary">
-            残り {{ hidden_todo_count }} 件を表示
-          </a>
-        {% endif %}
-      {% else %}
-        <p class="rounded-xl bg-surface-container-low p-4 text-center text-sm text-on-surface-variant">
-          この期間のやることはまだありません。
-        </p>
-      {% endif %}
+        <div class="pt-2">
+          {% if todos %}
+            {# 一部だけ表示しているときは、グループ見出しの件数が実態とずれるので出さない #}
+            {% if hidden_todo_count %}
+              {% include "schedules/_todo_groups.html" with groups=todo_groups group_mode=todo_group_mode show_counts=False %}
+              <a href="{{ show_all_todos_url }}" class="btn btn-outlined mt-4 w-full">残り {{ hidden_todo_count }} 件を表示</a>
+            {% else %}
+              {% include "schedules/_todo_groups.html" with groups=todo_groups group_mode=todo_group_mode show_counts=True %}
+            {% endif %}
+          {% else %}
+            <p class="empty">
+              {% if todo_matched %}選んだステータスのやることはありません（全{{ todo_matched }}件）。{% elif todo_filter_active %}この条件に一致するやることはありません。{% else %}この期間のやることはまだありません。{% endif %}
+            </p>
+          {% endif %}
+        </div>
       </div>
     </section>
 
     {# ----- 見ごろ（開花・紅葉など。作業ではないので「やること」とは分ける） ----- #}
-    <section id="viewing">
-      <header class="mb-3">
-        <div class="flex items-end justify-between gap-2">
-          <h2 class="text-xl font-bold text-on-surface">{{ year_month|date:"n月" }}の見ごろ</h2>
-          <a href="{% url 'schedules:viewing' %}" class="shrink-0 text-sm font-bold text-primary hover:opacity-80">年間で見る</a>
+    <section id="viewing" class="scroll-mt-32">
+      <header>
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-title-large text-on-surface">{{ year_month|date:"n月" }}の見ごろ</h2>
+          <a href="{% url 'schedules:viewing' %}" class="btn btn-text -mr-3">年間で見る</a>
         </div>
-        <p class="mt-0.5 text-xs font-medium text-on-surface-variant">
-          {% if viewing_scope == "all" %}すべての品種{% else %}保有している品種{% endif %}・{{ viewing_seasons|length }}件
-        </p>
-        <p class="mt-0.5 text-xs text-on-surface-variant">
-          {% if viewing_region_set %}
-            {{ viewing_zone_label }}の目安です。
-          {% else %}
-            関東〜九州の平野部を基準にした目安です。
-          {% endif %}
-          <a href="{% url 'accounts:profile' %}" class="font-bold text-primary hover:opacity-80">地域を{% if viewing_region_set %}変更{% else %}設定{% endif %}</a>
+        <p class="text-body-medium text-on-surface-variant">
+          {% if viewing_region_set %}{{ viewing_zone_label }}の目安です。{% else %}関東〜九州の平野部を基準にした目安です。{% endif %}
+          <a href="{% url 'accounts:profile' %}" class="link">地域を{% if viewing_region_set %}変更{% else %}設定{% endif %}</a>
         </p>
       </header>
 
       {# 対象品種の切替（保有品種のみ / すべての品種） #}
-      <div class="mb-3 flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
-        <a href="{{ viewing_owned_url }}" {% if viewing_scope == "owned" %}aria-current="true"{% endif %}
-           class="flex-none rounded-full px-4 py-2 text-sm font-bold {% if viewing_scope == 'owned' %}bg-primary text-on-primary shadow-sm{% else %}bg-surface-container-high text-on-surface-variant{% endif %}">保有品種のみ</a>
-        <a href="{{ viewing_all_url }}" {% if viewing_scope == "all" %}aria-current="true"{% endif %}
-           class="flex-none rounded-full px-4 py-2 text-sm font-bold {% if viewing_scope == 'all' %}bg-primary text-on-primary shadow-sm{% else %}bg-surface-container-high text-on-surface-variant{% endif %}">すべての品種</a>
+      <div class="chip-row mt-2" role="group" aria-label="対象の品種">
+        <a href="{{ viewing_owned_url }}" class="chip" {% if viewing_scope == "owned" %}aria-current="true"{% endif %}>保有品種のみ</a>
+        <a href="{{ viewing_all_url }}" class="chip" {% if viewing_scope == "all" %}aria-current="true"{% endif %}>すべての品種</a>
       </div>
 
       {% if viewing_seasons %}
-        <ul class="space-y-2">
+        <ul class="list list-bleed mt-2">
           {% for season in viewing_seasons %}
-            <li class="flex items-start gap-3 rounded-xl bg-surface-container-lowest p-4">
-              <span class="material-symbols-outlined mt-0.5 shrink-0 text-primary" aria-hidden="true">local_florist</span>
-              <div class="min-w-0 flex-1">
-                <p class="text-xs font-medium text-on-surface-variant">
-                  {{ season.kind_label }}・{{ season.period_label }}{% if not season.is_owned %}・未保有{% endif %}
+            <li class="px-4 py-3">
+              <p class="text-body-large text-on-surface">
+                <a href="{% url 'bonsai:species_detail' slug=season.species_slug %}" class="hover:underline">{{ season.species_name }}</a>
+              </p>
+              <p class="text-body-medium text-on-surface-variant">
+                {{ season.kind_label }}・{{ season.period_label }}{% if not season.is_owned %}・未保有{% endif %}
+              </p>
+              {% if season.description %}
+                <p class="mt-1 text-body-medium text-on-surface-variant">{{ season.description }}</p>
+              {% endif %}
+              {% if season.plants %}
+                <p class="mt-1 flex flex-wrap gap-x-3 text-body-medium">
+                  {% for plant in season.plants %}
+                    <a href="{% url 'bonsai:detail' pk=plant.pk %}" class="link">{{ plant.name }}</a>
+                  {% endfor %}
                 </p>
-                <p class="font-bold text-on-surface">
-                  <a href="{% url 'bonsai:species_detail' slug=season.species_slug %}" class="hover:underline">{{ season.species_name }}</a>
-                </p>
-                {% if season.description %}
-                  <p class="mt-1 text-sm text-on-surface-variant">{{ season.description }}</p>
-                {% endif %}
-                {% if season.plants %}
-                  <p class="mt-2 flex flex-wrap gap-1.5">
-                    {% for plant in season.plants %}
-                      <a href="{% url 'bonsai:detail' pk=plant.pk %}"
-                         class="rounded-full bg-surface-container-high px-2.5 py-1 text-xs font-bold text-on-surface-variant">{{ plant.name }}</a>
-                    {% endfor %}
-                  </p>
-                {% endif %}
-              </div>
+              {% endif %}
             </li>
           {% endfor %}
         </ul>
       {% else %}
-        <p class="rounded-xl bg-surface-container-low p-4 text-center text-sm text-on-surface-variant">
+        <p class="empty">
           {% if not viewing_supported %}
             沖縄は本州基準の見ごろでは表せないため、目安を表示していません。
           {% elif viewing_scope == "all" %}
@@ -166,73 +166,52 @@
     </section>
 
     {# ----- マイ盆栽 ----- #}
-    <section>
+    <section id="plants" class="scroll-mt-32">
       {% if has_plants %}
-        <h2 class="mb-3 text-xl font-bold text-on-surface">マイ盆栽</h2>
+        <h2 class="text-title-large text-on-surface">マイ盆栽</h2>
 
-        {# 検索バー（Stitch _2 準拠） #}
-        <form method="get" class="relative w-full" role="search">
-          <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
-            <span class="material-symbols-outlined text-outline" aria-hidden="true">search</span>
-          </div>
-          <input
-            type="text"
-            name="q"
-            value="{{ q }}"
-            placeholder="盆栽を検索..."
-            aria-label="盆栽を検索"
-            class="block w-full rounded-2xl border-none bg-surface-container-low py-4 pl-12 pr-4 font-medium text-on-surface placeholder-on-surface-variant/60 focus:ring-2 focus:ring-primary"
-          >
+        <form method="get" class="search-bar mt-3" role="search">
+          <span class="material-symbols-outlined" aria-hidden="true">search</span>
+          <input type="text" name="q" value="{{ q }}" placeholder="盆栽を検索" aria-label="盆栽を検索">
           {% if status_filter %}
             <input type="hidden" name="status" value="{{ status_filter }}">
           {% endif %}
           {% if viewing_scope == "all" %}<input type="hidden" name="viewing" value="all">{% endif %}
         </form>
 
-        {# フィルタチップ（横スクロール） #}
-        <div class="mt-4 flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
+        {# 健康状態の絞り込み #}
+        <div class="chip-row mt-2" role="group" aria-label="健康状態">
           <a href="?{% if q %}q={{ q|urlencode }}{% endif %}{% if viewing_scope == 'all' %}&amp;viewing=all{% endif %}"
-             class="flex-none rounded-full px-6 py-2.5 font-bold {% if not status_filter %}bg-primary text-on-primary shadow-sm{% else %}bg-surface-container-high text-on-surface-variant{% endif %}">
-            全て
-          </a>
+             class="chip" {% if not status_filter %}aria-current="true"{% endif %}>すべて</a>
           <a href="?status=good{% if q %}&amp;q={{ q|urlencode }}{% endif %}{% if viewing_scope == 'all' %}&amp;viewing=all{% endif %}"
-             class="flex flex-none items-center gap-1 rounded-full px-6 py-2.5 font-bold {% if status_filter == 'good' %}bg-primary text-on-primary shadow-sm{% else %}bg-surface-container-high text-on-surface-variant{% endif %}">
-            <span class="material-symbols-outlined text-lg" aria-hidden="true">check_circle</span> 良好
-          </a>
+             class="chip" {% if status_filter == "good" %}aria-current="true"{% endif %}>良好</a>
           <a href="?status=watch{% if q %}&amp;q={{ q|urlencode }}{% endif %}{% if viewing_scope == 'all' %}&amp;viewing=all{% endif %}"
-             class="flex flex-none items-center gap-1 rounded-full px-6 py-2.5 font-bold {% if status_filter == 'watch' %}bg-primary text-on-primary shadow-sm{% else %}bg-surface-container-high text-on-surface-variant{% endif %}">
-            <span class="material-symbols-outlined text-lg" aria-hidden="true">warning</span> 要注意
-          </a>
+             class="chip" {% if status_filter == "watch" %}aria-current="true"{% endif %}>要注意</a>
           <a href="?status=poor{% if q %}&amp;q={{ q|urlencode }}{% endif %}{% if viewing_scope == 'all' %}&amp;viewing=all{% endif %}"
-             class="flex flex-none items-center gap-1 rounded-full px-6 py-2.5 font-bold {% if status_filter == 'poor' %}bg-primary text-on-primary shadow-sm{% else %}bg-surface-container-high text-on-surface-variant{% endif %}">
-            <span class="material-symbols-outlined text-lg" aria-hidden="true">cancel</span> 不調
-          </a>
+             class="chip" {% if status_filter == "poor" %}aria-current="true"{% endif %}>不調</a>
         </div>
 
-        {# 盆栽カード（非対称レイアウト + 左端アクセントバー + 状態バッジ） #}
         {# 表示切替（カード / 品種別 / タグ別） #}
-        <div class="mt-3 flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
+        <div class="segmented mt-2" role="group" aria-label="並べ方">
           {% for mode, label in view_modes %}
             <a href="?view={{ mode }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}{% if status_filter %}&amp;status={{ status_filter }}{% endif %}{% if range_mode != 'month' %}&amp;range={{ range_mode }}{% endif %}{% if viewing_scope == 'all' %}&amp;viewing=all{% endif %}"
-               class="flex-none rounded-full px-4 py-1.5 text-xs font-bold {% if view_mode == mode %}bg-secondary-container text-on-secondary-container{% else %}bg-surface-container-high text-on-surface-variant{% endif %}">
-              {{ label }}
-            </a>
+               {% if view_mode == mode %}aria-current="true"{% endif %}>{{ label }}</a>
           {% endfor %}
         </div>
 
         {% if plants %}
-          <div class="mt-2 space-y-6">
+          <div class="mt-4 space-y-6">
             {% for group_name, group_plants in plant_groups %}
               <div>
                 {% if group_name %}
-                  <div class="mb-2 flex items-center justify-between">
-                    <h3 class="text-sm font-bold text-on-surface-variant">{{ group_name }}（{{ group_plants|length }}）</h3>
+                  <div class="flex items-center justify-between gap-2">
+                    <h3 class="min-w-0 truncate text-title-small text-on-surface-variant">{{ group_name }}（{{ group_plants|length }}）</h3>
                     {# 品種別 / タグ別のグループをそのまま一括記録の対象にする（多鉢運用） #}
                     <a href="{% url 'logs:bulk_create' %}?{% for p in group_plants %}bonsai={{ p.pk }}{% if not forloop.last %}&amp;{% endif %}{% endfor %}"
-                       class="text-xs font-bold text-primary">この{{ group_plants|length }}鉢に一括記録</a>
+                       class="btn btn-text -mr-3">この{{ group_plants|length }}鉢に一括記録</a>
                   </div>
                 {% endif %}
-                <div class="space-y-4">
+                <div class="space-y-2">
                   {% for plant in group_plants %}
                     {% include "_partials/plant_card.html" %}
                   {% endfor %}
@@ -241,60 +220,65 @@
             {% endfor %}
           </div>
         {% else %}
-          <p class="mt-2 rounded-xl bg-surface-container-low p-4 text-center text-sm text-on-surface-variant">
-            条件に一致する盆栽がありません。
-          </p>
+          <p class="empty">条件に一致する盆栽がありません。</p>
         {% endif %}
       {% else %}
-        {# ----- 空状態（Stitch _7 準拠） ----- #}
-        <div class="flex flex-col items-center px-2 py-8 text-center">
-          <div class="relative mb-12 flex aspect-square w-full max-w-sm items-center justify-center">
-            <div class="absolute inset-0 scale-75 rounded-full bg-primary-fixed/20 opacity-50 blur-3xl"></div>
-            <div class="relative z-10 flex h-64 w-64 items-center justify-center rounded-full bg-surface-container-lowest shadow-xl">
-              <div class="absolute inset-0 flex items-center justify-center text-primary/10">
-                <span class="material-symbols-outlined text-[180px] opacity-10" aria-hidden="true">potted_plant</span>
-              </div>
-              <div class="relative flex h-48 w-48 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-surface-container-low to-surface-container-high">
-                <span class="material-symbols-outlined text-8xl text-primary/30" aria-hidden="true">potted_plant</span>
-              </div>
-            </div>
-          </div>
-          <div class="mx-auto max-w-xs space-y-4">
-            <h2 class="text-2xl font-bold tracking-tight text-on-surface">まだ盆栽が登録されていません</h2>
-            <p class="font-medium leading-relaxed text-on-surface-variant">
-              最初の盆栽を登録して、年間の手入れ予定を管理しましょう
-            </p>
-          </div>
-          <div class="mt-10 w-full max-w-xs">
-            <a href="{% url 'bonsai:create' %}"
-               class="flex w-full items-center justify-center gap-3 rounded-full bg-gradient-to-r from-primary to-primary-container px-8 py-5 text-lg font-bold text-on-primary shadow-lg shadow-primary/20 transition-transform active:scale-95">
-              <span class="material-symbols-outlined" aria-hidden="true" style="font-variation-settings: 'wght' 600;">add</span>
-              盆栽を登録する
-            </a>
-          </div>
-          <div class="mt-8">
-            <a href="{% url 'articles:list' %}"
-               class="flex items-center gap-2 font-bold text-primary transition-opacity hover:opacity-80">
-              <span>お役立ち記事を読む</span>
-              <span class="material-symbols-outlined text-sm" aria-hidden="true">arrow_forward</span>
-            </a>
-          </div>
+        {# ----- 空状態 ----- #}
+        <h2 class="text-title-large text-on-surface">まだ盆栽が登録されていません</h2>
+        <p class="mt-2 text-body-medium text-on-surface-variant">盆栽を登録して品種を選ぶと、月ごとの手入れが「やること」に並びます。</p>
+        <div class="mt-4 flex flex-wrap gap-2">
+          <a href="{% url 'bonsai:create' %}" class="btn btn-filled"><span class="material-symbols-outlined" aria-hidden="true">add</span>盆栽を登録する</a>
+          <a href="{% url 'articles:list' %}" class="btn btn-text">お役立ち記事を読む</a>
         </div>
       {% endif %}
     </section>
   </div>
 
-  {# FAB: 新規登録（Stitch _2 準拠。空状態では CTA と重複するため非表示） #}
+  {# FAB: 新規登録（空状態では上のボタンと重複するため出さない） #}
   {% if has_plants %}
-    <a href="{% url 'bonsai:create' %}"
-       aria-label="盆栽を登録"
-       class="fixed bottom-24 right-6 z-40 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary-container text-on-primary shadow-xl transition-transform active:scale-95">
-      <span class="material-symbols-outlined text-3xl" aria-hidden="true">add</span>
+    <a href="{% url 'bonsai:create' %}" aria-label="盆栽を登録" class="fab">
+      <span class="material-symbols-outlined" aria-hidden="true">add</span>
     </a>
   {% endif %}
 {% endblock %}
 
 {% block extra_js %}
+  {# セクション切替バーで、いま見ているセクションを強調する #}
+  <script>
+    (() => {
+      const nav = document.querySelector("[data-home-nav]");
+      const links = [...nav.querySelectorAll("a")];
+      const sections = links.map((link) => document.querySelector(link.hash));
+      const update = () => {
+        // バーの下端を基準に、見出しがそこまで来ている最後のセクションを「現在地」とする
+        const line = nav.getBoundingClientRect().bottom + 24;
+        let current = 0;
+        sections.forEach((section, i) => {
+          if (section.getBoundingClientRect().top <= line) current = i;
+        });
+        // 最後のセクションが短いと見出しがバーまで届かないので、最下部では最後を選ぶ
+        const bottom = document.documentElement.scrollHeight - window.innerHeight;
+        if (window.scrollY > 0 && window.scrollY >= bottom - 2) current = links.length - 1;
+        links.forEach((link, i) => {
+          if (i === current) link.setAttribute("aria-current", "true");
+          else link.removeAttribute("aria-current");
+        });
+      };
+      let queued = false;
+      const schedule = () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(() => {
+          queued = false;
+          update();
+        });
+      };
+      window.addEventListener("scroll", schedule, { passive: true });
+      // 「やること」の開閉や画面回転で高さが変わったときも追従する
+      new ResizeObserver(schedule).observe(document.body);
+    })();
+  </script>
+
   {# 絞り込み（期間・見ごろ・検索・状態・表示切替）で再読み込みしても、見ていた位置を保つ #}
   <script>
     (() => {

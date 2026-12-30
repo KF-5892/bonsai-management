@@ -72,11 +72,14 @@ class CompletionSourceType(models.TextChoices):
 
 
 class CompletionStatus(models.TextChoices):
-    """完了状態。"""
+    """ToDo の作業ステータス。
 
+    完了レコードが無い ToDo は「未対応」として扱う。
+    """
+
+    PENDING = "pending", _("未対応")
+    IN_PROGRESS = "in_progress", _("処理中")
     DONE = "done", _("完了")
-    SKIPPED = "skipped", _("スキップ")
-    PENDING = "pending", _("保留")
 
 
 # ---------------------------------------------------------------------------

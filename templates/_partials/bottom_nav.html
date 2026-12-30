@@ -1,40 +1,17 @@
-{# 下部固定ボトムナビ（Stitch _2 BottomNavBar 準拠: グラス + 角丸 + アクティブピル） #}
+{# メインナビゲーション（M3 navigation bar。広い画面では左の navigation rail になる） #}
 {% with ns=request.resolver_match.namespace %}
-  <nav
-    class="fixed inset-x-0 bottom-0 z-50 flex h-20 items-center justify-around rounded-t-3xl bg-[#f6faf6]/80 shadow-[0_-4px_16px_rgba(24,29,26,0.08)] backdrop-blur-md"
-    aria-label="メインナビゲーション"
-  >
-    <a
-      href="{% url 'bonsai:home' %}"
-      class="flex flex-col items-center justify-center px-4 py-1 transition-transform active:scale-90 {% if ns == 'bonsai' %}scale-95 rounded-full bg-[#a3f69c] text-green-900{% else %}text-slate-500 hover:opacity-80{% endif %}"
-      {% if ns == 'bonsai' %}aria-current="page"{% endif %}
-    >
-      <span class="material-symbols-outlined" aria-hidden="true" {% if ns == 'bonsai' %}style="font-variation-settings: 'FILL' 1;"{% endif %}>home</span>
-      <span class="font-['Inter'] text-[10px] font-bold uppercase tracking-wider">ホーム</span>
+  <nav class="nav-bar" aria-label="メインナビゲーション">
+    <a href="{% url 'bonsai:home' %}" class="nav-item" {% if ns == 'bonsai' %}aria-current="page"{% endif %}>
+      <span class="material-symbols-outlined" aria-hidden="true">home</span>ホーム
     </a>
-    <a
-      href="{% url 'schedules:list' %}"
-      class="flex flex-col items-center justify-center px-4 py-1 transition-transform active:scale-90 {% if ns == 'schedules' %}scale-95 rounded-full bg-[#a3f69c] text-green-900{% else %}text-slate-500 hover:opacity-80{% endif %}"
-      {% if ns == 'schedules' %}aria-current="page"{% endif %}
-    >
-      <span class="material-symbols-outlined" aria-hidden="true" {% if ns == 'schedules' %}style="font-variation-settings: 'FILL' 1;"{% endif %}>calendar_month</span>
-      <span class="font-['Inter'] text-[10px] font-bold uppercase tracking-wider">スケジュール</span>
+    <a href="{% url 'schedules:list' %}" class="nav-item" {% if ns == 'schedules' %}aria-current="page"{% endif %}>
+      <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>スケジュール
     </a>
-    <a
-      href="{% url 'logs:list' %}"
-      class="flex flex-col items-center justify-center px-4 py-1 transition-transform active:scale-90 {% if ns == 'logs' %}scale-95 rounded-full bg-[#a3f69c] text-green-900{% else %}text-slate-500 hover:opacity-80{% endif %}"
-      {% if ns == 'logs' %}aria-current="page"{% endif %}
-    >
-      <span class="material-symbols-outlined" aria-hidden="true" {% if ns == 'logs' %}style="font-variation-settings: 'FILL' 1;"{% endif %}>edit_note</span>
-      <span class="font-['Inter'] text-[10px] font-bold uppercase tracking-wider">ログ記録</span>
+    <a href="{% url 'logs:list' %}" class="nav-item" {% if ns == 'logs' %}aria-current="page"{% endif %}>
+      <span class="material-symbols-outlined" aria-hidden="true">edit_note</span>ログ記録
     </a>
-    <a
-      href="{% url 'articles:list' %}"
-      class="flex flex-col items-center justify-center px-4 py-1 transition-transform active:scale-90 {% if ns == 'articles' %}scale-95 rounded-full bg-[#a3f69c] text-green-900{% else %}text-slate-500 hover:opacity-80{% endif %}"
-      {% if ns == 'articles' %}aria-current="page"{% endif %}
-    >
-      <span class="material-symbols-outlined" aria-hidden="true" {% if ns == 'articles' %}style="font-variation-settings: 'FILL' 1;"{% endif %}>auto_stories</span>
-      <span class="font-['Inter'] text-[10px] font-bold uppercase tracking-wider">お役立ち</span>
+    <a href="{% url 'articles:list' %}" class="nav-item" {% if ns == 'articles' %}aria-current="page"{% endif %}>
+      <span class="material-symbols-outlined" aria-hidden="true">auto_stories</span>お役立ち
     </a>
   </nav>
 {% endwith %}

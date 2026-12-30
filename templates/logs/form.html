@@ -5,18 +5,20 @@
 {% block content %}
   <div class="space-y-4">
     <header>
-      <a href="{% if object %}{% url 'logs:detail' pk=object.pk %}{% else %}{% url 'logs:list' %}{% endif %}" class="text-sm font-bold text-primary">← 戻る</a>
-      <h1 class="text-xl font-bold text-on-surface">{% if object %}ログを編集{% else %}ログを記録{% endif %}</h1>
+      <div class="-ml-3 flex items-center">
+        <a href="{% if object %}{% url 'logs:detail' pk=object.pk %}{% else %}{% url 'logs:list' %}{% endif %}" class="icon-btn" aria-label="戻る"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span></a>
+        <h1 class="text-title-large text-on-surface">{% if object %}ログを編集{% else %}ログを記録{% endif %}</h1>
+      </div>
     </header>
 
     <form method="post" enctype="multipart/form-data"
           x-data="{ tasks: [] }"
           x-init="tasks = Array.from($root.querySelectorAll('input[name=task_type]:checked')).map(el => el.value)"
-          class="space-y-4 rounded-xl bg-surface-container-lowest p-4">
+          class="space-y-6 pt-2">
       {% csrf_token %}
 
       {% if form.non_field_errors %}
-        <div class="rounded-lg bg-error-container px-3 py-2 text-sm text-on-error-container" role="alert">
+        <div class="rounded-xs bg-error-container px-4 py-3 text-body-medium text-on-error-container" role="alert">
           {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
         </div>
       {% endif %}
@@ -30,23 +32,23 @@
         {# 作業種別は複数選択。選択の変化を Alpine.js (x-model) で拾い、依存フィールドは template x-if で描画する #}
         {% if field.name == "task_type" %}
           <div>
-            <p class="mb-1 block text-sm font-medium text-on-surface-variant" id="{{ field.auto_id }}_label">
+            <p class="text-title-small text-on-surface-variant" id="{{ field.auto_id }}_label">
               {{ field.label }} <span class="text-error">*</span>
             </p>
-            <div class="grid grid-cols-2 gap-2" role="group" aria-labelledby="{{ field.auto_id }}_label">
+            <div class="grid grid-cols-2 gap-x-4" role="group" aria-labelledby="{{ field.auto_id }}_label">
               {% for value, label in field.field.choices %}
                 <label for="{{ field.auto_id }}_{{ forloop.counter0 }}"
-                       class="flex cursor-pointer items-center gap-3 rounded-lg bg-surface-container-low px-3 py-2.5 text-sm text-on-surface">
+                       class="check-row">
                   <input type="checkbox" name="{{ field.html_name }}" value="{{ value }}"
                          id="{{ field.auto_id }}_{{ forloop.counter0 }}" x-model="tasks"
                          {% if value in field.value %}checked{% endif %}
-                         class="h-5 w-5 rounded-sm border-outline-variant text-primary focus:ring-primary">
+                         class="checkbox">
                   <span>{{ label }}</span>
                 </label>
               {% endfor %}
             </div>
-            {% if field.help_text %}<p class="mt-1 text-xs text-on-surface-variant">{{ field.help_text }}</p>{% endif %}
-            {% for error in field.errors %}<p class="mt-1 text-xs text-error">{{ error }}</p>{% endfor %}
+            {% if field.help_text %}<p class="field-support">{{ field.help_text }}</p>{% endif %}
+            {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
           </div>
         {% elif field.name == "fertilizer" or field.name == "fertilizer_amount" %}
           {# x-show だと非表示でも値が送信されるため、x-if で DOM ごと外す #}
@@ -57,8 +59,8 @@
           <template x-if="tasks.includes('pest_control')">
             <div>
               {% include "_partials/form_field.html" with field=field %}
-              <p class="mt-1 text-xs">
-                <a href="{% url 'logs:pesticide_list' %}" class="font-bold text-primary">薬剤マスタで登録・編集 →</a>
+              <p class="mt-1 text-body-medium">
+                <a href="{% url 'logs:pesticide_list' %}" class="link">薬剤マスタで登録・編集</a>
               </p>
             </div>
           </template>
@@ -76,9 +78,9 @@
       {% endfor %}
 
       <div class="flex gap-2 pt-2">
-        <button type="submit" class="rounded-full bg-primary px-6 py-2.5 font-bold text-on-primary">保存</button>
+        <button type="submit" class="btn btn-filled">保存</button>
         <a href="{% if object %}{% url 'logs:detail' pk=object.pk %}{% else %}{% url 'logs:list' %}{% endif %}"
-           class="rounded-full bg-surface-container-high px-6 py-2.5 font-bold text-on-surface-variant">キャンセル</a>
+           class="btn btn-text">キャンセル</a>
       </div>
     </form>
   </div>

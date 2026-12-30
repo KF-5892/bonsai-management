@@ -5,25 +5,25 @@
 {% block content %}
   <div class="space-y-4">
     <header>
-      <a href="{% if object %}{% url 'bonsai:detail' pk=object.pk %}{% else %}{% url 'bonsai:home' %}{% endif %}" class="text-sm font-bold text-primary">← 戻る</a>
-      <h1 class="text-xl font-bold text-on-surface">{% if object %}盆栽を編集{% else %}盆栽を登録{% endif %}</h1>
+      <div class="-ml-3 flex items-center">
+        <a href="{% if object %}{% url 'bonsai:detail' pk=object.pk %}{% else %}{% url 'bonsai:home' %}{% endif %}" class="icon-btn" aria-label="戻る"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span></a>
+        <h1 class="text-title-large text-on-surface">{% if object %}盆栽を編集{% else %}盆栽を登録{% endif %}</h1>
+      </div>
       {% if not object %}
-        <p class="mt-1 text-sm text-on-surface-variant">品種を選ぶと、その品種の月別の推奨作業が「やること」に自動で並びます。</p>
+        <p class="mt-1 text-body-medium text-on-surface-variant">品種を選ぶと、その品種の月別の推奨作業が「やること」に自動で並びます。</p>
       {% endif %}
     </header>
-    <form method="post" enctype="multipart/form-data" class="space-y-4 rounded-xl bg-surface-container-lowest p-4">
+    <form method="post" enctype="multipart/form-data" class="space-y-6 pt-2">
       {% csrf_token %}
       {% include "_partials/form_fields.html" %}
       <div class="flex gap-2 pt-2">
-        <button type="submit" class="rounded-full bg-primary px-6 py-2.5 font-bold text-on-primary">保存</button>
+        <button type="submit" class="btn btn-filled">保存</button>
         <a href="{% if object %}{% url 'bonsai:detail' pk=object.pk %}{% else %}{% url 'bonsai:home' %}{% endif %}"
-           class="rounded-full bg-surface-container-high px-6 py-2.5 font-bold text-on-surface-variant">キャンセル</a>
+           class="btn btn-text">キャンセル</a>
       </div>
     </form>
     {% if object %}
-      <p class="px-1 text-sm">
-        <a href="{% url 'bonsai:delete' pk=object.pk %}" class="font-bold text-error">この盆栽を削除する</a>
-      </p>
+      <a href="{% url 'bonsai:delete' pk=object.pk %}" class="btn btn-text-danger -ml-3">この盆栽を削除する</a>
     {% endif %}
   </div>
 {% endblock %}

@@ -271,13 +271,13 @@ def test_mark_todo_done_is_idempotent(user, schedule_in_month):
         source_type=CompletionSourceType.SCHEDULE,
         source_ref=ref,
         year_month=date(2026, 4, 1),
-        status=CompletionStatus.SKIPPED,
+        status=CompletionStatus.IN_PROGRESS,
     )
     qs = CareScheduleCompletion.objects.filter(
         user=user, source_type=CompletionSourceType.SCHEDULE, source_ref=ref
     )
     assert qs.count() == 1
-    assert qs.get().status == CompletionStatus.SKIPPED
+    assert qs.get().status == CompletionStatus.IN_PROGRESS
 
 
 # ---------------------------------------------------------------------------

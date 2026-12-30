@@ -6,14 +6,14 @@
 <div class="relative" aria-hidden="true">
   <div class="absolute inset-0 grid grid-cols-12">
     {% for m in months %}
-      <div class="{% if not forloop.first %}border-l border-outline-variant/50{% endif %} {% if m == highlight_month %}bg-primary-fixed/40{% endif %}"></div>
+      <div class="{% if not forloop.first %}border-l border-outline-variant/50{% endif %} {% if m == highlight_month %}bg-surface-container-high{% endif %}"></div>
     {% endfor %}
   </div>
   <div class="relative space-y-1 py-1.5">
     {% for track in row.tracks %}
       <div class="grid h-2.5 grid-cols-[repeat(36,minmax(0,1fr))]">
         {% for start, span in track.segments %}
-          <div class="rounded-full {% if track.kind == 'flower' %}bg-tertiary-container{% elif track.kind == 'fruit' %}bg-[#E65100]{% elif track.kind == 'foliage' %}bg-[#B8860B]{% else %}bg-secondary{% endif %}"
+          <div class="rounded-full {% if track.kind == 'flower' %}bg-season-flower{% elif track.kind == 'fruit' %}bg-season-fruit{% elif track.kind == 'foliage' %}bg-season-foliage{% else %}bg-secondary{% endif %}"
                style="grid-row: 1; grid-column: {{ start }} / span {{ span }}"></div>
         {% endfor %}
       </div>

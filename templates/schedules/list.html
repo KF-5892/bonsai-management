@@ -5,87 +5,63 @@
 {% block content %}
   <div class="space-y-4">
     <header class="flex items-center justify-between gap-2">
-      <h1 class="text-xl font-bold text-on-surface">{{ year_month|date:"Y年n月" }}のやること</h1>
+      <h1 class="text-title-large text-on-surface">{{ year_month|date:"Y年n月" }}のやること</h1>
       <a href="{% url 'schedules:create' %}"
-         class="shrink-0 rounded-full bg-primary px-4 py-2 text-sm font-bold text-on-primary">+ 追加</a>
+         class="btn btn-filled"><span class="material-symbols-outlined" aria-hidden="true">add</span>追加</a>
     </header>
 
     {# 表示方法の切替（盆栽ごと / 作業ごと）。選んだ方法は次回も引き継ぐ #}
-    <div class="flex rounded-full bg-surface-container-high p-1" role="group" aria-label="表示方法">
+    <div class="segmented" role="group" aria-label="表示方法">
       {% for value, label in group_modes %}
         <a href="?year={{ year_month|date:'Y' }}&amp;month={{ year_month|date:'n' }}{{ filter_query }}&amp;view={{ value }}"
-           {% if group_mode == value %}aria-current="true"{% endif %}
-           class="flex-1 rounded-full px-4 py-2 text-center text-sm font-bold {% if group_mode == value %}bg-primary text-on-primary shadow-sm{% else %}text-on-surface-variant{% endif %}">{{ label }}</a>
+           {% if group_mode == value %}aria-current="true"{% endif %}>{{ label }}</a>
       {% endfor %}
     </div>
 
     {# 月切替 + 年間/レビューへの導線 #}
-    <nav class="flex items-center justify-between text-sm font-bold text-primary">
-      <a href="?year={{ prev_ym|date:'Y' }}&amp;month={{ prev_ym|date:'n' }}{{ filter_query }}">← {{ prev_ym|date:"Y年n月" }}</a>
-      <a href="?year={{ next_ym|date:'Y' }}&amp;month={{ next_ym|date:'n' }}{{ filter_query }}">{{ next_ym|date:"Y年n月" }} →</a>
+    <nav class="-mx-3 flex items-center justify-between" aria-label="月の切替">
+      <a href="?year={{ prev_ym|date:'Y' }}&amp;month={{ prev_ym|date:'n' }}{{ filter_query }}" class="btn btn-text"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>{{ prev_ym|date:"Y年n月" }}</a>
+      <a href="?year={{ next_ym|date:'Y' }}&amp;month={{ next_ym|date:'n' }}{{ filter_query }}" class="btn btn-text">{{ next_ym|date:"Y年n月" }}<span class="material-symbols-outlined icon-end" aria-hidden="true">chevron_right</span></a>
     </nav>
-    <div class="flex gap-2">
+    <div class="chip-row">
       <a href="{% url 'schedules:year' %}?year={{ year_month|date:'Y' }}"
-         class="flex-1 rounded-xl bg-surface-container-lowest px-4 py-3 text-center text-sm font-bold text-primary">年間スケジュール</a>
+         class="chip">年間スケジュール</a>
       <a href="{% url 'schedules:review' %}?year={{ year_month|date:'Y' }}&amp;month={{ year_month|date:'n' }}"
-         class="flex-1 rounded-xl bg-surface-container-lowest px-4 py-3 text-center text-sm font-bold text-primary">月末レビュー</a>
+         class="chip">月末レビュー</a>
       <a href="{% url 'schedules:export' %}?year={{ year_month|date:'Y' }}&amp;month={{ year_month|date:'n' }}"
-         class="flex-1 rounded-xl bg-surface-container-lowest px-4 py-3 text-center text-sm font-bold text-primary">共有エクスポート</a>
+         class="chip">共有エクスポート</a>
     </div>
 
-    {# 絞り込み（作業種別 / 盆栽 / 品種 / タグ） #}
-    <form method="get" class="space-y-2 rounded-xl bg-surface-container-lowest p-4">
-      <input type="hidden" name="year" value="{{ year_month|date:'Y' }}">
-      <input type="hidden" name="month" value="{{ year_month|date:'n' }}">
-      <div class="grid grid-cols-2 gap-2">
-        <label class="block text-xs font-bold text-on-surface-variant">作業種別
-          <select name="task_type" class="mt-1 w-full rounded-md border border-outline-variant bg-surface-container-lowest px-2 py-2 text-sm">
-            <option value="">すべて</option>
-            {% for value, label in task_types %}
-              <option value="{{ value }}" {% if filters.task_type == value %}selected{% endif %}>{{ label }}</option>
-            {% endfor %}
-          </select>
-        </label>
-        <label class="block text-xs font-bold text-on-surface-variant">盆栽
-          <select name="bonsai" class="mt-1 w-full rounded-md border border-outline-variant bg-surface-container-lowest px-2 py-2 text-sm">
-            <option value="">すべて</option>
-            {% for plant in plants %}
-              <option value="{{ plant.pk }}" {% if filters.bonsai == plant.pk %}selected{% endif %}>{{ plant.name }}</option>
-            {% endfor %}
-          </select>
-        </label>
-        <label class="block text-xs font-bold text-on-surface-variant">品種
-          <select name="species" class="mt-1 w-full rounded-md border border-outline-variant bg-surface-container-lowest px-2 py-2 text-sm">
-            <option value="">すべて</option>
-            {% for species in species_list %}
-              <option value="{{ species.pk }}" {% if filters.species == species.pk %}selected{% endif %}>{{ species.name }}</option>
-            {% endfor %}
-          </select>
-        </label>
-        <label class="block text-xs font-bold text-on-surface-variant">タグ
-          <select name="tag" class="mt-1 w-full rounded-md border border-outline-variant bg-surface-container-lowest px-2 py-2 text-sm">
-            <option value="">すべて</option>
-            {% for tag in tags %}
-              <option value="{{ tag.pk }}" {% if filters.tag == tag.pk %}selected{% endif %}>{{ tag.name }}</option>
-            {% endfor %}
-          </select>
-        </label>
-      </div>
-      <div class="flex gap-2 pt-1">
-        <button type="submit" class="rounded-full bg-primary px-5 py-2 text-sm font-bold text-on-primary">絞り込む</button>
-        <a href="?year={{ year_month|date:'Y' }}&amp;month={{ year_month|date:'n' }}"
-           class="rounded-full bg-surface-container-high px-5 py-2 text-sm font-bold text-on-surface-variant">条件クリア</a>
-      </div>
-    </form>
+    {# 絞り込み（作業種別は複数選択 / 盆栽 / 品種 / タグ） #}
+    <details class="group border-y border-outline-variant" {% if filter_query %}open{% endif %}>
+      <summary class="flex h-12 cursor-pointer list-none items-center gap-2 text-label-large text-on-surface-variant">
+        <span class="material-symbols-outlined text-xl" aria-hidden="true">filter_list</span>絞り込み
+        <span class="material-symbols-outlined ml-auto transition-transform group-open:rotate-180" aria-hidden="true">expand_more</span>
+      </summary>
+      <form method="get" class="pb-4 pt-1">
+        <input type="hidden" name="year" value="{{ year_month|date:'Y' }}">
+        <input type="hidden" name="month" value="{{ year_month|date:'n' }}">
+        {% for value in status_params %}<input type="hidden" name="status" value="{{ value }}">{% endfor %}
+        {% include "schedules/_todo_filter_fields.html" with prefix="" %}
+        <div class="mt-4 flex gap-2">
+          <button type="submit" class="btn btn-filled">絞り込む</button>
+          <a href="?year={{ year_month|date:'Y' }}&amp;month={{ year_month|date:'n' }}"
+             class="btn btn-text">条件クリア</a>
+        </div>
+      </form>
+    </details>
+
+    {# 表示するステータス（複数選択）。既定は未対応・処理中で、完了は隠す #}
+    {% include "schedules/_todo_status_chips.html" %}
 
     {% if groups %}
-      <p class="text-xs font-medium text-on-surface-variant">
-        {% if group_mode == "task" %}{{ groups|length }}種類の作業{% else %}{{ groups|length }}件の対象{% endif %}・残り{{ pending_count }}件 / 全{{ todos|length }}件
+      <p class="text-body-medium text-on-surface-variant">
+        {{ todos|length }}件を表示・残り{{ pending_count }}件 / 全{{ total_count }}件
       </p>
       {% include "schedules/_todo_groups.html" with show_counts=True %}
     {% else %}
-      <p class="rounded-xl bg-surface-container-low p-4 text-center text-sm text-on-surface-variant">
-        この条件に一致するやることはありません。
+      <p class="empty">
+        {% if total_count %}選んだステータスのやることはありません（全{{ total_count }}件）。{% else %}この条件に一致するやることはありません。{% endif %}
       </p>
     {% endif %}
   </div>

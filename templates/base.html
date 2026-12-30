@@ -7,13 +7,16 @@
     <meta name="csrf-token" content="{{ csrf_token }}">
     <title>{% block title %}盆栽管理{% endblock %}</title>
 
-    {# Tailwind はビルド済み CSS を配信する（設定は tailwind.config.js、再生成は `npm run build`） #}
-    <link rel="stylesheet" href="{% static 'css/tailwind.css' %}">
     <script src="{% static 'js/htmx.min.js' %}"></script>
     <script defer src="{% static 'js/alpine.min.js' %}"></script>
 
-    {# Inter + Noto Sans JP + Material Symbols（FILL 軸付き＝アクティブ時の塗りつぶしアイコン対応） #}
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    {# Roboto + Noto Sans JP。アイコン（FILL 軸付き）は読み込み前に英単語が見えないよう display=block で分ける #}
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@400,0..1&display=block" rel="stylesheet">
+
+    {# Tailwind はビルド済み CSS を配信する（トークンは tailwind.config.js、部品は static/css/src/input.css。再生成は `npm run build`） #}
+    {# アイコンの大きさなどを上書きできるよう、Google Fonts より後に読み込む #}
+    <link rel="stylesheet" href="{% static 'css/tailwind.css' %}">
     <link rel="stylesheet" href="{% static 'css/app.css' %}">
 
     {% block extra_head %}{% endblock %}
@@ -24,14 +27,25 @@
   >
     {% include "_partials/header.html" %}
 
-    {# pt-20: 固定ヘッダー（h-16）の高さ + 余白。pb-32: 固定ボトムナビ（h-20）+ FAB + iOS safe-area の余裕 #}
-    <main class="mx-auto w-full max-w-screen-md px-4 pt-20 pb-32">
+    {# pt-20: 固定ヘッダー（h-16）の高さ + 余白。pb-40: 下部ナビ（h-20）+ FAB（h-14）+ 余白。広い画面ではナビが左のレールになる #}
+    <main class="mx-auto w-full max-w-screen-md px-4 pt-20 pb-40 lg:pb-24">
       {% include "_partials/messages.html" %}
       {% block content %}{% endblock %}
     </main>
 
     {% include "_partials/bottom_nav.html" %}
 
+    {# スクロール中は上部バーの面の色を変え、下にもぐる内容と見分けられるようにする #}
+    <script>
+      (() => {
+        const update = () => document.body.classList.toggle("scrolled", window.scrollY > 0);
+        window.addEventListener("scroll", update, { passive: true });
+        update();
+        // 横に並びきらないタブは、選択中のタブが見える位置まで送る
+        const tab = document.querySelector(".tabs [aria-current]");
+        if (tab) tab.parentElement.scrollLeft = tab.offsetLeft - (tab.parentElement.clientWidth - tab.offsetWidth) / 2;
+      })();
+    </script>
     {% block extra_js %}{% endblock %}
   </body>
 </html>

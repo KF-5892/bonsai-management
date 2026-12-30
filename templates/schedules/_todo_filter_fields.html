@@ -1,0 +1,46 @@
+{% comment %}
+   やることの絞り込み項目（作業種別 / 盆栽 / 品種 / タグ）。やること一覧とホームで共用する。
+   必要な変数: filters、task_type_options、todo_filter_options() の返す選択肢
+   prefix: クエリ名の接頭辞（ホームは "todo_"、やること一覧は空）
+{% endcomment %}
+{% if task_type_options %}
+  {# 作業種別は複数選択（いずれかに当てはまるものを表示）。何も選ばなければすべて #}
+  <fieldset>
+    <legend class="text-title-small text-on-surface-variant">作業種別（複数選択可）</legend>
+    <div class="mt-2 flex flex-wrap gap-2">
+      {% for option in task_type_options %}
+        <label class="cursor-pointer">
+          <input type="checkbox" name="{{ prefix }}task_type" value="{{ option.value }}"
+                 class="peer sr-only" {% if option.checked %}checked{% endif %}>
+          <span class="chip">{{ option.label }}</span>
+        </label>
+      {% endfor %}
+    </div>
+  </fieldset>
+{% endif %}
+<div class="grid grid-cols-2 gap-x-2 gap-y-4 pt-4">
+  <label class="field"><span class="field-label">盆栽</span>
+    <select name="{{ prefix }}bonsai" class="text-field h-12">
+      <option value="">すべて</option>
+      {% for plant in filter_plants %}
+        <option value="{{ plant.pk }}" {% if filters.bonsai == plant.pk %}selected{% endif %}>{{ plant.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label class="field"><span class="field-label">品種</span>
+    <select name="{{ prefix }}species" class="text-field h-12">
+      <option value="">すべて</option>
+      {% for species in filter_species %}
+        <option value="{{ species.pk }}" {% if filters.species == species.pk %}selected{% endif %}>{{ species.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label class="field"><span class="field-label">タグ</span>
+    <select name="{{ prefix }}tag" class="text-field h-12">
+      <option value="">すべて</option>
+      {% for tag in filter_tags %}
+        <option value="{{ tag.pk }}" {% if filters.tag == tag.pk %}selected{% endif %}>{{ tag.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+</div>

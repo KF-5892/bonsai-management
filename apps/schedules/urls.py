@@ -17,6 +17,12 @@ urlpatterns = [
     path("new/", views.CareScheduleCreateView.as_view(), name="create"),
     path("<str:pk>/edit/", views.CareScheduleUpdateView.as_view(), name="edit"),
     path("<str:pk>/delete/", views.CareScheduleDeleteView.as_view(), name="delete"),
+    path("todos/bulk-status/", views.TodoBulkStatusView.as_view(), name="todo_bulk_status"),
+    path(
+        "todos/<str:source_type>/<path:source_ref>/status/",
+        views.TodoStatusView.as_view(),
+        name="todo_status",
+    ),
     path(
         "todos/<str:source_type>/<path:source_ref>/complete/",
         views.TodoCompleteRedirectView.as_view(),

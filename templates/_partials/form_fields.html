@@ -1,6 +1,6 @@
 {# 汎用フォームフィールド描画。``form`` を渡して使う（ラベル・ヘルプ・エラー付き） #}
 {% if form.non_field_errors %}
-  <div class="rounded-lg bg-error-container px-3 py-2 text-sm text-on-error-container" role="alert">
+  <div class="rounded-xs bg-error-container px-4 py-3 text-body-medium text-on-error-container" role="alert">
     {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
   </div>
 {% endif %}

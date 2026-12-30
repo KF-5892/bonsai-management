@@ -5,47 +5,34 @@
 {% block content %}
   <div class="space-y-4">
     <header class="flex items-center justify-between gap-2">
-      <h1 class="text-xl font-bold text-on-surface">{{ year }}年の年間スケジュール</h1>
+      <h1 class="text-title-large text-on-surface">{{ year }}年の年間スケジュール</h1>
       <a href="{% url 'schedules:list' %}"
-         class="shrink-0 text-sm font-bold text-primary">月別へ</a>
+         class="btn btn-text -mr-3">月別へ</a>
     </header>
 
-    <a href="{% url 'schedules:viewing' %}"
-       class="flex items-center justify-between rounded-xl bg-surface-container-lowest px-4 py-3 text-sm font-bold text-primary">
-      <span class="flex items-center gap-2">
-        <span class="material-symbols-outlined" aria-hidden="true">local_florist</span>見ごろカレンダー（花・実・紅葉の時期）
-      </span>
-      <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
-    </a>
+    <a href="{% url 'schedules:viewing' %}" class="btn btn-outlined w-full"><span class="material-symbols-outlined" aria-hidden="true">local_florist</span>見ごろカレンダー</a>
 
-    <nav class="flex items-center justify-between text-sm font-bold text-primary">
-      <a href="?year={{ prev_year }}">← {{ prev_year }}年</a>
-      <a href="?year={{ next_year }}">{{ next_year }}年 →</a>
+    <nav class="-mx-3 flex items-center justify-between" aria-label="年の切替">
+      <a href="?year={{ prev_year }}" class="btn btn-text"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>{{ prev_year }}年</a>
+      <a href="?year={{ next_year }}" class="btn btn-text">{{ next_year }}年<span class="material-symbols-outlined icon-end" aria-hidden="true">chevron_right</span></a>
     </nav>
 
-    <ul class="space-y-2">
+    <ul class="list list-bleed">
       {% for summary in summaries %}
         <li>
           <a href="{% url 'schedules:list' %}?year={{ year }}&amp;month={{ summary.year_month|date:'n' }}"
-             class="block rounded-xl bg-surface-container-lowest p-4 {% if summary.year_month.month == current_month %}ring-2 ring-primary{% endif %}">
-            <div class="flex items-center justify-between">
-              <span class="text-lg font-bold text-on-surface">{{ summary.year_month|date:"n月" }}</span>
-              <span class="text-sm font-medium text-on-surface-variant">
+             class="list-link flex-col items-stretch gap-1 py-3">
+            <span class="flex items-center justify-between gap-2">
+              <span class="flex items-center gap-2">{{ summary.year_month|date:"n月" }}{% if summary.year_month.month == current_month %}<span class="badge">今月</span>{% endif %}</span>
+              <span class="text-body-medium text-on-surface-variant">
                 {% if summary.total %}{{ summary.done }} / {{ summary.total }} 件完了{% else %}予定なし{% endif %}
               </span>
-            </div>
-
+            </span>
             {% if summary.total %}
-              <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-surface-container-high">
-                <div class="h-full rounded-full bg-primary" style="width: {{ summary.completion_rate }}%"></div>
-              </div>
-              <div class="mt-2 flex flex-wrap gap-1">
-                {% for label, count in summary.task_type_breakdown %}
-                  <span class="rounded-full bg-surface-container-high px-2 py-0.5 text-[10px] font-bold text-on-surface-variant">
-                    {{ label }} {{ count }}
-                  </span>
-                {% endfor %}
-              </div>
+              <span class="text-body-medium text-on-surface-variant">
+                {% for label, count in summary.task_type_breakdown %}{{ label }} {{ count }}{% if not forloop.last %}・{% endif %}{% endfor %}
+              </span>
+              <span class="progress mt-1 block"><span class="block h-full rounded-full bg-primary" style="width: {{ summary.completion_rate }}%"></span></span>
             {% endif %}
           </a>
         </li>

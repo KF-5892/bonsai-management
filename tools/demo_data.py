@@ -572,6 +572,8 @@ ARTICLE_SPECS: list[tuple[str, str, str, str, str | None, str, bool]] = [
 PAST_COMPLETION_RATES = {1: 8, 2: 9, 3: 6, 4: 10, 5: 7, 6: 8}
 # 今月の ToDo のうち完了扱いにする割合（10 件中）
 CURRENT_COMPLETION_RATE = 4
+# 今月の ToDo のうち「処理中」にする件数
+IN_PROGRESS_COUNT = 3
 
 
 def _dummy_photo(background: tuple[int, int, int], canopy: tuple[int, int, int] = (58, 110, 62)):
@@ -614,8 +616,8 @@ def seed_demo_data():
         PesticideCategory,
         PesticideFormulation,
     )
-    from apps.schedules.models import CareSchedule, CompletionSourceType
-    from apps.schedules.services import compose_monthly_todos, mark_todo_done
+    from apps.schedules.models import CareSchedule, CompletionSourceType, CompletionStatus
+    from apps.schedules.services import compose_monthly_todos, mark_todo_done, set_todo_status
 
     User = get_user_model()
     user = User.objects.filter(email=DEMO_EMAIL).first()
@@ -811,6 +813,18 @@ def seed_demo_data():
             mark_todo_done(user, todo.source_type, todo.source_ref, year_month)
 
     complete_some(month_start, CURRENT_COMPLETION_RATE)
+    # 今月の未対応のうち何件かは「処理中」にしておく（3 種類のステータスの確認用）
+    # 未完了のものから飛び飛びに選ぶ（再実行しても同じものを選ぶので増えない）
+    not_done = [
+        todo
+        for todo in sorted(compose_monthly_todos(user, month_start), key=lambda t: t.source_ref)
+        if not todo.is_done
+    ]
+    for todo in not_done[::3][:IN_PROGRESS_COUNT]:
+        if todo.completion is None:
+            set_todo_status(
+                user, todo.source_type, todo.source_ref, month_start, CompletionStatus.IN_PROGRESS
+            )
     for months_back, rate in PAST_COMPLETION_RATES.items():
         complete_some(_months_ago(month_start, months_back), rate, offset=months_back)
 

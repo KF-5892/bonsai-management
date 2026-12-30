@@ -5,6 +5,7 @@ Django 5 + PostgreSQL、モバイル優先の UI（Tailwind CSS / Alpine.js / ht
 
 - 画面構成: [docs/サイトマップ.md](docs/サイトマップ.md)
 - 技術要件: [docs/技術要件書.md](docs/技術要件書.md)
+- デザイン（Material Design 3）: [docs/デザインガイド.md](docs/デザインガイド.md)
 - 本番デプロイ: [docs/デプロイ手順.md](docs/デプロイ手順.md)（Render + Supabase）
 - 画面プレビュー（静的）: `docs/preview/index.html`
 
