@@ -9,6 +9,7 @@ from django.utils import timezone
 
 from apps.articles.models import ArticleStatus, HelpArticle
 from apps.bonsai.models import BonsaiPlant, BonsaiSpecies, SpeciesCategory, Tag
+from apps.bonsai.tests.factories import create_species
 from apps.logs.models import CareLog
 from apps.schedules.models import CareSchedule, RepeatType
 
@@ -174,10 +175,10 @@ def test_home_has_section_nav(client, user, bonsai_species):
 # ---------------------------------------------------------------------------
 def test_home_todos_switch_between_bonsai_and_task_groups(client, user):
     month = timezone.localdate().month
-    species = BonsaiSpecies.objects.create(
+    species = create_species(
         slug="home-group-pine",
         name="黒松",
-        monthly_tasks=[{"month": month, "task_type": "fertilizing", "description": "置き肥"}],
+        tasks=[{"month": month, "task_type": "fertilizing", "description": "置き肥"}],
     )
     BonsaiPlant.objects.create(user=user, name="松A", species=species)
     BonsaiPlant.objects.create(user=user, name="松B", species=species)
@@ -204,10 +205,10 @@ def test_home_todos_switch_between_bonsai_and_task_groups(client, user):
 
 def test_home_todos_can_be_filtered(client, user):
     month = timezone.localdate().month
-    pine = BonsaiSpecies.objects.create(
+    pine = create_species(
         slug="home-filter-pine",
         name="黒松",
-        monthly_tasks=[
+        tasks=[
             {"month": month, "task_type": "fertilizing", "description": "置き肥"},
             {"month": month, "task_type": "pruning", "description": "剪定"},
         ],

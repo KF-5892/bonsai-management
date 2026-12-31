@@ -7,6 +7,8 @@ import re
 import pytest
 from django.urls import reverse
 
+from apps.bonsai.tests.factories import create_species
+
 
 def test_schedules_list_requires_login(client):
     res = client.get(reverse("schedules:list"))
@@ -40,20 +42,20 @@ def test_todo_complete_redirects_to_log_create(client, user):
 # ---------------------------------------------------------------------------
 def _make_plants(user):
     """5 月に芽摘み・施肥がある松 2 鉢と、施肥だけのもみじ 1 鉢を作る。"""
-    from apps.bonsai.models import BonsaiPlant, BonsaiSpecies
+    from apps.bonsai.models import BonsaiPlant
 
-    pine = BonsaiSpecies.objects.create(
+    pine = create_species(
         slug="view-pine",
         name="黒松",
-        monthly_tasks=[
+        tasks=[
             {"month": 5, "period": "中旬", "task_type": "bud_pinching", "description": "芽を摘む"},
             {"month": 5, "period": "上旬", "task_type": "fertilizing", "description": "置き肥"},
         ],
     )
-    maple = BonsaiSpecies.objects.create(
+    maple = create_species(
         slug="view-maple",
         name="もみじ",
-        monthly_tasks=[
+        tasks=[
             {"month": 5, "period": "下旬", "task_type": "fertilizing", "description": "薄い液肥"},
         ],
     )

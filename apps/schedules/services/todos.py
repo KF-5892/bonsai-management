@@ -2,14 +2,14 @@
 
 「今月のやること」を 3 ソースから合成する:
 
-1. 品種マスタ由来 (``BonsaiSpecies.monthly_tasks``)
+1. 品種マスタ由来 (``bonsai.SpeciesTask``)
 2. ユーザー個別スケジュール (``CareSchedule``)
 3. 月次共通アドバイス (``MonthlyAdvice``)
 
 「見ごろ」（開花・紅葉・実の色付き）は作業ではないので ToDo には含めない。
-品種マスタの ``viewing_seasons``（旬単位の範囲、関東〜九州の平野部基準）を
+品種マスタの ``SpeciesViewingSeason``（旬単位の範囲、関東〜九州の平野部基準）を
 ``compose_viewing_seasons`` がユーザーの地域に合わせて補正して返す。
-``monthly_tasks`` に残っている ``observation`` も同じ理由で ToDo から除く。
+作業種別が ``observation`` の ``SpeciesTask`` も同じ理由で ToDo から除く。
 
 完了状態は ``CareScheduleCompletion`` に別管理されており、
 ``(source_type, source_ref, year_month)`` のキーで LEFT JOIN する。
@@ -26,7 +26,14 @@ from typing import TYPE_CHECKING, Any
 from django.db.models import Q
 from django.utils import timezone
 
-from apps.bonsai.models import BonsaiPlant, BonsaiSpecies
+from apps.bonsai.models import (
+    BonsaiPlant,
+    BonsaiSpecies,
+    Jun,
+    SpeciesTask,
+    SpeciesViewingSeason,
+)
+from apps.bonsai.species_ids import species_task_id
 from apps.common.regions import (
     ClimateZone,
     ViewingShift,
@@ -175,12 +182,12 @@ class ViewingSeason:
         return bool(self.plants)
 
 
-# 品種マスタの monthly_tasks のうち「見ごろ」扱いで ToDo から除く task_type
+# 品種マスタの作業のうち「見ごろ」扱いで ToDo から除く task_type
 VIEWING_TASK_TYPE = TaskType.OBSERVATION.value
 
 # 1 年を 36 旬に分ける（各月の上旬・中旬・下旬）
 JUN_PER_YEAR = 36
-JUN_LABELS = ("上旬", "中旬", "下旬")
+JUN_LABELS = tuple(str(label) for label in Jun.labels)
 VIEWING_KIND_LABELS = {"flower": "花", "foliage": "紅葉", "fruit": "実"}
 DEFAULT_VIEWING_KIND_LABEL = "見ごろ"
 
@@ -197,20 +204,6 @@ def task_type_label(value: str) -> str:
         return str(TaskType(value).label)
     except ValueError:
         return value
-
-
-def _is_viewing_task(task: dict[str, Any]) -> bool:
-    return str(task.get("task_type") or "") == VIEWING_TASK_TYPE
-
-
-def _task_month(task: Any) -> int | None:
-    """monthly_tasks の 1 要素から対象月を取り出す（不正な要素は ``None``）。"""
-    if not isinstance(task, dict):
-        return None
-    try:
-        return int(str(task.get("month")))
-    except ValueError:
-        return None
 
 
 def _completion_to_dict(c: CareScheduleCompletion) -> dict[str, Any]:
@@ -240,18 +233,37 @@ def _status_rank(todo: Todo) -> int:
     return _STATUS_ORDER[todo.status]
 
 
-def _species_task_ref(species_id: str, month: int, index: int, plant_id: str) -> str:
+def _species_task_ref(task_id: str, plant_id: str) -> str:
     """品種マスタ由来の ToDo の参照キー。
 
     同じ品種を複数鉢持っていても鉢ごとに完了を記録できるよう、盆栽 ID まで含める。
     """
+    return f"{SPECIES_TASK_REF_PREFIX}{task_id}:{plant_id}"
+
+
+def _current_species_task_ref(source_ref: str, bonsai: BonsaiPlant | None) -> str:
+    """作業を番号で指す旧形式の参照キーを、今の形式に直す。
+
+    旧形式は ``{品種}:{月}:{番号}[:{鉢}]``。更新前から開いたままの画面やブックマークから
+    届くことがある。作業が見つからなければ、鉢を補うだけにする。
+    """
+    parts = source_ref.removeprefix(SPECIES_TASK_REF_PREFIX).split(":")
+    if len(parts) not in (3, 4):
+        return source_ref
+    species_id, month, index = parts[:3]
+    plant_id = parts[3] if len(parts) == 4 else (bonsai.id if bonsai is not None else None)
+    if plant_id is None:
+        return source_ref
+    task = SpeciesTask.objects.filter(id=species_task_id(species_id, index)).first()
+    if task is not None and str(task.month) == month:
+        return _species_task_ref(task.id, plant_id)
     return f"{SPECIES_TASK_REF_PREFIX}{species_id}:{month}:{index}:{plant_id}"
 
 
 def _species_task_plant_id(source_ref: str) -> str | None:
-    """品種マスタ由来の参照キーから盆栽 ID を取り出す（盆栽 ID の無い旧形式は ``None``）。"""
+    """品種マスタ由来の参照キーから盆栽 ID を取り出す（含まれなければ ``None``）。"""
     parts = source_ref.removeprefix(SPECIES_TASK_REF_PREFIX).split(":")
-    return parts[3] if len(parts) == 4 else None
+    return parts[-1] if len(parts) in (2, 4) else None
 
 
 def _schedule_ref(schedule_id: str) -> str:
@@ -310,7 +322,11 @@ def _load_todo_sources(user: AbstractBaseUser, first: date, last: date) -> _Todo
     """``first``〜``last``（どちらも月の 1 日。両端含む）の合成に必要なデータを読み込む。"""
     end = _next_month(last)
     return _TodoSources(
-        plants=list(BonsaiPlant.objects.filter(user=user).select_related("species")),
+        plants=list(
+            BonsaiPlant.objects.filter(user=user)
+            .select_related("species")
+            .prefetch_related("species__tasks")
+        ),
         schedules=list(
             CareSchedule.objects.filter(user=user, is_active=True)
             .filter(
@@ -355,31 +371,24 @@ def compose_monthly_todos(
         species = plant.species
         if species is None:
             continue
-        monthly_tasks = species.monthly_tasks or []
-        for index, task in enumerate(monthly_tasks):
-            if _task_month(task) != month:
-                continue
+        for task in species.tasks.all():
             # 見ごろは作業ではないので ToDo に含めない（compose_viewing_seasons が返す）
-            if _is_viewing_task(task):
+            if task.month != month or task.task_type == VIEWING_TASK_TYPE:
                 continue
 
-            task_type = str(task.get("task_type", "other") or "other")
-            period = task.get("period") or None
-            description = str(task.get("description", "") or "")
-            title = description[:40] or f"{species.name} の {task_type}"
-
+            period = task.get_period_display() or None
             task_start, task_end = _period_range(year_month, period)
             todos.append(
                 Todo(
                     source_type=CompletionSourceType.SPECIES_TASK,
-                    source_ref=_species_task_ref(species.id, month, index, plant.id),
+                    source_ref=_species_task_ref(task.id, plant.id),
                     bonsai_id=plant.id,
                     bonsai_name=plant.name,
                     species_name=species.name,
-                    task_type=task_type,
+                    task_type=task.task_type,
                     period=period,
-                    title=title,
-                    description=description,
+                    title=task.description[:40] or f"{species.name} の {task.task_type}",
+                    description=task.description,
                     period_start=task_start,
                     period_end=task_end,
                 )
@@ -501,13 +510,9 @@ def _resolve_completion_target(
     if source_type == CompletionSourceType.SPECIES_TASK and source_ref.startswith(
         SPECIES_TASK_REF_PREFIX
     ):
+        source_ref = _current_species_task_ref(source_ref, bonsai)
         plant_id = _species_task_plant_id(source_ref)
-        if plant_id is None:
-            # 盆栽 ID の無い旧形式（古い画面やブックマークから届く）。対象の鉢が
-            # 分かっていれば、その鉢だけの完了として記録する
-            if bonsai is not None:
-                source_ref = f"{source_ref}:{bonsai.id}"
-        elif bonsai is None:
+        if bonsai is None and plant_id is not None:
             bonsai = BonsaiPlant.objects.filter(id=plant_id, user=user).first()
     return source_ref, bonsai
 
@@ -781,15 +786,9 @@ def current_week_range(today: date) -> tuple[date, date]:
 # ---------------------------------------------------------------------------
 # 見ごろ（開花・紅葉・実の色付きなど）
 # ---------------------------------------------------------------------------
-def _jun_index(month: Any, period: Any) -> int | None:
-    """月と旬（上旬 / 中旬 / 下旬）を 0〜35 の通し番号にする。不正な値は ``None``。"""
-    try:
-        month_number = int(str(month))
-    except ValueError:
-        return None
-    if not 1 <= month_number <= 12 or period not in JUN_LABELS:
-        return None
-    return (month_number - 1) * 3 + JUN_LABELS.index(period)
+def _jun_index(month: int, period: int) -> int:
+    """月（1〜12）と旬（``Jun``）を 0〜35 の通し番号にする。"""
+    return (month - 1) * 3 + period - 1
 
 
 def _jun_label(index: int) -> str:
@@ -809,24 +808,18 @@ def _default_shift(kind: str) -> str:
 
 
 def shifted_viewing_range(
-    entry: Any,
+    season: SpeciesViewingSeason,
     zone: ClimateZone = ClimateZone.STANDARD,
     adjust: int = 0,
-) -> tuple[int, int] | None:
-    """``viewing_seasons`` の 1 要素を、気候区分に合わせてずらした旬の範囲にする。
+) -> tuple[int, int]:
+    """品種の見ごろ 1 件を、気候区分に合わせてずらした旬の範囲にする。
 
     :return: ``(start_index, end_index)``。年をまたぐと end < start になる。
-        要素が不正なら ``None``。
     """
-    if not isinstance(entry, dict):
-        return None
-    start = _jun_index(entry.get("start_month"), entry.get("start_period"))
-    end = _jun_index(entry.get("end_month"), entry.get("end_period"))
-    if start is None or end is None:
-        return None
+    start = _jun_index(season.start_month, season.start_period)
+    end = _jun_index(season.end_month, season.end_period)
     length = (end - start) % JUN_PER_YEAR
-    kind = str(entry.get("kind") or "")
-    shift = str(entry.get("shift") or _default_shift(kind))
+    shift = season.shift or _default_shift(season.kind)
     shifted_start = (start + viewing_offset(zone, shift, adjust)) % JUN_PER_YEAR
     return shifted_start, (shifted_start + length) % JUN_PER_YEAR
 
@@ -865,12 +858,9 @@ def compose_viewing_seasons(
         species_qs = BonsaiSpecies.objects.all()
 
     found: list[tuple[int, ViewingSeason]] = []
-    for species in species_qs:
-        for entry in species.viewing_seasons or []:
-            shifted = shifted_viewing_range(entry, zone, adjust)
-            if shifted is None:
-                continue
-            start, end = shifted
+    for species in species_qs.prefetch_related("viewings"):
+        for entry in species.viewings.all():
+            start, end = shifted_viewing_range(entry, zone, adjust)
             length = (end - start) % JUN_PER_YEAR
             # 当月の上旬・中旬・下旬のうち、見ごろに入る最初の旬（無ければ対象外）
             in_month = [
@@ -880,7 +870,7 @@ def compose_viewing_seasons(
             ]
             if not in_month:
                 continue
-            kind = str(entry.get("kind") or "")
+            kind = entry.kind
             found.append(
                 (
                     in_month[0],
@@ -893,7 +883,7 @@ def compose_viewing_seasons(
                         start_index=start,
                         end_index=end,
                         period_label=format_jun_range(start, end),
-                        description=str(entry.get("description", "") or ""),
+                        description=entry.description,
                         plants=plants_by_species.get(species.id, []),
                     ),
                 )
@@ -994,12 +984,9 @@ def species_viewing_bars(
     花 → 実 → 紅葉、同じ種別なら早く始まる順。
     """
     bars: list[ViewingBar] = []
-    for entry in species.viewing_seasons or []:
-        shifted = shifted_viewing_range(entry, zone, adjust)
-        if shifted is None:
-            continue
-        start, end = shifted
-        kind = str(entry.get("kind") or "")
+    for entry in species.viewings.all():
+        start, end = shifted_viewing_range(entry, zone, adjust)
+        kind = entry.kind
         bars.append(
             ViewingBar(
                 kind=kind,
@@ -1007,7 +994,7 @@ def species_viewing_bars(
                 start_index=start,
                 end_index=end,
                 period_label=format_jun_range(start, end),
-                description=str(entry.get("description", "") or ""),
+                description=entry.description,
             )
         )
     bars.sort(key=lambda bar: (_kind_rank(bar.kind), bar.start_index))
@@ -1055,7 +1042,8 @@ def compose_viewing_calendar(
 
     rows: list[ViewingCalendarRow] = []
     owned_species_ids: set[str] = set()
-    plants = BonsaiPlant.objects.filter(user=user, species__isnull=False).select_related("species")
+    plants = BonsaiPlant.objects.filter(user=user, species__isnull=False)
+    plants = plants.select_related("species").prefetch_related("species__viewings")
     bars_by_species: dict[str, list[ViewingBar]] = {}
     for plant in plants:
         species = plant.species
@@ -1077,7 +1065,9 @@ def compose_viewing_calendar(
             )
 
     if not owned_only:
-        for species in BonsaiSpecies.objects.exclude(id__in=owned_species_ids):
+        for species in BonsaiSpecies.objects.exclude(id__in=owned_species_ids).prefetch_related(
+            "viewings"
+        ):
             bars = bars_for(species)
             if bars:
                 rows.append(

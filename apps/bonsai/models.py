@@ -16,6 +16,7 @@ from django.utils.translation import gettext_lazy as _
 # 共通ヘルパーから再エクスポートする（既存マイグレーションが
 # `apps.bonsai.models.uuid7_str` を import 参照しているため、名前ごと
 # このモジュールに残しておく必要がある）。
+from apps.common.regions import ViewingShift
 from apps.common.utils import uuid7_str
 
 
@@ -71,22 +72,8 @@ class TaskType(models.TextChoices):
 class BonsaiSpecies(models.Model):
     """盆栽の品種マスタ。
 
-    `monthly_tasks` は次の構造を想定する:
-        [
-            {"month": 5, "period": "上旬", "task_type": "bud_pinching",
-             "description": "新芽の先端を 2 枚残してつまむ"},
-            ...
-        ]
-
-    `viewing_seasons` は見ごろ（開花・紅葉・実）を旬単位の範囲で持つ。値は
-    関東〜九州の平野部の基準値で、地域差は ``apps.common.regions`` の
-    気候区分ごとのずれで補正する:
-        [
-            {"kind": "flower", "start_month": 1, "start_period": "下旬",
-             "end_month": 3, "end_period": "上旬", "shift": "winter",
-             "description": "花と香りを楽しむ"},
-            ...
-        ]
+    月ごとの作業は ``SpeciesTask``（``tasks``）、見ごろは ``SpeciesViewingSeason``
+    （``viewings``）に 1 件 1 行で持つ。
     """
 
     id = models.CharField(
@@ -122,27 +109,12 @@ class BonsaiSpecies(models.Model):
         blank=True,
         help_text=_("品種の特徴や育成のコツ"),
     )
+    # 表へ移す前の列。どこからも読まない。デプロイの切り替え中は、旧バージョンの
+    # アプリがまだ参照しているため、この列の削除は次のリリースで行う。
     monthly_tasks = models.JSONField(
-        _("月別作業カレンダー"),
-        default=list,
-        blank=True,
-        help_text=_(
-            "月別の標準作業を JSON 配列で保持する。"
-            "例: [{month: 5, period: '上旬', task_type: 'bud_pinching', description: '...'}]"
-        ),
+        _("（旧）月別作業カレンダー"), default=list, blank=True, editable=False
     )
-    viewing_seasons = models.JSONField(
-        _("見ごろ"),
-        default=list,
-        blank=True,
-        help_text=_(
-            "見ごろ（開花・紅葉・実）を旬単位の範囲で保持する。関東〜九州の平野部が基準。"
-            "例: [{kind: 'flower', start_month: 1, start_period: '下旬', "
-            "end_month: 3, end_period: '上旬', shift: 'winter', description: '...'}]。"
-            "kind は flower / foliage / fruit、shift は spring / autumn / winter / none"
-            "（省略時は flower なら spring、それ以外は autumn）。"
-        ),
-    )
+    viewing_seasons = models.JSONField(_("（旧）見ごろ"), default=list, blank=True, editable=False)
     cover_image = models.ImageField(
         _("代表画像"),
         upload_to="species/cover/%Y/%m/",
@@ -162,6 +134,121 @@ class BonsaiSpecies(models.Model):
 
     def __str__(self) -> str:
         return self.name
+
+
+# ---------------------------------------------------------------------------
+# Master: 品種ごとの作業・見ごろ
+# ---------------------------------------------------------------------------
+class Jun(models.IntegerChoices):
+    """旬（1 か月を 3 つに分けた期間）。並べ替えられるよう数値で持つ。"""
+
+    EARLY = 1, _("上旬")
+    MIDDLE = 2, _("中旬")
+    LATE = 3, _("下旬")
+
+
+class ViewingKind(models.TextChoices):
+    """見ごろの種類。"""
+
+    FLOWER = "flower", _("花")
+    FOLIAGE = "foliage", _("紅葉")
+    FRUIT = "fruit", _("実")
+
+
+MONTH_CHOICES = [(month, f"{month}月") for month in range(1, 13)]
+
+
+class SpeciesTask(models.Model):
+    """品種ごとの標準作業 1 件。
+
+    「やること」の完了はこの行の ID に結び付く。内容の修正・追加・削除をしても、
+    ほかの作業の完了には影響しない。
+    """
+
+    id = models.CharField(primary_key=True, max_length=36, default=uuid7_str, editable=False)
+    species = models.ForeignKey(
+        BonsaiSpecies, on_delete=models.CASCADE, related_name="tasks", verbose_name=_("品種")
+    )
+    month = models.PositiveSmallIntegerField(_("月"), choices=MONTH_CHOICES)
+    period = models.PositiveSmallIntegerField(
+        _("旬"),
+        choices=Jun.choices,
+        null=True,
+        blank=True,
+        help_text=_("空欄なら、その月のあいだ"),
+    )
+    task_type = models.CharField(
+        _("作業種別"),
+        max_length=32,
+        choices=TaskType.choices,
+        help_text=_("「観察」は品種のページにだけ表示し、「やること」には出さない"),
+    )
+    description = models.TextField(_("説明"))
+
+    class Meta:
+        verbose_name = _("月別作業")
+        verbose_name_plural = _("月別作業カレンダー")
+        ordering = ["month", models.F("period").asc(nulls_first=True), "id"]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(month__range=(1, 12)), name="species_task_month_1_12"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(period__isnull=True) | models.Q(period__range=(1, 3)),
+                name="species_task_period_1_3",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.month}月 {self.get_task_type_display()}"
+
+
+class SpeciesViewingSeason(models.Model):
+    """品種の見ごろ 1 件（開花・紅葉・実）を、旬単位の範囲で持つ。
+
+    値は関東〜九州の平野部の基準値で、地域差は ``apps.common.regions`` の気候区分ごとの
+    ずれで補正する。終わりが始まりより早ければ、年をまたぐ見ごろを表す。
+    """
+
+    id = models.CharField(primary_key=True, max_length=36, default=uuid7_str, editable=False)
+    species = models.ForeignKey(
+        BonsaiSpecies, on_delete=models.CASCADE, related_name="viewings", verbose_name=_("品種")
+    )
+    kind = models.CharField(_("種類"), max_length=16, choices=ViewingKind.choices)
+    start_month = models.PositiveSmallIntegerField(_("始まりの月"), choices=MONTH_CHOICES)
+    start_period = models.PositiveSmallIntegerField(_("始まりの旬"), choices=Jun.choices)
+    end_month = models.PositiveSmallIntegerField(_("終わりの月"), choices=MONTH_CHOICES)
+    end_period = models.PositiveSmallIntegerField(_("終わりの旬"), choices=Jun.choices)
+    shift = models.CharField(
+        _("地域差"),
+        max_length=16,
+        choices=ViewingShift.choices,
+        blank=True,
+        help_text=_("空欄なら、花は「春の花」、紅葉と実は「紅葉・実」として扱う"),
+    )
+    description = models.TextField(_("説明"), blank=True)
+
+    class Meta:
+        verbose_name = _("見ごろ")
+        verbose_name_plural = _("見ごろ（関東〜九州の平野部が基準）")
+        ordering = ["start_month", "start_period", "id"]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(
+                    start_month__range=(1, 12),
+                    end_month__range=(1, 12),
+                    start_period__range=(1, 3),
+                    end_period__range=(1, 3),
+                ),
+                name="species_viewing_valid_range",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return (
+            f"{self.get_kind_display()} {self.start_month}月{self.get_start_period_display()}"
+            f"〜{self.end_month}月{self.get_end_period_display()}"
+        )
 
 
 # ---------------------------------------------------------------------------

@@ -9,7 +9,8 @@ from pathlib import Path
 
 from django.db import migrations
 
-SEED = Path(__file__).resolve().parent.parent / "fixtures" / "bonsai_species_seed.json"
+# この時点の形の初期データ。以後の fixture の変更に影響されないよう、写しを持つ
+SEED = Path(__file__).resolve().with_name("0003_species.json")
 
 
 def expand_species(apps, schema_editor):

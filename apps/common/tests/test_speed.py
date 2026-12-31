@@ -36,7 +36,8 @@ def test_yearly_summary_does_not_query_per_month(user, bonsai_species):
     with CaptureQueriesContext(connection) as queries:
         summaries = compose_yearly_summaries(user, date.today().year)
     assert len(summaries) == 12
-    assert len(queries) == 4
+    # 盆栽・作業・スケジュール・助言・完了を 1 回ずつ（月の数だけ繰り返さない）
+    assert len(queries) == 5
 
 
 def test_gallery_shows_thumbnail_and_links_to_large_photo(client, user, bonsai_species):

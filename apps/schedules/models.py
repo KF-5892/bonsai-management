@@ -3,7 +3,7 @@
 設計方針（docs/技術要件書.md §10、docs/開発前検討事項.md §10.1 「A 案」）:
 - 「今月のやること」は 3 ソース（品種マスタ由来 / ユーザー個別 / 月次共通アドバイス）を
   オンデマンドに合成する。スケジュール本体は ``CareSchedule`` のみ DB に持ち、
-  品種マスタ由来の仮想タスクと月次アドバイスは ``BonsaiSpecies.monthly_tasks`` と
+  品種マスタ由来の仮想タスクと月次アドバイスは ``bonsai.SpeciesTask`` と
   ``MonthlyAdvice`` から都度展開する。
 - 完了状態だけは別テーブル ``CareScheduleCompletion`` に保存する。
   これにより仮想タスク（品種マスタ由来）にもユニークな ``source_ref`` で完了印を
@@ -211,7 +211,7 @@ class CareScheduleCompletion(models.Model):
     `source_type` / `source_ref` の組で「どの ToDo の完了か」を一意に特定する。
     `source_ref` の規約:
 
-    - ``species_task:{species_id}:{month}:{task_index}:{bonsai_id}``
+    - ``species_task:{species_task_id}:{bonsai_id}``
       （同じ品種を複数鉢持っていても、鉢ごとに完了を記録する）
     - ``schedule:{schedule_id}``
     - ``advice:{advice_id}``
@@ -238,7 +238,7 @@ class CareScheduleCompletion(models.Model):
         _("参照キー"),
         max_length=200,
         help_text=_(
-            "例: species_task:{species_id}:{month}:{task_index}:{bonsai_id} / "
+            "例: species_task:{species_task_id}:{bonsai_id} / "
             "schedule:{schedule_id} / advice:{advice_id}"
         ),
     )

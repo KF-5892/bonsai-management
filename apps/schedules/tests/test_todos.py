@@ -17,7 +17,8 @@ from datetime import date
 import pytest
 from django.contrib.auth import get_user_model
 
-from apps.bonsai.models import BonsaiPlant, BonsaiSpecies
+from apps.bonsai.models import BonsaiPlant, SpeciesTask
+from apps.bonsai.tests.factories import create_species
 from apps.schedules.models import (
     CareSchedule,
     CareScheduleCompletion,
@@ -50,10 +51,10 @@ def other_user(db):
 
 @pytest.fixture
 def species(db):
-    return BonsaiSpecies.objects.create(
+    return create_species(
         slug="kuromatsu",
         name="黒松",
-        monthly_tasks=[
+        tasks=[
             {
                 "month": 4,
                 "period": "上旬",
@@ -66,8 +67,6 @@ def species(db):
                 "task_type": "fertilizing",
                 "description": "5 月の施肥",
             },
-            # 不正データ: month が無いものは無視される想定
-            {"task_type": "watering", "description": "壊れたデータ"},
         ],
     )
 
@@ -165,15 +164,16 @@ def test_compose_merges_three_sources(
     for t in todos:
         by_source.setdefault(t.source_type, []).append(t)
 
-    # ① 品種マスタ由来: 4 月分の 1 件のみ（5 月分・壊れデータは除外、
+    # ① 品種マスタ由来: 4 月分の 1 件のみ（5 月分は除外、
     #    species=None の盆栽もスキップ）
     species_todos = by_source.get(CompletionSourceType.SPECIES_TASK, [])
     assert len(species_todos) == 1
     assert species_todos[0].task_type == "bud_pinching"
     assert species_todos[0].bonsai_name == "太郎"
     assert species_todos[0].source_ref.startswith("species_task:")
-    # month=4, index=0。同じ品種でも鉢ごとに区別できるよう盆栽 ID で終わる
-    assert species_todos[0].source_ref.endswith(f":4:0:{species_todos[0].bonsai_id}")
+    # 作業の ID と、同じ品種でも鉢ごとに区別できるよう盆栽 ID を持つ
+    task = SpeciesTask.objects.get(month=4)
+    assert species_todos[0].source_ref == f"species_task:{task.id}:{species_todos[0].bonsai_id}"
 
     # ② スケジュール: is_active=True かつ next_run_at が当月の 1 件のみ
     sched_todos = by_source.get(CompletionSourceType.SCHEDULE, [])
