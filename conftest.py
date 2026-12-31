@@ -42,15 +42,16 @@ def other_user(django_user_model):
 @pytest.fixture
 def bonsai_species(db):
     """簡易な BonsaiSpecies fixture。月別タスクを 1 件含む。"""
-    from apps.bonsai.models import BonsaiSpecies, SpeciesCategory
+    from apps.bonsai.models import SpeciesCategory
+    from apps.bonsai.tests.factories import create_species
 
-    return BonsaiSpecies.objects.create(
+    return create_species(
         slug="test-kuromatsu",
         name="テスト黒松",
         scientific_name="Pinus thunbergii",
         category=SpeciesCategory.CONIFER,
         description="テスト用の黒松。",
-        monthly_tasks=[
+        tasks=[
             {
                 "month": 5,
                 "period": "中旬",
