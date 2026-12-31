@@ -1,0 +1,14 @@
+[
+  {"slug": "first-bonsai", "title": "はじめての一鉢の選び方", "summary": "置き場所と生活に合う樹種の選び方と、買ってきた直後の過ごし方。", "category": "tips", "featured": true, "species": ["shinpaku", "toukaede", "choujubai", "pyracantha"]},
+  {"slug": "watering-basics", "title": "水やりの基本と季節ごとの回数", "summary": "「乾いたら、たっぷり」の実践方法と、よくある失敗の防ぎ方。", "category": "tips", "featured": true, "species": []},
+  {"slug": "placement-summer-winter", "title": "置き場所の選び方と夏越し・冬越し", "summary": "日当たりと風通しの基本に、夏の西日と冬の寒風への備えを加えます。", "category": "tips", "featured": false, "species": ["toshou", "sugi", "ezomatsu"]},
+  {"slug": "repotting-basics", "title": "植え替えの時期と手順", "summary": "根詰まりのサイン、樹種ごとの適期、植え替えたあとの管理。", "category": "tips", "featured": true, "species": []},
+  {"slug": "fertilizing-basics", "title": "肥料を与える時期と量の考え方", "summary": "生長期に少しずつ。与えないほうがよい場面もあわせて紹介します。", "category": "tips", "featured": false, "species": []},
+  {"slug": "pruning-basics", "title": "剪定・芽摘み・葉刈りの違い", "summary": "目的と時期の違いを整理し、切る枝の見つけ方を紹介します。", "category": "tips", "featured": false, "species": ["toukaede", "keyaki", "kaede"]},
+  {"slug": "wiring-basics", "title": "針金かけの基本と外すタイミング", "summary": "針金の太さ、巻き方、食い込む前に外すための目安。", "category": "tips", "featured": false, "species": ["shinpaku", "kuromatsu", "goyomatsu"]},
+  {"slug": "pine-year-guide", "title": "黒松・赤松の一年", "summary": "みどり摘みから芽切り、古葉取りまで。作業のつながりが分かります。", "category": "species_guide", "featured": false, "species": ["kuromatsu", "akamatsu", "goyomatsu"]},
+  {"slug": "deciduous-year-guide", "title": "雑木盆栽の一年：楓・ケヤキ・ブナ", "summary": "芽吹きから紅葉、寒樹まで。葉を傷めずに秋を迎える要点。", "category": "species_guide", "featured": false, "species": ["kaede", "toukaede", "keyaki", "buna", "himeshara", "ichou"]},
+  {"slug": "flower-bud-timing", "title": "花が咲かない原因と、花芽を落とさない剪定", "summary": "樹種ごとの花芽ができる時期と、剪定してよい時期の一覧。", "category": "species_guide", "featured": false, "species": ["ume", "sakura", "satsuki", "tsubaki", "sazanka", "fuji", "roubai", "boke", "kuchinashi", "sarusuberi"]},
+  {"slug": "fruiting-guide", "title": "実ものに実をつけるコツ", "summary": "雌雄の違いと受粉、水切れ、実を摘む時期まで。", "category": "species_guide", "featured": false, "species": ["rouyagaki", "umemodoki", "himeringo", "karin", "pyracantha"]},
+  {"slug": "pest-calendar", "title": "季節ごとの病害虫と冬の消毒", "summary": "出やすい時期と見つけ方、薬を使う前にできること。", "category": "pest", "featured": false, "species": ["tsubaki", "sazanka", "kuchinashi", "karin", "boke", "sarusuberi"]}
+]
