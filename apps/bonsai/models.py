@@ -109,12 +109,6 @@ class BonsaiSpecies(models.Model):
         blank=True,
         help_text=_("品種の特徴や育成のコツ"),
     )
-    # 表へ移す前の列。どこからも読まない。デプロイの切り替え中は、旧バージョンの
-    # アプリがまだ参照しているため、この列の削除は次のリリースで行う。
-    monthly_tasks = models.JSONField(
-        _("（旧）月別作業カレンダー"), default=list, blank=True, editable=False
-    )
-    viewing_seasons = models.JSONField(_("（旧）見ごろ"), default=list, blank=True, editable=False)
     cover_image = models.ImageField(
         _("代表画像"),
         upload_to="species/cover/%Y/%m/",
