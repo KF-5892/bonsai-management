@@ -13,9 +13,12 @@ from datetime import date
 
 import pytest
 from django.contrib.auth import get_user_model
+from django.core.management import call_command
+from django.db import IntegrityError
 from django.urls import reverse
 
-from apps.bonsai.models import BonsaiPlant, BonsaiSpecies
+from apps.bonsai.models import BonsaiPlant, BonsaiSpecies, SpeciesViewingSeason
+from apps.bonsai.tests.factories import create_species, make_viewing
 from apps.common.regions import ClimateAdjust, ClimateZone, Region, viewing_offset, zone_for_region
 from apps.schedules.models import CareSchedule, TaskType
 from apps.schedules.services import (
@@ -24,7 +27,6 @@ from apps.schedules.services import (
     compose_viewing_calendar,
     compose_viewing_seasons,
     format_jun_range,
-    shifted_viewing_range,
 )
 
 User = get_user_model()
@@ -51,32 +53,32 @@ def owner(db):
 
 @pytest.fixture
 def sakura(db):
-    return BonsaiSpecies.objects.create(
+    return create_species(
         slug="sakura-test",
         name="桜",
-        monthly_tasks=[
+        tasks=[
             {"month": 4, "period": "上旬", "task_type": "observation", "description": "開花期。"},
             {"month": 4, "period": "下旬", "task_type": "pruning", "description": "花後の剪定。"},
         ],
-        viewing_seasons=[season("flower", 3, "下旬", 4, "上旬")],
+        viewings=[season("flower", 3, "下旬", 4, "上旬")],
     )
 
 
 @pytest.fixture
 def ume(db):
-    return BonsaiSpecies.objects.create(
+    return create_species(
         slug="ume-test",
         name="梅",
-        viewing_seasons=[season("flower", 1, "下旬", 3, "上旬", shift="winter")],
+        viewings=[season("flower", 1, "下旬", 3, "上旬", shift="winter")],
     )
 
 
 @pytest.fixture
 def kaede(db):
-    return BonsaiSpecies.objects.create(
+    return create_species(
         slug="kaede-test",
         name="楓",
-        viewing_seasons=[season("foliage", 11, "下旬", 12, "上旬")],
+        viewings=[season("foliage", 11, "下旬", 12, "上旬")],
     )
 
 
@@ -121,10 +123,9 @@ def test_jun_range_labels():
     assert format_jun_range(33, 5) == "12月上旬〜2月下旬"
 
 
-def test_shifted_range_rejects_broken_entries():
-    assert shifted_viewing_range("x") is None
-    assert shifted_viewing_range(season("flower", 13, "上旬", 1, "上旬")) is None
-    assert shifted_viewing_range(season("flower", 3, "初旬", 4, "上旬")) is None
+def test_broken_range_cannot_be_saved(ume):
+    with pytest.raises(IntegrityError):
+        make_viewing(ume, **season("flower", 13, "上旬", 1, "上旬")).save()
 
 
 def test_season_spans_months(owner, sakura_plant, ume):
@@ -143,10 +144,10 @@ def test_season_spans_months(owner, sakura_plant, ume):
 
 
 def test_year_wrapping_season(owner):
-    roubai = BonsaiSpecies.objects.create(
+    roubai = create_species(
         slug="roubai-test",
         name="蝋梅",
-        viewing_seasons=[season("flower", 12, "上旬", 2, "下旬", shift="none")],
+        viewings=[season("flower", 12, "上旬", 2, "下旬", shift="none")],
     )
     BonsaiPlant.objects.create(user=owner, species=roubai, name="蝋梅 一号")
     assert names(owner, date(2026, 12, 1)) == ["蝋梅"]
@@ -290,23 +291,13 @@ def test_species_detail_shows_base_viewing_season(client, ume):
     assert "1月下旬〜3月上旬" in html
 
 
-def test_seed_viewing_seasons_are_valid():
-    """シードの見ごろはすべて旬の範囲として読める。"""
-    import json
-    from pathlib import Path
-
-    from django.conf import settings
-
-    seed = Path(settings.BASE_DIR) / "apps/bonsai/fixtures/bonsai_species_seed.json"
-    entries = [
-        (obj["fields"]["slug"], entry)
-        for obj in json.loads(seed.read_text())
-        for entry in obj["fields"]["viewing_seasons"]
-    ]
-    assert len(entries) >= 10
-    for slug, entry in entries:
-        assert shifted_viewing_range(entry) is not None, slug
-        assert entry["kind"] in {"flower", "foliage", "fruit"}, slug
+def test_seed_viewing_seasons_are_valid(db):
+    """初期データの見ごろは、管理画面で保存できる値になっている。"""
+    call_command("loaddata", "bonsai_species_seed", verbosity=0)
+    seasons = SpeciesViewingSeason.objects.all()
+    assert len(seasons) >= 10
+    for viewing in seasons:
+        viewing.full_clean()
 
 
 # ---------------------------------------------------------------------------
@@ -316,24 +307,24 @@ def test_seed_viewing_seasons_are_valid():
 def calendar_user(db):
     """梅（花 2 月・実 6 月）2 鉢、もみじ（紅葉 11 月）1 鉢、見ごろ情報なし 1 鉢を持つユーザー。"""
     owner = User.objects.create_user(email="calendar@example.com", password="pw12345!")
-    ume = BonsaiSpecies.objects.create(
+    ume = create_species(
         slug="cal-ume",
         name="梅",
-        viewing_seasons=[
+        viewings=[
             season("fruit", 6, "上旬", 6, "中旬"),
             season("flower", 2, "上旬", 3, "上旬"),
         ],
     )
-    momiji = BonsaiSpecies.objects.create(
+    momiji = create_species(
         slug="cal-momiji",
         name="もみじ",
-        viewing_seasons=[season("foliage", 11, "中旬", 12, "上旬")],
+        viewings=[season("foliage", 11, "中旬", 12, "上旬")],
     )
     pine = BonsaiSpecies.objects.create(slug="cal-pine", name="黒松")
-    BonsaiSpecies.objects.create(
+    create_species(
         slug="cal-sakura",
         name="桜",
-        viewing_seasons=[season("flower", 3, "下旬", 4, "上旬")],
+        viewings=[season("flower", 3, "下旬", 4, "上旬")],
     )
     BonsaiPlant.objects.create(user=owner, name="梅B", species=ume)
     BonsaiPlant.objects.create(user=owner, name="梅A", species=ume)

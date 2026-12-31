@@ -8,15 +8,6 @@
       "scientific_name": "Pinus thunbergii",
       "category": "conifer",
       "description": "日本を代表する松柏盆栽。荒々しい樹皮と力強い枝振りが特徴。日当たりと風通しを好み、芽摘み・葉抜きで樹勢をコントロールする。",
-      "monthly_tasks": [
-        {"month": 3, "period": "中旬", "task_type": "repotting", "description": "新芽が動き出す前に植え替え。2〜4年に一度が目安。"},
-        {"month": 4, "period": "上旬", "task_type": "fertilizing", "description": "玉肥を置き肥。新芽が伸びる前の元肥として施す。"},
-        {"month": 5, "period": "中旬", "task_type": "bud_pinching", "description": "新芽（みどり）の長さが揃ったら、強い芽は元から、弱い芽は半分残してつまむ。"},
-        {"month": 6, "period": "下旬", "task_type": "fertilizing", "description": "肥料止め。梅雨明けまでに施肥を控え、徒長を抑える。"},
-        {"month": 11, "period": "中旬", "task_type": "defoliation", "description": "古葉抜き。前年の古い葉を手で引き抜き、内部の日当たりと風通しを確保する。"},
-        {"month": 12, "period": "上旬", "task_type": "wiring", "description": "休眠期に入ったら針金かけ。樹液の動きが少なく形が決まりやすい。"}
-      ],
-      "viewing_seasons": [],
       "created_at": "2026-04-30T00:00:00+09:00",
       "updated_at": "2026-04-30T00:00:00+09:00"
     }
@@ -30,14 +21,6 @@
       "scientific_name": "Pinus parviflora",
       "category": "conifer",
       "description": "短く繊細な葉束が美しい松柏盆栽。比較的成長が遅く、優美な姿を長く楽しめる。乾燥気味の管理を好む。",
-      "monthly_tasks": [
-        {"month": 3, "period": "下旬", "task_type": "repotting", "description": "芽出し前に植え替え。3〜5年に一度を目安に、水はけのよい用土を使う。"},
-        {"month": 4, "period": "中旬", "task_type": "fertilizing", "description": "薄めの油かす肥を置き肥。黒松ほど多くは施さない。"},
-        {"month": 6, "period": "上旬", "task_type": "pruning", "description": "新芽が固まったら芽切り・芽数調整。バランスをとり古枝を整理。"},
-        {"month": 10, "period": "中旬", "task_type": "fertilizing", "description": "秋肥を施し冬越しの体力を養う。"},
-        {"month": 11, "period": "下旬", "task_type": "defoliation", "description": "古葉抜きで樹冠内部の通風と採光を確保する。"}
-      ],
-      "viewing_seasons": [],
       "created_at": "2026-04-30T00:00:00+09:00",
       "updated_at": "2026-04-30T00:00:00+09:00"
     }
@@ -51,14 +34,6 @@
       "scientific_name": "Juniperus chinensis",
       "category": "conifer",
       "description": "ジン・シャリの白骨美が魅力のヒノキ科。丈夫で初心者にも扱いやすい。乾燥に強く、葉水を好む。",
-      "monthly_tasks": [
-        {"month": 3, "period": "中旬", "task_type": "repotting", "description": "芽動き前に植え替え。2〜3年に一度が目安。"},
-        {"month": 5, "period": "上旬", "task_type": "pruning", "description": "伸びた新芽を指で摘み取る。鋏は葉先が褐色になるため避ける。"},
-        {"month": 7, "period": "中旬", "task_type": "leaf_misting", "description": "高温期は朝夕の葉水で葉色を保つ。"},
-        {"month": 9, "period": "上旬", "task_type": "wiring", "description": "枝の動きをつける針金かけの適期。古枝は折れやすいので注意。"},
-        {"month": 10, "period": "下旬", "task_type": "jin_shari", "description": "ジン・シャリの彫刻作業。樹液の動きが穏やかになる時期に行う。"}
-      ],
-      "viewing_seasons": [],
       "created_at": "2026-04-30T00:00:00+09:00",
       "updated_at": "2026-04-30T00:00:00+09:00"
     }
@@ -72,16 +47,6 @@
       "scientific_name": "Acer palmatum",
       "category": "broadleaf",
       "description": "新緑・紅葉・寒樹姿と四季を通じて楽しめる雑木盆栽の代表格。水切れに弱く、夏は葉焼け対策が必要。",
-      "monthly_tasks": [
-        {"month": 2, "period": "下旬", "task_type": "repotting", "description": "芽出し直前に植え替え。毎年〜2年に一度が目安。"},
-        {"month": 4, "period": "上旬", "task_type": "pruning", "description": "新芽が開いたら芽摘み。2葉を残して先を摘む。"},
-        {"month": 6, "period": "中旬", "task_type": "defoliation", "description": "葉刈りで二番芽を出し、葉を小型化する。樹勢のあるものに限る。"},
-        {"month": 7, "period": "上旬", "task_type": "leaf_misting", "description": "真夏は半日陰に移動。朝夕の葉水で葉焼けを防ぐ。"},
-        {"month": 11, "period": "中旬", "task_type": "observation", "description": "紅葉の鑑賞期。落葉したら寒樹姿を楽しむ。"}
-      ],
-      "viewing_seasons": [
-        {"kind": "foliage", "start_month": 11, "start_period": "下旬", "end_month": 12, "end_period": "上旬", "description": "紅葉の見ごろ。落葉後は寒樹姿も楽しめる。"}
-      ],
       "created_at": "2026-04-30T00:00:00+09:00",
       "updated_at": "2026-04-30T00:00:00+09:00"
     }
@@ -95,16 +60,6 @@
       "scientific_name": "Zelkova serrata",
       "category": "broadleaf",
       "description": "ほうき作りで知られる雑木盆栽。細かい枝分かれの繊細な樹形が美しい。水を好み夏場の灌水は十分に。",
-      "monthly_tasks": [
-        {"month": 3, "period": "上旬", "task_type": "repotting", "description": "芽出し前に植え替え。根の伸長が早いので毎年植え替えが望ましい。"},
-        {"month": 4, "period": "中旬", "task_type": "pruning", "description": "新芽が伸びたら2〜3節で摘み、Y字の枝分かれを作る。"},
-        {"month": 6, "period": "上旬", "task_type": "defoliation", "description": "全葉刈りで二番芽を促し、枝先を細かく分岐させる。"},
-        {"month": 7, "period": "中旬", "task_type": "watering", "description": "高温期は朝夕の灌水を欠かさない。水切れで枝枯れする。"},
-        {"month": 12, "period": "上旬", "task_type": "pruning", "description": "落葉後の透かし剪定。寒樹姿を整え、不要枝を整理する。"}
-      ],
-      "viewing_seasons": [
-        {"kind": "foliage", "start_month": 11, "start_period": "中旬", "end_month": 11, "end_period": "下旬", "description": "黄葉・紅葉の見ごろ。落葉後はほうき立ちの枝ぶりが見どころ。"}
-      ],
       "created_at": "2026-04-30T00:00:00+09:00",
       "updated_at": "2026-04-30T00:00:00+09:00"
     }
@@ -118,16 +73,6 @@
       "scientific_name": "Cerasus",
       "category": "flowering",
       "description": "春の花を楽しむ花物盆栽の代表。剪定口から枯れ込みやすいため切口の保護が必要。",
-      "monthly_tasks": [
-        {"month": 2, "period": "下旬", "task_type": "repotting", "description": "開花前の植え替え適期。根を傷めると花付きに影響するため最小限に。"},
-        {"month": 4, "period": "上旬", "task_type": "observation", "description": "開花期。花後すぐに花柄を摘み取り、樹勢の消耗を防ぐ。"},
-        {"month": 5, "period": "中旬", "task_type": "fertilizing", "description": "花後のお礼肥。来年の花芽形成のため油かすを置き肥。"},
-        {"month": 6, "period": "下旬", "task_type": "pest_control", "description": "アブラムシ・毛虫の防除。定期的に消毒する。"},
-        {"month": 9, "period": "中旬", "task_type": "pruning", "description": "込み合った枝を整理。切口には癒合剤を必ず塗る。"}
-      ],
-      "viewing_seasons": [
-        {"kind": "flower", "start_month": 3, "start_period": "下旬", "end_month": 4, "end_period": "上旬", "description": "開花から満開まで約1週間、満開から散るまで約1週間。"}
-      ],
       "created_at": "2026-04-30T00:00:00+09:00",
       "updated_at": "2026-04-30T00:00:00+09:00"
     }
@@ -141,16 +86,6 @@
       "scientific_name": "Prunus mume",
       "category": "flowering",
       "description": "早春に芳香のある花を咲かせる花物盆栽。古木感のある幹肌が魅力。強剪定にも耐える。",
-      "monthly_tasks": [
-        {"month": 2, "period": "中旬", "task_type": "observation", "description": "開花期。花を楽しんだあとは花柄を摘む。"},
-        {"month": 3, "period": "中旬", "task_type": "repotting", "description": "花後すぐに植え替え。根詰まりしやすいので毎年〜2年に一度。"},
-        {"month": 4, "period": "上旬", "task_type": "pruning", "description": "新芽が伸びたら2芽残して切り戻し。短枝に花芽がつく。"},
-        {"month": 6, "period": "中旬", "task_type": "fertilizing", "description": "花芽分化前の追肥。リン酸分の多い肥料を施す。"},
-        {"month": 11, "period": "下旬", "task_type": "wiring", "description": "落葉後の針金かけ。枝が硬く折れやすいので慎重に。"}
-      ],
-      "viewing_seasons": [
-        {"kind": "flower", "start_month": 1, "start_period": "下旬", "end_month": 3, "end_period": "上旬", "shift": "winter", "description": "花と香りを楽しむ。品種により早咲き・遅咲きがある。"}
-      ],
       "created_at": "2026-04-30T00:00:00+09:00",
       "updated_at": "2026-04-30T00:00:00+09:00"
     }
@@ -164,17 +99,6 @@
       "scientific_name": "Malus prunifolia",
       "category": "fruiting",
       "description": "春の白い花と秋の小さな赤い実を楽しめる実物盆栽。乾燥と過湿の両方に注意が必要。",
-      "monthly_tasks": [
-        {"month": 3, "period": "上旬", "task_type": "repotting", "description": "芽出し前に植え替え。2年に一度が目安。"},
-        {"month": 4, "period": "中旬", "task_type": "observation", "description": "開花期。受粉のため複数株を近くに置くと結実しやすい。"},
-        {"month": 5, "period": "下旬", "task_type": "pruning", "description": "結実を確認したら摘果。1枝1〜2果に絞り、樹勢を保つ。"},
-        {"month": 7, "period": "上旬", "task_type": "pest_control", "description": "黒星病・うどんこ病の防除。葉の裏まで丁寧に消毒する。"},
-        {"month": 10, "period": "中旬", "task_type": "observation", "description": "実の色付き観賞期。落果や鳥害に注意する。"}
-      ],
-      "viewing_seasons": [
-        {"kind": "flower", "start_month": 4, "start_period": "中旬", "end_month": 4, "end_period": "中旬", "description": "白い花が咲く。"},
-        {"kind": "fruit", "start_month": 10, "start_period": "上旬", "end_month": 11, "end_period": "下旬", "description": "実が赤く色付く。"}
-      ],
       "created_at": "2026-04-30T00:00:00+09:00",
       "updated_at": "2026-04-30T00:00:00+09:00"
     }
@@ -188,17 +112,6 @@
       "scientific_name": "Wisteria floribunda",
       "category": "flowering",
       "description": "長く垂れる花房を楽しむ花物。つるが伸びるため、花後の剪定で樹形を保つ。",
-      "monthly_tasks": [
-        {"month": 3, "period": "上旬", "task_type": "repotting", "description": "芽が動く前に植え替え。2〜3年に一度が目安。太い根は傷めないようにする。"},
-        {"month": 5, "period": "上旬", "task_type": "pruning", "description": "花が終わったら、実になる前に花房を付け根から切る。"},
-        {"month": 5, "period": "中旬", "task_type": "fertilizing", "description": "花後のお礼肥。窒素を控えめにし、リン酸の多い肥料を置き肥する。"},
-        {"month": 6, "period": "中旬", "task_type": "pruning", "description": "伸びすぎたつるを切り戻す。夏に花芽ができるので、強い剪定はこの時期までに済ませる。"},
-        {"month": 7, "period": "中旬", "task_type": "watering", "description": "水切れは花芽の減少につながる。真夏は朝夕の2回を目安に、たっぷり与える。"},
-        {"month": 12, "period": "中旬", "task_type": "pruning", "description": "落葉後の剪定。丸くふくらんだ花芽を残し、細長い葉芽の枝を2〜3芽で切る。"}
-      ],
-      "viewing_seasons": [
-        {"kind": "flower", "start_month": 4, "start_period": "中旬", "end_month": 4, "end_period": "下旬", "description": "花房が垂れ下がって咲く。"}
-      ],
       "created_at": "2026-04-30T00:00:00+09:00",
       "updated_at": "2026-04-30T00:00:00+09:00"
     }
@@ -212,18 +125,6 @@
       "scientific_name": "Rhododendron indicum",
       "category": "flowering",
       "description": "初夏に咲く花物盆栽の代表。品種が非常に多く、花色や咲き分けを楽しむ。",
-      "monthly_tasks": [
-        {"month": 4, "period": "中旬", "task_type": "pest_control", "description": "新芽やつぼみを食べる虫（ベニモンアオリンガなど）と、グンバイムシ・ハダニに注意。葉裏まで確認する。"},
-        {"month": 6, "period": "中旬", "task_type": "pruning", "description": "花がらを付け根から摘み、花後すぐに剪定する。枝先の芽は2本に絞る。夏には花芽ができるため、6月中に終える。"},
-        {"month": 6, "period": "下旬", "task_type": "repotting", "description": "花後の剪定に合わせて植え替え。用土は鹿沼土を主体にする。暑さが厳しい年は無理をせず見送る。"},
-        {"month": 7, "period": "下旬", "task_type": "watering", "description": "根が細く乾きに弱い。真夏は朝夕の2回を目安に与え、西日を避ける。"},
-        {"month": 9, "period": "中旬", "task_type": "fertilizing", "description": "暑さが収まったら秋の置き肥。植え替えた株は、根が落ち着いてから始める。"},
-        {"month": 9, "period": "下旬", "task_type": "pest_control", "description": "秋もつぼみを食べる虫が出る。枝先の芽に穴やふんがないか確認する。"},
-        {"month": 11, "period": "下旬", "task_type": "wiring", "description": "花芽を落とさないように針金かけ。枝が折れやすいので、少しずつ曲げる。"}
-      ],
-      "viewing_seasons": [
-        {"kind": "flower", "start_month": 5, "start_period": "下旬", "end_month": 6, "end_period": "上旬", "description": "5月下旬から6月上旬に咲く品種が多い。"}
-      ],
       "created_at": "2026-04-30T00:00:00+09:00",
       "updated_at": "2026-04-30T00:00:00+09:00"
     }
@@ -237,17 +138,6 @@
       "scientific_name": "Lagerstroemia indica",
       "category": "flowering",
       "description": "百日紅の名のとおり、夏から秋まで長く咲き続ける花物。なめらかな幹肌も見どころ。",
-      "monthly_tasks": [
-        {"month": 3, "period": "中旬", "task_type": "pruning", "description": "芽が動く前に剪定。今年伸びる枝の先に花が咲くので、前年の枝は短く切り戻してよい。"},
-        {"month": 4, "period": "中旬", "task_type": "repotting", "description": "新芽が動き出したら植え替え。寒さに弱いので、早春は避ける。2年に一度が目安。"},
-        {"month": 5, "period": "下旬", "task_type": "fertilizing", "description": "新しい枝が伸びる時期に置き肥。日当たりのよい場所に置くと花つきがよくなる。"},
-        {"month": 6, "period": "中旬", "task_type": "pest_control", "description": "うどんこ病が出やすい。白い粉がふいた葉は取り除き、枝を透かして風を通す。"},
-        {"month": 8, "period": "上旬", "task_type": "watering", "description": "開花中は水切れさせない。朝夕の2回を目安に与える。"},
-        {"month": 12, "period": "上旬", "task_type": "other", "description": "落葉後は、寒風と凍結を避けられる軒下などへ移す。"}
-      ],
-      "viewing_seasons": [
-        {"kind": "flower", "start_month": 7, "start_period": "中旬", "end_month": 9, "end_period": "下旬", "shift": "none", "description": "夏から秋にかけて約100日咲き続ける。"}
-      ],
       "created_at": "2026-04-30T00:00:00+09:00",
       "updated_at": "2026-04-30T00:00:00+09:00"
     }
@@ -261,17 +151,6 @@
       "scientific_name": "Pyracantha",
       "category": "fruiting",
       "description": "秋に赤や橙の実を枝いっぱいに付ける実物。丈夫で育てやすい。",
-      "monthly_tasks": [
-        {"month": 3, "period": "中旬", "task_type": "repotting", "description": "芽が動く前に植え替え。根詰まりしやすいので1〜2年に一度が目安。"},
-        {"month": 5, "period": "下旬", "task_type": "observation", "description": "白い小花が咲く。実をつけるため花がらは摘まず、花に水をかけないようにする。"},
-        {"month": 7, "period": "中旬", "task_type": "pruning", "description": "勢いよく伸びた枝を1〜2節残して切る。とげのある短い枝には花がつくので残す。"},
-        {"month": 8, "period": "下旬", "task_type": "watering", "description": "実が太る時期の水切れは落果のもと。乾いたらたっぷり与える。"},
-        {"month": 10, "period": "中旬", "task_type": "fertilizing", "description": "実が色付く時期の置き肥。樹の疲れを防ぐ。"},
-        {"month": 12, "period": "下旬", "task_type": "pruning", "description": "実を楽しんだら早めに摘み取り、込み合った枝を整理する。"}
-      ],
-      "viewing_seasons": [
-        {"kind": "fruit", "start_month": 10, "start_period": "上旬", "end_month": 12, "end_period": "下旬", "description": "10月ごろから実が色付く。"}
-      ],
       "created_at": "2026-04-30T00:00:00+09:00",
       "updated_at": "2026-04-30T00:00:00+09:00"
     }
@@ -285,17 +164,6 @@
       "scientific_name": "Camellia sasanqua",
       "category": "flowering",
       "description": "晩秋から初冬に咲く花物。椿より早く咲き、花びらが1枚ずつ散る。",
-      "monthly_tasks": [
-        {"month": 3, "period": "中旬", "task_type": "repotting", "description": "花が終わって暖かくなったら植え替え。2〜3年に一度、水はけのよい酸性の用土を使う。"},
-        {"month": 3, "period": "下旬", "task_type": "pruning", "description": "花後の剪定。夏に枝先へ花芽ができるため、4月までに終える。"},
-        {"month": 4, "period": "中旬", "task_type": "fertilizing", "description": "花後のお礼肥。油かすなどを置き肥する。"},
-        {"month": 5, "period": "中旬", "task_type": "pest_control", "description": "チャドクガの幼虫に注意。葉裏に群れていたら、触らずに枝ごと取り除く。"},
-        {"month": 8, "period": "下旬", "task_type": "pest_control", "description": "チャドクガの2回目の発生期。毛に触れるとかぶれるので、手袋と長袖で作業する。"},
-        {"month": 9, "period": "下旬", "task_type": "fertilizing", "description": "つぼみがふくらむ前の秋肥。開花中は与えない。"}
-      ],
-      "viewing_seasons": [
-        {"kind": "flower", "start_month": 11, "start_period": "上旬", "end_month": 12, "end_period": "下旬", "shift": "none", "description": "椿より早く、晩秋から初冬に咲く。"}
-      ],
       "created_at": "2026-04-30T00:00:00+09:00",
       "updated_at": "2026-04-30T00:00:00+09:00"
     }
@@ -309,17 +177,6 @@
       "scientific_name": "Camellia japonica",
       "category": "flowering",
       "description": "冬から春に咲く花物。光沢のある常緑の葉と花の対比を楽しむ。",
-      "monthly_tasks": [
-        {"month": 4, "period": "上旬", "task_type": "pruning", "description": "花後すぐに剪定。葉を2〜3枚残して切る。初夏に花芽ができるので、遅れないようにする。"},
-        {"month": 4, "period": "中旬", "task_type": "repotting", "description": "花が終わったら植え替え。2〜3年に一度、水はけのよい酸性の用土を使う。"},
-        {"month": 4, "period": "下旬", "task_type": "fertilizing", "description": "花後のお礼肥。植え替えた株は、1か月ほど待ってから与える。"},
-        {"month": 5, "period": "中旬", "task_type": "pest_control", "description": "チャドクガの幼虫に注意。葉裏に群れていたら、触らずに枝ごと取り除く。"},
-        {"month": 8, "period": "下旬", "task_type": "pest_control", "description": "チャドクガの2回目の発生期。抜け殻や卵の毛でもかぶれるので、素手で触らない。"},
-        {"month": 9, "period": "中旬", "task_type": "fertilizing", "description": "秋の置き肥。つぼみが多いときは、1枝に1つを目安に減らすと花が大きくなる。"}
-      ],
-      "viewing_seasons": [
-        {"kind": "flower", "start_month": 12, "start_period": "上旬", "end_month": 3, "end_period": "下旬", "shift": "winter", "description": "多くの品種が冬から春にかけて咲く。"}
-      ],
       "created_at": "2026-04-30T00:00:00+09:00",
       "updated_at": "2026-04-30T00:00:00+09:00"
     }
@@ -333,17 +190,6 @@
       "scientific_name": "Chimonanthus praecox",
       "category": "flowering",
       "description": "真冬に香りのよい黄色の花を咲かせる花物。",
-      "monthly_tasks": [
-        {"month": 2, "period": "下旬", "task_type": "pruning", "description": "花後すぐに剪定。花がらを摘み、伸びすぎた枝を2〜3芽残して切る。"},
-        {"month": 3, "period": "上旬", "task_type": "repotting", "description": "花後の芽出し前に植え替え。1〜2年に一度が目安。"},
-        {"month": 4, "period": "中旬", "task_type": "fertilizing", "description": "花後のお礼肥。窒素が多いと枝ばかり伸びるので、控えめにする。"},
-        {"month": 7, "period": "上旬", "task_type": "watering", "description": "夏は花芽ができる時期。水切れさせず、枝も切らないようにする。"},
-        {"month": 11, "period": "下旬", "task_type": "pruning", "description": "落葉後に不要な枝だけを整理。丸い花芽のついた枝は残す。"},
-        {"month": 12, "period": "下旬", "task_type": "observation", "description": "つぼみがほころぶ時期。大きな葉が残っていたら取り除くと、花が見やすい。"}
-      ],
-      "viewing_seasons": [
-        {"kind": "flower", "start_month": 12, "start_period": "上旬", "end_month": 2, "end_period": "下旬", "shift": "winter", "description": "ろう細工のような黄色い花と香りを楽しむ。"}
-      ],
       "created_at": "2026-04-30T00:00:00+09:00",
       "updated_at": "2026-04-30T00:00:00+09:00"
     }
@@ -357,16 +203,6 @@
       "scientific_name": "Pinus densiflora",
       "category": "conifer",
       "description": "赤みを帯びた幹肌と、細くやわらかな葉が特徴の松柏盆栽。黒松より樹勢がおだやかで、繊細な文人木などに向く。日当たりと風通しを好み、過湿を嫌う。",
-      "monthly_tasks": [
-        {"month": 3, "period": "下旬", "task_type": "repotting", "description": "芽が動く前に植え替え。3年に一度を目安に、水はけのよい用土を使う。"},
-        {"month": 4, "period": "下旬", "task_type": "bud_pinching", "description": "伸びた新芽（みどり）の長さをそろえるように摘む。弱い芽は触らない。"},
-        {"month": 6, "period": "中旬", "task_type": "bud_pinching", "description": "芽切り。今年伸びた芽を付け根で切り、短い二番芽を出させる。弱った樹や植え替えた年は行わない。"},
-        {"month": 8, "period": "下旬", "task_type": "bud_pinching", "description": "二番芽の芽かき。1か所に2芽を残し、強すぎる芽や弱すぎる芽を取る。"},
-        {"month": 9, "period": "下旬", "task_type": "fertilizing", "description": "秋の置き肥。冬に向けて樹に力をつける。"},
-        {"month": 11, "period": "下旬", "task_type": "defoliation", "description": "古葉取り。昨年の葉を取り除き、枝の内側まで日を当てる。"},
-        {"month": 12, "period": "中旬", "task_type": "wiring", "description": "冬の針金かけ。樹皮がはがれやすいので、ていねいに巻く。"}
-      ],
-      "viewing_seasons": [],
       "created_at": "2026-12-31T00:00:00+09:00",
       "updated_at": "2026-12-31T00:00:00+09:00"
     }
@@ -380,16 +216,6 @@
       "scientific_name": "Juniperus rigida",
       "category": "conifer",
       "description": "読みは「としょう」。鋭くとがった葉と、荒々しい舎利が見どころの松柏盆栽。暖かさと日当たりを好み、寒い時期の手入れを嫌う。芽数が多く、こまめな芽摘みで姿を保つ。",
-      "monthly_tasks": [
-        {"month": 4, "period": "下旬", "task_type": "repotting", "description": "十分に暖かくなってから植え替え。根は切りすぎず、外側を整理する程度にとどめる。"},
-        {"month": 5, "period": "中旬", "task_type": "bud_pinching", "description": "新芽が伸びて勢いがついたら、指先でつまんで引き抜くように摘む。"},
-        {"month": 6, "period": "中旬", "task_type": "fertilizing", "description": "生育期の置き肥。芽摘みを続ける樹には、肥料を切らさない。"},
-        {"month": 7, "period": "上旬", "task_type": "bud_pinching", "description": "伸びた芽から順に、くり返し摘む。樹冠の輪郭をそろえる。"},
-        {"month": 8, "period": "上旬", "task_type": "leaf_misting", "description": "乾燥するとハダニがつきやすい。朝夕に葉水をして、葉裏も洗う。"},
-        {"month": 9, "period": "上旬", "task_type": "bud_pinching", "description": "今年最後の芽摘み。寒くなる前に終え、樹を休ませる。"},
-        {"month": 12, "period": "上旬", "task_type": "other", "description": "寒風と霜を避けられる場所へ移す。冬の強い手入れは控える。"}
-      ],
-      "viewing_seasons": [],
       "created_at": "2026-12-31T00:00:00+09:00",
       "updated_at": "2026-12-31T00:00:00+09:00"
     }
@@ -403,15 +229,6 @@
       "scientific_name": "Cryptomeria japonica",
       "category": "conifer",
       "description": "まっすぐに立つ姿が美しく、直幹や寄せ植えで大樹の景色を表せる。水と湿り気を好み、乾燥を嫌う。冬は葉が茶色くなるが、春には緑に戻る。",
-      "monthly_tasks": [
-        {"month": 4, "period": "中旬", "task_type": "repotting", "description": "冬に茶色くなった葉が緑に戻るころ植え替え。2〜3年に一度が目安。"},
-        {"month": 5, "period": "下旬", "task_type": "bud_pinching", "description": "房になった新芽を、指で半分ほどつまみ取る。はさみで葉を切ると茶色くなる。"},
-        {"month": 6, "period": "下旬", "task_type": "fertilizing", "description": "生育期の置き肥。葉色を見ながら控えめに与える。"},
-        {"month": 7, "period": "下旬", "task_type": "leaf_misting", "description": "乾燥を嫌う。朝夕の水やりに加え、葉水で湿り気を保つ。"},
-        {"month": 9, "period": "下旬", "task_type": "bud_pinching", "description": "秋の芽摘み。伸びた芽をそろえ、冬に入る前の姿を整える。"},
-        {"month": 12, "period": "上旬", "task_type": "other", "description": "霜や寒風が当たると葉が傷む。軒下などへ移して保護する。"}
-      ],
-      "viewing_seasons": [],
       "created_at": "2026-12-31T00:00:00+09:00",
       "updated_at": "2026-12-31T00:00:00+09:00"
     }
@@ -425,15 +242,6 @@
       "scientific_name": "Chamaecyparis obtusa",
       "category": "conifer",
       "description": "うろこ状の葉が重なり、やわらかな枝棚をつくる。盆栽では葉の細かい津山檜や石化檜がよく使われる。古い枝からは芽が出にくいので、枝の内側の葉を守ることが大切。",
-      "monthly_tasks": [
-        {"month": 4, "period": "上旬", "task_type": "repotting", "description": "新芽が動くころに植え替え。2〜3年に一度が目安。水切れに弱いので、作業後は半日陰で休ませる。"},
-        {"month": 5, "period": "中旬", "task_type": "bud_pinching", "description": "伸びた枝先を指で摘む。葉のない部分まで切ると、その枝は枯れやすい。"},
-        {"month": 6, "period": "上旬", "task_type": "pruning", "description": "重なった枝葉を透かし、内側の芽に日を当てる。"},
-        {"month": 7, "period": "下旬", "task_type": "watering", "description": "乾かしすぎると葉が枯れ込む。夏は朝夕の水やりと葉水を欠かさない。"},
-        {"month": 9, "period": "上旬", "task_type": "bud_pinching", "description": "今年最後の芽摘み。輪郭から飛び出した芽だけを摘む。"},
-        {"month": 10, "period": "上旬", "task_type": "fertilizing", "description": "秋の置き肥。冬越しの力をつける。"}
-      ],
-      "viewing_seasons": [],
       "created_at": "2026-12-31T00:00:00+09:00",
       "updated_at": "2026-12-31T00:00:00+09:00"
     }
@@ -447,16 +255,6 @@
       "scientific_name": "Picea glehnii",
       "category": "conifer",
       "description": "読みは「えぞまつ」。北海道などに自生し、盆栽ではアカエゾマツを指すことが多い。短く密な葉と、荒れた幹肌に北国の趣がある。寒さには強いが、暖地の夏の暑さと蒸れは苦手。",
-      "monthly_tasks": [
-        {"month": 3, "period": "下旬", "task_type": "repotting", "description": "新芽が動き出す直前に植え替え。その年の芽摘みは控え、樹の回復を優先する。"},
-        {"month": 4, "period": "下旬", "task_type": "bud_pinching", "description": "新芽が7割ほど伸びたら、はさみを使わず指で3分の2ほど摘む。"},
-        {"month": 5, "period": "下旬", "task_type": "fertilizing", "description": "新芽が落ち着いたら置き肥。薄めを心がける。"},
-        {"month": 7, "period": "中旬", "task_type": "other", "description": "夏越しの準備。風通しのよい半日陰へ移し、蒸れと西日を防ぐ。"},
-        {"month": 8, "period": "上旬", "task_type": "pest_control", "description": "乾燥するとハダニがつきやすい。葉水をしながら、葉色のかすれがないか確認する。"},
-        {"month": 10, "period": "中旬", "task_type": "fertilizing", "description": "秋の置き肥。暑さで弱った樹に力をつける。"},
-        {"month": 11, "period": "下旬", "task_type": "wiring", "description": "休眠期の針金かけ。枝が戻りやすいので、効き具合を見ながら長めにかける。"}
-      ],
-      "viewing_seasons": [],
       "created_at": "2026-12-31T00:00:00+09:00",
       "updated_at": "2026-12-31T00:00:00+09:00"
     }
@@ -470,18 +268,6 @@
       "scientific_name": "Acer buergerianum",
       "category": "broadleaf",
       "description": "三つに切れ込んだ葉と、はがれて表情の出る幹肌が特徴。樹勢が強く芽吹きもよいため、枝づくりを学びやすい。秋は黄色から赤へ色が移る。",
-      "monthly_tasks": [
-        {"month": 3, "period": "上旬", "task_type": "repotting", "description": "芽出し前に植え替え。根がよく伸びるので、若い樹は毎年、古い樹は2〜3年に一度が目安。"},
-        {"month": 4, "period": "中旬", "task_type": "bud_pinching", "description": "新芽が伸びたら、1〜2節残して先を摘む。伸びるたびにくり返す。"},
-        {"month": 5, "period": "中旬", "task_type": "fertilizing", "description": "新葉が固まったら置き肥。葉刈りをする樹には、とくにしっかり与える。"},
-        {"month": 6, "period": "上旬", "task_type": "defoliation", "description": "元気な樹だけ葉刈りをする。葉柄を残して切ると、小さな葉と細かい枝が出る。"},
-        {"month": 7, "period": "下旬", "task_type": "watering", "description": "夏の水切れは葉焼けのもと。朝夕の2回を目安に与え、西日を避ける。"},
-        {"month": 11, "period": "下旬", "task_type": "observation", "description": "紅葉の鑑賞期。夏の間、葉を傷めずに保てたかが色に表れる。"},
-        {"month": 12, "period": "中旬", "task_type": "pruning", "description": "落葉後に枝の流れを確認し、徒長枝や重なった枝を整理する。"}
-      ],
-      "viewing_seasons": [
-        {"kind": "foliage", "start_month": 11, "start_period": "中旬", "end_month": 12, "end_period": "上旬", "description": "黄色から橙、赤へと色が移る。"}
-      ],
       "created_at": "2026-12-31T00:00:00+09:00",
       "updated_at": "2026-12-31T00:00:00+09:00"
     }
@@ -495,18 +281,6 @@
       "scientific_name": "Fagus crenata",
       "category": "broadleaf",
       "description": "白くなめらかな幹肌が美しい雑木盆栽。冬も枯れ葉を枝に残す姿に趣がある。芽吹きは年に一度が基本で、春の芽摘みがその年の姿を決める。",
-      "monthly_tasks": [
-        {"month": 2, "period": "下旬", "task_type": "pruning", "description": "残った枯れ葉を取り除き、芽が動く前に不要な枝を整理する。"},
-        {"month": 3, "period": "中旬", "task_type": "repotting", "description": "芽出し前に植え替え。若い樹は毎年、古い樹は2〜3年に一度。細い根のない太根は切り詰めない。"},
-        {"month": 4, "period": "中旬", "task_type": "bud_pinching", "description": "冬芽がほどけて伸び始めたら、葉が開ききる前に先を摘む。芽の動きは早いので毎日確認する。"},
-        {"month": 5, "period": "下旬", "task_type": "fertilizing", "description": "新葉が固まってから控えめに置き肥。多すぎると枝が間延びする。"},
-        {"month": 7, "period": "上旬", "task_type": "defoliation", "description": "込み合った上部の葉を切り、内側に日と風を通す。すべての葉は刈らない。"},
-        {"month": 8, "period": "上旬", "task_type": "watering", "description": "夏は乾きやすい。朝夕の水やりを欠かさず、西日を避けて葉焼けを防ぐ。"},
-        {"month": 10, "period": "中旬", "task_type": "fertilizing", "description": "秋の置き肥。来春の芽に力をつける。"}
-      ],
-      "viewing_seasons": [
-        {"kind": "foliage", "start_month": 11, "start_period": "中旬", "end_month": 11, "end_period": "下旬", "description": "葉が黄色から茶褐色に変わる。枯れ葉は冬の間も枝に残る。"}
-      ],
       "created_at": "2026-12-31T00:00:00+09:00",
       "updated_at": "2026-12-31T00:00:00+09:00"
     }
@@ -520,18 +294,6 @@
       "scientific_name": "Ginkgo biloba",
       "category": "broadleaf",
       "description": "扇形の葉と、秋の鮮やかな黄葉を楽しむ。小枝は多く出ないため、力強い幹と葉の色を主役にする。根は水分が多く、冬の凍結に注意が必要。",
-      "monthly_tasks": [
-        {"month": 2, "period": "下旬", "task_type": "pruning", "description": "芽が動く前の剪定。太い枝の切り口には保護剤を塗る。"},
-        {"month": 3, "period": "下旬", "task_type": "repotting", "description": "芽が少しふくらんだら植え替え。2〜3年に一度、長い根を切り詰める。"},
-        {"month": 5, "period": "上旬", "task_type": "bud_pinching", "description": "長く伸びる枝だけ、葉を1〜2枚残して先を摘む。短い枝はそのまま残す。"},
-        {"month": 5, "period": "下旬", "task_type": "fertilizing", "description": "新葉が固まったら置き肥。真夏は休む。"},
-        {"month": 8, "period": "上旬", "task_type": "watering", "description": "水切れすると葉の縁が茶色くなり、黄葉が楽しめない。朝夕の2回を目安に与える。"},
-        {"month": 11, "period": "下旬", "task_type": "observation", "description": "黄葉の鑑賞期。日によく当て、夜は冷える屋外に置くと色が冴える。"},
-        {"month": 12, "period": "中旬", "task_type": "other", "description": "落葉後は、鉢土が凍らない軒下などへ移す。"}
-      ],
-      "viewing_seasons": [
-        {"kind": "foliage", "start_month": 11, "start_period": "中旬", "end_month": 12, "end_period": "上旬", "description": "葉が鮮やかな黄色に染まる。"}
-      ],
       "created_at": "2026-12-31T00:00:00+09:00",
       "updated_at": "2026-12-31T00:00:00+09:00"
     }
@@ -545,19 +307,6 @@
       "scientific_name": "Stewartia monadelpha",
       "category": "broadleaf",
       "description": "赤褐色のなめらかな幹肌が最大の魅力。夏の初めに小さな白い花が咲き、秋は紅葉も楽しめる。水を好み、強い日差しと乾燥が苦手。",
-      "monthly_tasks": [
-        {"month": 3, "period": "中旬", "task_type": "repotting", "description": "芽出し前に植え替え。若い樹は毎年、成木は2年に一度が目安。弱酸性の用土を好む。"},
-        {"month": 4, "period": "下旬", "task_type": "bud_pinching", "description": "新芽の先をこまめに摘み、細かい枝をつくる。夏まで伸びるたびに続ける。"},
-        {"month": 5, "period": "下旬", "task_type": "fertilizing", "description": "新葉が固まったら控えめに置き肥。多いと枝が太く間延びする。"},
-        {"month": 7, "period": "上旬", "task_type": "other", "description": "梅雨明け前に半日陰へ移す。強い日差しと乾燥で葉が焼けやすい。"},
-        {"month": 8, "period": "上旬", "task_type": "watering", "description": "夏の水切れは枝枯れのもと。朝夕の2回を目安に与える。"},
-        {"month": 10, "period": "上旬", "task_type": "fertilizing", "description": "秋の置き肥。紅葉の前に軽く与える。"},
-        {"month": 12, "period": "上旬", "task_type": "pruning", "description": "落葉後に不要な枝を整理。樹皮に傷が残りやすいので、針金は最小限にする。"}
-      ],
-      "viewing_seasons": [
-        {"kind": "flower", "start_month": 6, "start_period": "中旬", "end_month": 7, "end_period": "上旬", "description": "椿に似た、小さな白い花が咲く。"},
-        {"kind": "foliage", "start_month": 11, "start_period": "上旬", "end_month": 11, "end_period": "下旬", "description": "赤から橙色に紅葉する。"}
-      ],
       "created_at": "2026-12-31T00:00:00+09:00",
       "updated_at": "2026-12-31T00:00:00+09:00"
     }
@@ -571,17 +320,6 @@
       "scientific_name": "Chaenomeles japonica 'Chojubai'",
       "category": "flowering",
       "description": "名前に梅とつくが、クサボケの仲間。春を中心に、秋にも朱赤色の花を咲かせる。枝が細かく分かれ、小さな鉢でも古木の雰囲気が出る。",
-      "monthly_tasks": [
-        {"month": 4, "period": "下旬", "task_type": "fertilizing", "description": "春の花が一段落したら置き肥。真夏を除いて秋まで続ける。"},
-        {"month": 5, "period": "中旬", "task_type": "pruning", "description": "伸びた新しい枝を2〜3芽残して切る。株元から出るひこばえは、不要なら早めに取る。"},
-        {"month": 6, "period": "下旬", "task_type": "pest_control", "description": "アブラムシや、葉に橙色の斑点が出る赤星病に注意。傷んだ葉は取り除く。"},
-        {"month": 8, "period": "上旬", "task_type": "watering", "description": "小さな鉢は乾きやすい。真夏は朝夕の2回を目安に与え、西日を避ける。"},
-        {"month": 9, "period": "下旬", "task_type": "repotting", "description": "秋の彼岸ごろに植え替え。根にこぶがあれば根頭がんしゅ病を疑い、道具を消毒して新しい用土を使う。"},
-        {"month": 11, "period": "下旬", "task_type": "pruning", "description": "落葉後に枝を整理。丸い花芽を残して切る。"}
-      ],
-      "viewing_seasons": [
-        {"kind": "flower", "start_month": 3, "start_period": "上旬", "end_month": 4, "end_period": "下旬", "description": "朱赤色の花が次々に咲く。秋にも返り咲くことがある。"}
-      ],
       "created_at": "2026-12-31T00:00:00+09:00",
       "updated_at": "2026-12-31T00:00:00+09:00"
     }
@@ -595,17 +333,6 @@
       "scientific_name": "Chaenomeles speciosa",
       "category": "flowering",
       "description": "春先に、葉より先に大きな花を咲かせる。品種が多く、紅・白・咲き分けなど花色も豊か。春の植え替えは根の病気を招きやすく、秋に行う。",
-      "monthly_tasks": [
-        {"month": 4, "period": "中旬", "task_type": "pruning", "description": "花が終わったら花がらを摘み、伸びた枝を2〜3芽残して切る。"},
-        {"month": 4, "period": "下旬", "task_type": "fertilizing", "description": "花後のお礼肥。夏の花芽づくりに備える。"},
-        {"month": 5, "period": "中旬", "task_type": "pest_control", "description": "葉に橙色の斑点が出たら赤星病。葉を取り除き、真柏など近くのビャクシン類から離す。"},
-        {"month": 7, "period": "下旬", "task_type": "watering", "description": "夏は花芽ができる時期。水切れと肥料の与えすぎを避ける。"},
-        {"month": 9, "period": "下旬", "task_type": "repotting", "description": "涼しくなったら植え替え。春に行うと根頭がんしゅ病が出やすい。古い土は落とし、新しい用土を使う。"},
-        {"month": 11, "period": "下旬", "task_type": "pruning", "description": "落葉後の剪定。丸い花芽のついた短い枝を残し、長い枝を切り戻す。"}
-      ],
-      "viewing_seasons": [
-        {"kind": "flower", "start_month": 3, "start_period": "中旬", "end_month": 4, "end_period": "上旬", "description": "葉が開く前に咲く。寒木瓜と呼ばれる早咲きは冬から咲く。"}
-      ],
       "created_at": "2026-12-31T00:00:00+09:00",
       "updated_at": "2026-12-31T00:00:00+09:00"
     }
@@ -619,18 +346,6 @@
       "scientific_name": "Gardenia jasminoides",
       "category": "flowering",
       "description": "初夏に、甘い香りの白い花を咲かせる常緑樹。一重咲きは、秋から冬に橙色の実も楽しめる。寒さと乾いた風が苦手。",
-      "monthly_tasks": [
-        {"month": 4, "period": "下旬", "task_type": "repotting", "description": "十分に暖かくなってから植え替え。1〜2年に一度、水はけのよい酸性の用土を使う。"},
-        {"month": 5, "period": "下旬", "task_type": "fertilizing", "description": "つぼみが見え始めるころに置き肥。葉が黄色いときは肥料切れや根詰まりを疑う。"},
-        {"month": 7, "period": "上旬", "task_type": "pruning", "description": "花後すぐに剪定。秋までに来年の花芽ができるので、遅れないようにする。実を楽しむ枝は残す。"},
-        {"month": 7, "period": "下旬", "task_type": "pest_control", "description": "オオスカシバの幼虫が葉を食べ尽くす。葉が減っていたら枝を探して取り除く。"},
-        {"month": 9, "period": "上旬", "task_type": "pest_control", "description": "オオスカシバは秋まで発生する。葉やふんを見て、早めに見つける。"},
-        {"month": 12, "period": "上旬", "task_type": "other", "description": "寒さに弱い。霜と寒風を避けて、軒下や凍らない室内へ移す。"}
-      ],
-      "viewing_seasons": [
-        {"kind": "flower", "start_month": 6, "start_period": "中旬", "end_month": 7, "end_period": "上旬", "description": "甘い香りの白い花が咲く。"},
-        {"kind": "fruit", "start_month": 11, "start_period": "上旬", "end_month": 12, "end_period": "下旬", "description": "一重咲きは、橙色の実が色付く。"}
-      ],
       "created_at": "2026-12-31T00:00:00+09:00",
       "updated_at": "2026-12-31T00:00:00+09:00"
     }
@@ -644,18 +359,6 @@
       "scientific_name": "Diospyros rhombifolia",
       "category": "fruiting",
       "description": "読みは「ろうやがき」。小さな柿のような実を、秋に枝いっぱいにつける。実の形や色は株によってさまざま。雌雄異株なので、実を楽しむには雌木と雄木がいる。",
-      "monthly_tasks": [
-        {"month": 3, "period": "上旬", "task_type": "pruning", "description": "芽が動く前に剪定。細かく枯れ込んだ枝や、込み合った枝を取り除く。"},
-        {"month": 3, "period": "中旬", "task_type": "repotting", "description": "芽出し前に植え替え。2〜3年に一度が目安。黒く長い根を整理する。"},
-        {"month": 4, "period": "下旬", "task_type": "observation", "description": "開花期。雄木を近くに置くか、雄花の花粉を筆で雌花につける。"},
-        {"month": 6, "period": "中旬", "task_type": "pruning", "description": "勢いよく伸びた不要な枝を切る。実のついた枝は残す。"},
-        {"month": 6, "period": "下旬", "task_type": "fertilizing", "description": "実が落ち着いてから置き肥。開花前後に与えると、実が落ちやすくなる。"},
-        {"month": 8, "period": "上旬", "task_type": "watering", "description": "水切れは落果のもと。朝夕の2回を目安に与える。"},
-        {"month": 12, "period": "下旬", "task_type": "other", "description": "実を長くつけたままにすると樹が疲れる。年内を目安に摘み取る。"}
-      ],
-      "viewing_seasons": [
-        {"kind": "fruit", "start_month": 10, "start_period": "中旬", "end_month": 12, "end_period": "中旬", "description": "実が橙色から朱色に色付く。"}
-      ],
       "created_at": "2026-12-31T00:00:00+09:00",
       "updated_at": "2026-12-31T00:00:00+09:00"
     }
@@ -669,18 +372,6 @@
       "scientific_name": "Ilex serrata",
       "category": "fruiting",
       "description": "葉が落ちたあとの枝に、赤い小さな実がびっしりと残る。雌雄異株で、実をつけるには雄木が近くにいる。水を好み、乾燥に弱い。",
-      "monthly_tasks": [
-        {"month": 1, "period": "下旬", "task_type": "pruning", "description": "実を摘み取り、実のついた枝を2〜3芽残して切り戻す。"},
-        {"month": 3, "period": "上旬", "task_type": "repotting", "description": "芽出し前に植え替え。根がよく伸びるので1〜2年に一度が目安。"},
-        {"month": 4, "period": "下旬", "task_type": "bud_pinching", "description": "花がつく春の新しい枝は摘まず、花芽のない枝だけ2〜3節で摘む。"},
-        {"month": 6, "period": "上旬", "task_type": "observation", "description": "開花期。雄木を近くに置き、花に水をかけないようにして受粉を助ける。"},
-        {"month": 7, "period": "上旬", "task_type": "fertilizing", "description": "実がついたのを確かめてから置き肥。開花前は控える。"},
-        {"month": 8, "period": "上旬", "task_type": "watering", "description": "水切れすると実が落ちる。真夏は朝夕の2回を目安に、たっぷり与える。"},
-        {"month": 10, "period": "下旬", "task_type": "observation", "description": "実の鑑賞期。鳥に食べられやすいので、ネットなどで守る。"}
-      ],
-      "viewing_seasons": [
-        {"kind": "fruit", "start_month": 10, "start_period": "上旬", "end_month": 12, "end_period": "下旬", "description": "赤い実が色付く。落葉後は実だけが枝に残る。"}
-      ],
       "created_at": "2026-12-31T00:00:00+09:00",
       "updated_at": "2026-12-31T00:00:00+09:00"
     }
@@ -694,21 +385,2396 @@
       "scientific_name": "Pseudocydonia sinensis",
       "category": "fruiting",
       "description": "まだらにはがれる幹肌、春の薄紅色の花、秋の大きな黄色い実と、見どころの多い実物。実は香りがよい。太りが早く、幹に迫力が出やすい。",
-      "monthly_tasks": [
-        {"month": 2, "period": "下旬", "task_type": "repotting", "description": "芽の動きが早いので、寒さがゆるんだら早めに植え替え。小さな鉢は毎年、大きめの鉢は2年に一度が目安。"},
-        {"month": 4, "period": "中旬", "task_type": "observation", "description": "開花期。実を楽しむ場合は、筆で花粉をつけると実がつきやすい。"},
-        {"month": 4, "period": "下旬", "task_type": "pest_control", "description": "葉に橙色の斑点が出たら赤星病。真柏など近くのビャクシン類から離し、傷んだ葉を取り除く。"},
-        {"month": 6, "period": "上旬", "task_type": "pruning", "description": "実は大きく樹が疲れやすい。小さな鉢なら1〜2個に絞って摘果する。"},
-        {"month": 7, "period": "中旬", "task_type": "pruning", "description": "長く伸びた枝の先を切り詰める。花は短い枝につくので、短枝は残す。"},
-        {"month": 10, "period": "中旬", "task_type": "fertilizing", "description": "秋の置き肥。実をつけた樹の回復を助ける。"},
-        {"month": 12, "period": "中旬", "task_type": "pruning", "description": "落葉後の剪定。短い枝を残し、長い枝を2〜3芽で切り戻す。"}
-      ],
-      "viewing_seasons": [
-        {"kind": "flower", "start_month": 4, "start_period": "上旬", "end_month": 4, "end_period": "中旬", "description": "薄紅色の花が、葉とともに開く。"},
-        {"kind": "fruit", "start_month": 10, "start_period": "中旬", "end_month": 11, "end_period": "下旬", "description": "大きな実が黄色く熟し、よい香りがする。"}
-      ],
       "created_at": "2026-12-31T00:00:00+09:00",
       "updated_at": "2026-12-31T00:00:00+09:00"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "92b11188-0bfe-5e49-80d5-5d6cc98b24e2",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000001",
+      "month": 3,
+      "period": 2,
+      "task_type": "repotting",
+      "description": "新芽が動き出す前に植え替え。2〜4年に一度が目安。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "a0bdabe2-1aa6-577b-b232-d9f13d5eb802",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000001",
+      "month": 4,
+      "period": 1,
+      "task_type": "fertilizing",
+      "description": "玉肥を置き肥。新芽が伸びる前の元肥として施す。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "db1746d6-1e6a-5c26-85ba-f6cdfe50d4d8",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000001",
+      "month": 5,
+      "period": 2,
+      "task_type": "bud_pinching",
+      "description": "新芽（みどり）の長さが揃ったら、強い芽は元から、弱い芽は半分残してつまむ。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "5b2995ee-61c4-5784-bba2-2570a09e1ed9",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000001",
+      "month": 6,
+      "period": 3,
+      "task_type": "fertilizing",
+      "description": "肥料止め。梅雨明けまでに施肥を控え、徒長を抑える。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "9ada9ff2-0c41-5a56-9bcf-8d3a8d503982",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000001",
+      "month": 11,
+      "period": 2,
+      "task_type": "defoliation",
+      "description": "古葉抜き。前年の古い葉を手で引き抜き、内部の日当たりと風通しを確保する。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "41b5d191-006b-56b3-bda1-ea65cc4835b9",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000001",
+      "month": 12,
+      "period": 1,
+      "task_type": "wiring",
+      "description": "休眠期に入ったら針金かけ。樹液の動きが少なく形が決まりやすい。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "2e6311e0-a320-5c33-8076-0cb19a770a97",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000002",
+      "month": 3,
+      "period": 3,
+      "task_type": "repotting",
+      "description": "芽出し前に植え替え。3〜5年に一度を目安に、水はけのよい用土を使う。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "154d331b-627a-53ef-9f3b-3390fd959d10",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000002",
+      "month": 4,
+      "period": 2,
+      "task_type": "fertilizing",
+      "description": "薄めの油かす肥を置き肥。黒松ほど多くは施さない。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "ea61ffac-f4f4-5ad7-be98-6d79a3548d50",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000002",
+      "month": 6,
+      "period": 1,
+      "task_type": "pruning",
+      "description": "新芽が固まったら芽切り・芽数調整。バランスをとり古枝を整理。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "00ab7dbb-842b-5d80-9f99-904d0f23be7a",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000002",
+      "month": 10,
+      "period": 2,
+      "task_type": "fertilizing",
+      "description": "秋肥を施し冬越しの体力を養う。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "651c3765-4846-53ec-85a6-c296e45e3c55",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000002",
+      "month": 11,
+      "period": 3,
+      "task_type": "defoliation",
+      "description": "古葉抜きで樹冠内部の通風と採光を確保する。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "670ab1aa-a86c-5d04-b974-b1ee547017ff",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000003",
+      "month": 3,
+      "period": 2,
+      "task_type": "repotting",
+      "description": "芽動き前に植え替え。2〜3年に一度が目安。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "f0126730-7746-5e74-8282-dc4822c244ff",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000003",
+      "month": 5,
+      "period": 1,
+      "task_type": "pruning",
+      "description": "伸びた新芽を指で摘み取る。鋏は葉先が褐色になるため避ける。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "323c8385-dd0d-5cec-a3a8-9729eab8e66e",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000003",
+      "month": 7,
+      "period": 2,
+      "task_type": "leaf_misting",
+      "description": "高温期は朝夕の葉水で葉色を保つ。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "5c6edcf7-79d8-5045-9ae9-07de4d26e141",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000003",
+      "month": 9,
+      "period": 1,
+      "task_type": "wiring",
+      "description": "枝の動きをつける針金かけの適期。古枝は折れやすいので注意。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "8b2c3470-2537-5106-a82e-f4c8bedaa074",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000003",
+      "month": 10,
+      "period": 3,
+      "task_type": "jin_shari",
+      "description": "ジン・シャリの彫刻作業。樹液の動きが穏やかになる時期に行う。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "bc324e7b-7c51-52b4-bd15-ac28f90a2f2e",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000004",
+      "month": 2,
+      "period": 3,
+      "task_type": "repotting",
+      "description": "芽出し直前に植え替え。毎年〜2年に一度が目安。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "0c84bcf3-4488-5f18-a2de-6b2c4b197c86",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000004",
+      "month": 4,
+      "period": 1,
+      "task_type": "pruning",
+      "description": "新芽が開いたら芽摘み。2葉を残して先を摘む。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "26fad18e-8fca-5b7c-bd9a-62db5250dd54",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000004",
+      "month": 6,
+      "period": 2,
+      "task_type": "defoliation",
+      "description": "葉刈りで二番芽を出し、葉を小型化する。樹勢のあるものに限る。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "29dbf3b0-4440-5d9a-932d-7837a2f27ad8",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000004",
+      "month": 7,
+      "period": 1,
+      "task_type": "leaf_misting",
+      "description": "真夏は半日陰に移動。朝夕の葉水で葉焼けを防ぐ。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "adffbce0-b159-53de-a0ef-540e3ccdf517",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000004",
+      "month": 11,
+      "period": 2,
+      "task_type": "observation",
+      "description": "紅葉の鑑賞期。落葉したら寒樹姿を楽しむ。"
+    }
+  },
+  {
+    "model": "bonsai.speciesviewingseason",
+    "pk": "3d3ecd00-b9f8-5975-8c0a-04cc6fed5994",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000004",
+      "kind": "foliage",
+      "start_month": 11,
+      "start_period": 3,
+      "end_month": 12,
+      "end_period": 1,
+      "shift": "",
+      "description": "紅葉の見ごろ。落葉後は寒樹姿も楽しめる。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "83e17c02-c787-59d6-8390-25e45eb6a1bc",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000005",
+      "month": 3,
+      "period": 1,
+      "task_type": "repotting",
+      "description": "芽出し前に植え替え。根の伸長が早いので毎年植え替えが望ましい。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "6a9b46a7-ed0e-5fc4-ad46-afc674879139",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000005",
+      "month": 4,
+      "period": 2,
+      "task_type": "pruning",
+      "description": "新芽が伸びたら2〜3節で摘み、Y字の枝分かれを作る。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "c4748afb-9bfb-537f-bfa3-618518d6ae25",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000005",
+      "month": 6,
+      "period": 1,
+      "task_type": "defoliation",
+      "description": "全葉刈りで二番芽を促し、枝先を細かく分岐させる。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "d17452ab-01c1-50b5-9e36-acc580f8b7a8",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000005",
+      "month": 7,
+      "period": 2,
+      "task_type": "watering",
+      "description": "高温期は朝夕の灌水を欠かさない。水切れで枝枯れする。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "dcc764d0-5719-513f-be85-5768040496a1",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000005",
+      "month": 12,
+      "period": 1,
+      "task_type": "pruning",
+      "description": "落葉後の透かし剪定。寒樹姿を整え、不要枝を整理する。"
+    }
+  },
+  {
+    "model": "bonsai.speciesviewingseason",
+    "pk": "8eaa08c5-2671-5f1f-a65f-ff42e11c3614",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000005",
+      "kind": "foliage",
+      "start_month": 11,
+      "start_period": 2,
+      "end_month": 11,
+      "end_period": 3,
+      "shift": "",
+      "description": "黄葉・紅葉の見ごろ。落葉後はほうき立ちの枝ぶりが見どころ。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "4e63903f-0525-5d77-b68f-3e999d9586ef",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000006",
+      "month": 2,
+      "period": 3,
+      "task_type": "repotting",
+      "description": "開花前の植え替え適期。根を傷めると花付きに影響するため最小限に。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "b502dcf3-c642-5aa6-9ab9-0e78336c4d6f",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000006",
+      "month": 4,
+      "period": 1,
+      "task_type": "observation",
+      "description": "開花期。花後すぐに花柄を摘み取り、樹勢の消耗を防ぐ。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "2c60277a-84d9-5c0a-81ee-6f86b7a414aa",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000006",
+      "month": 5,
+      "period": 2,
+      "task_type": "fertilizing",
+      "description": "花後のお礼肥。来年の花芽形成のため油かすを置き肥。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "cf17487d-91ae-502b-a371-cc28ef61c24b",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000006",
+      "month": 6,
+      "period": 3,
+      "task_type": "pest_control",
+      "description": "アブラムシ・毛虫の防除。定期的に消毒する。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "2bba49f4-624b-5ef3-a09b-fb22b41d238e",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000006",
+      "month": 9,
+      "period": 2,
+      "task_type": "pruning",
+      "description": "込み合った枝を整理。切口には癒合剤を必ず塗る。"
+    }
+  },
+  {
+    "model": "bonsai.speciesviewingseason",
+    "pk": "434e514e-384a-57a1-8c10-7020a8443826",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000006",
+      "kind": "flower",
+      "start_month": 3,
+      "start_period": 3,
+      "end_month": 4,
+      "end_period": 1,
+      "shift": "",
+      "description": "開花から満開まで約1週間、満開から散るまで約1週間。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "5121dd70-16e3-5169-8635-6e74b81c736f",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000007",
+      "month": 2,
+      "period": 2,
+      "task_type": "observation",
+      "description": "開花期。花を楽しんだあとは花柄を摘む。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "76447a62-9972-5ad9-9e4e-091811d30b4c",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000007",
+      "month": 3,
+      "period": 2,
+      "task_type": "repotting",
+      "description": "花後すぐに植え替え。根詰まりしやすいので毎年〜2年に一度。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "3ff74676-8687-570d-b1d2-1bf19d0f473a",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000007",
+      "month": 4,
+      "period": 1,
+      "task_type": "pruning",
+      "description": "新芽が伸びたら2芽残して切り戻し。短枝に花芽がつく。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "77feae0f-c5ef-57dc-a2e0-91b51d501105",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000007",
+      "month": 6,
+      "period": 2,
+      "task_type": "fertilizing",
+      "description": "花芽分化前の追肥。リン酸分の多い肥料を施す。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "8b4cf405-d6d5-53d4-8c86-f17bcdf9583f",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000007",
+      "month": 11,
+      "period": 3,
+      "task_type": "wiring",
+      "description": "落葉後の針金かけ。枝が硬く折れやすいので慎重に。"
+    }
+  },
+  {
+    "model": "bonsai.speciesviewingseason",
+    "pk": "d9c83ff1-afea-555d-b64f-c41ea7b8b2a2",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000007",
+      "kind": "flower",
+      "start_month": 1,
+      "start_period": 3,
+      "end_month": 3,
+      "end_period": 1,
+      "shift": "winter",
+      "description": "花と香りを楽しむ。品種により早咲き・遅咲きがある。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "29bc50bd-3eb8-59e0-b235-b86e08ac58ed",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000008",
+      "month": 3,
+      "period": 1,
+      "task_type": "repotting",
+      "description": "芽出し前に植え替え。2年に一度が目安。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "af7f9af0-16ef-5a0c-bc40-606bd2944ff1",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000008",
+      "month": 4,
+      "period": 2,
+      "task_type": "observation",
+      "description": "開花期。受粉のため複数株を近くに置くと結実しやすい。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "6507a114-a18d-5564-9b94-7a0cb2f42bcc",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000008",
+      "month": 5,
+      "period": 3,
+      "task_type": "pruning",
+      "description": "結実を確認したら摘果。1枝1〜2果に絞り、樹勢を保つ。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "336bb8f1-ef31-5fbc-bb49-376980d549eb",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000008",
+      "month": 7,
+      "period": 1,
+      "task_type": "pest_control",
+      "description": "黒星病・うどんこ病の防除。葉の裏まで丁寧に消毒する。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "728d1478-ec9d-52e9-afa6-4fab37aeccb4",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000008",
+      "month": 10,
+      "period": 2,
+      "task_type": "observation",
+      "description": "実の色付き観賞期。落果や鳥害に注意する。"
+    }
+  },
+  {
+    "model": "bonsai.speciesviewingseason",
+    "pk": "83f8ec44-5be9-5b9c-aa90-7ba2247de656",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000008",
+      "kind": "flower",
+      "start_month": 4,
+      "start_period": 2,
+      "end_month": 4,
+      "end_period": 2,
+      "shift": "",
+      "description": "白い花が咲く。"
+    }
+  },
+  {
+    "model": "bonsai.speciesviewingseason",
+    "pk": "a250b536-7eed-549b-b5b7-56a506125381",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000008",
+      "kind": "fruit",
+      "start_month": 10,
+      "start_period": 1,
+      "end_month": 11,
+      "end_period": 3,
+      "shift": "",
+      "description": "実が赤く色付く。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "f2e7fa80-c23c-57a2-8e73-1a0cf573edb9",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000009",
+      "month": 3,
+      "period": 1,
+      "task_type": "repotting",
+      "description": "芽が動く前に植え替え。2〜3年に一度が目安。太い根は傷めないようにする。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "6d3e7863-d6e0-515b-a82e-650e96178295",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000009",
+      "month": 5,
+      "period": 1,
+      "task_type": "pruning",
+      "description": "花が終わったら、実になる前に花房を付け根から切る。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "ad19c30e-134f-53a0-a989-1793cca2b370",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000009",
+      "month": 5,
+      "period": 2,
+      "task_type": "fertilizing",
+      "description": "花後のお礼肥。窒素を控えめにし、リン酸の多い肥料を置き肥する。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "edbab669-95bf-55c9-aed5-4492691b2f79",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000009",
+      "month": 6,
+      "period": 2,
+      "task_type": "pruning",
+      "description": "伸びすぎたつるを切り戻す。夏に花芽ができるので、強い剪定はこの時期までに済ませる。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "dc0a6cd7-2da7-5aa5-98c9-ceb378331467",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000009",
+      "month": 7,
+      "period": 2,
+      "task_type": "watering",
+      "description": "水切れは花芽の減少につながる。真夏は朝夕の2回を目安に、たっぷり与える。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "1e99d096-2dbe-59a8-a349-c1db22c2c048",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000009",
+      "month": 12,
+      "period": 2,
+      "task_type": "pruning",
+      "description": "落葉後の剪定。丸くふくらんだ花芽を残し、細長い葉芽の枝を2〜3芽で切る。"
+    }
+  },
+  {
+    "model": "bonsai.speciesviewingseason",
+    "pk": "1aed47c3-e80a-5afa-8c08-fce7daa2ece5",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000009",
+      "kind": "flower",
+      "start_month": 4,
+      "start_period": 2,
+      "end_month": 4,
+      "end_period": 3,
+      "shift": "",
+      "description": "花房が垂れ下がって咲く。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "dc8ee2cb-b682-536a-b378-0804f1fc4c05",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000010",
+      "month": 4,
+      "period": 2,
+      "task_type": "pest_control",
+      "description": "新芽やつぼみを食べる虫（ベニモンアオリンガなど）と、グンバイムシ・ハダニに注意。葉裏まで確認する。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "c641340b-5200-5efc-8fb4-ffbe0caad29a",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000010",
+      "month": 6,
+      "period": 2,
+      "task_type": "pruning",
+      "description": "花がらを付け根から摘み、花後すぐに剪定する。枝先の芽は2本に絞る。夏には花芽ができるため、6月中に終える。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "7b8b296a-a60e-5815-b0dc-670b50aae037",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000010",
+      "month": 6,
+      "period": 3,
+      "task_type": "repotting",
+      "description": "花後の剪定に合わせて植え替え。用土は鹿沼土を主体にする。暑さが厳しい年は無理をせず見送る。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "fcab62e0-d453-58e0-bd2b-2856c0175982",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000010",
+      "month": 7,
+      "period": 3,
+      "task_type": "watering",
+      "description": "根が細く乾きに弱い。真夏は朝夕の2回を目安に与え、西日を避ける。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "dd98c94f-dbf6-574b-9770-23152d48c179",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000010",
+      "month": 9,
+      "period": 2,
+      "task_type": "fertilizing",
+      "description": "暑さが収まったら秋の置き肥。植え替えた株は、根が落ち着いてから始める。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "3cc24470-ac85-592a-a686-c6116ffbeaf1",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000010",
+      "month": 9,
+      "period": 3,
+      "task_type": "pest_control",
+      "description": "秋もつぼみを食べる虫が出る。枝先の芽に穴やふんがないか確認する。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "cfb1ef13-6af0-5ed1-bd02-695c4900a001",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000010",
+      "month": 11,
+      "period": 3,
+      "task_type": "wiring",
+      "description": "花芽を落とさないように針金かけ。枝が折れやすいので、少しずつ曲げる。"
+    }
+  },
+  {
+    "model": "bonsai.speciesviewingseason",
+    "pk": "4b852152-6ea0-5a8f-bca4-8fbe7e8eaf34",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000010",
+      "kind": "flower",
+      "start_month": 5,
+      "start_period": 3,
+      "end_month": 6,
+      "end_period": 1,
+      "shift": "",
+      "description": "5月下旬から6月上旬に咲く品種が多い。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "d07b5067-87a3-553f-990e-7f19036613bb",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000011",
+      "month": 3,
+      "period": 2,
+      "task_type": "pruning",
+      "description": "芽が動く前に剪定。今年伸びる枝の先に花が咲くので、前年の枝は短く切り戻してよい。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "4a32e960-651d-5f45-beda-5594034e5bdb",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000011",
+      "month": 4,
+      "period": 2,
+      "task_type": "repotting",
+      "description": "新芽が動き出したら植え替え。寒さに弱いので、早春は避ける。2年に一度が目安。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "5412079c-63d1-500f-a8d4-23f97b8a96bb",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000011",
+      "month": 5,
+      "period": 3,
+      "task_type": "fertilizing",
+      "description": "新しい枝が伸びる時期に置き肥。日当たりのよい場所に置くと花つきがよくなる。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "5b990307-0d4f-5b46-aa61-659691f91993",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000011",
+      "month": 6,
+      "period": 2,
+      "task_type": "pest_control",
+      "description": "うどんこ病が出やすい。白い粉がふいた葉は取り除き、枝を透かして風を通す。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "aa14f5c5-0f11-51c8-9572-8d06290ddfe3",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000011",
+      "month": 8,
+      "period": 1,
+      "task_type": "watering",
+      "description": "開花中は水切れさせない。朝夕の2回を目安に与える。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "9a904c83-3cd2-504c-878e-6ee4cad0c6c9",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000011",
+      "month": 12,
+      "period": 1,
+      "task_type": "other",
+      "description": "落葉後は、寒風と凍結を避けられる軒下などへ移す。"
+    }
+  },
+  {
+    "model": "bonsai.speciesviewingseason",
+    "pk": "98698c35-02cb-5315-ab6b-b1ebe3d00fd3",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000011",
+      "kind": "flower",
+      "start_month": 7,
+      "start_period": 2,
+      "end_month": 9,
+      "end_period": 3,
+      "shift": "none",
+      "description": "夏から秋にかけて約100日咲き続ける。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "8829255f-6e0e-51ca-90bc-e4cc3c5f4cb7",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000012",
+      "month": 3,
+      "period": 2,
+      "task_type": "repotting",
+      "description": "芽が動く前に植え替え。根詰まりしやすいので1〜2年に一度が目安。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "14bca671-c2d1-5696-a58b-a6eaade38bca",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000012",
+      "month": 5,
+      "period": 3,
+      "task_type": "observation",
+      "description": "白い小花が咲く。実をつけるため花がらは摘まず、花に水をかけないようにする。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "17e08a3c-0174-53c1-a153-38a1c72a0192",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000012",
+      "month": 7,
+      "period": 2,
+      "task_type": "pruning",
+      "description": "勢いよく伸びた枝を1〜2節残して切る。とげのある短い枝には花がつくので残す。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "811c06a9-d524-5985-bf57-8b6ede0ee978",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000012",
+      "month": 8,
+      "period": 3,
+      "task_type": "watering",
+      "description": "実が太る時期の水切れは落果のもと。乾いたらたっぷり与える。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "ed9f0a36-38ef-5049-89cf-6678c384f23d",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000012",
+      "month": 10,
+      "period": 2,
+      "task_type": "fertilizing",
+      "description": "実が色付く時期の置き肥。樹の疲れを防ぐ。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "69110a12-9958-5f63-8673-b990a2c2a38a",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000012",
+      "month": 12,
+      "period": 3,
+      "task_type": "pruning",
+      "description": "実を楽しんだら早めに摘み取り、込み合った枝を整理する。"
+    }
+  },
+  {
+    "model": "bonsai.speciesviewingseason",
+    "pk": "aa14f7bd-e49c-5e54-84ff-a3047cc68739",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000012",
+      "kind": "fruit",
+      "start_month": 10,
+      "start_period": 1,
+      "end_month": 12,
+      "end_period": 3,
+      "shift": "",
+      "description": "10月ごろから実が色付く。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "e41a2647-ff3a-5f7d-8aa9-e12881835884",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000013",
+      "month": 3,
+      "period": 2,
+      "task_type": "repotting",
+      "description": "花が終わって暖かくなったら植え替え。2〜3年に一度、水はけのよい酸性の用土を使う。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "58a1d8c3-e368-5a34-b7c5-d04286b74d9b",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000013",
+      "month": 3,
+      "period": 3,
+      "task_type": "pruning",
+      "description": "花後の剪定。夏に枝先へ花芽ができるため、4月までに終える。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "8a4097b7-8957-5553-9052-ef98c8fd70b4",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000013",
+      "month": 4,
+      "period": 2,
+      "task_type": "fertilizing",
+      "description": "花後のお礼肥。油かすなどを置き肥する。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "bec8fdae-cfa5-5365-b7f8-6590193b4d32",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000013",
+      "month": 5,
+      "period": 2,
+      "task_type": "pest_control",
+      "description": "チャドクガの幼虫に注意。葉裏に群れていたら、触らずに枝ごと取り除く。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "18bb639c-f79e-5be0-8b58-c6a8505766e9",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000013",
+      "month": 8,
+      "period": 3,
+      "task_type": "pest_control",
+      "description": "チャドクガの2回目の発生期。毛に触れるとかぶれるので、手袋と長袖で作業する。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "5ee9292d-cd63-5ba4-bd2c-665a8f22f2ba",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000013",
+      "month": 9,
+      "period": 3,
+      "task_type": "fertilizing",
+      "description": "つぼみがふくらむ前の秋肥。開花中は与えない。"
+    }
+  },
+  {
+    "model": "bonsai.speciesviewingseason",
+    "pk": "ec7cd396-b73f-582a-abf7-6843e347ad16",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000013",
+      "kind": "flower",
+      "start_month": 11,
+      "start_period": 1,
+      "end_month": 12,
+      "end_period": 3,
+      "shift": "none",
+      "description": "椿より早く、晩秋から初冬に咲く。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "8ba78a8e-a9ad-5bba-a45b-54c367a73c29",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000014",
+      "month": 4,
+      "period": 1,
+      "task_type": "pruning",
+      "description": "花後すぐに剪定。葉を2〜3枚残して切る。初夏に花芽ができるので、遅れないようにする。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "5ec09f29-f546-5f01-945a-1e430e9cb795",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000014",
+      "month": 4,
+      "period": 2,
+      "task_type": "repotting",
+      "description": "花が終わったら植え替え。2〜3年に一度、水はけのよい酸性の用土を使う。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "bbc62d29-1339-5340-83bf-685577a31823",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000014",
+      "month": 4,
+      "period": 3,
+      "task_type": "fertilizing",
+      "description": "花後のお礼肥。植え替えた株は、1か月ほど待ってから与える。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "4aefbc13-e46d-5b1d-8860-93dd8b8accb8",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000014",
+      "month": 5,
+      "period": 2,
+      "task_type": "pest_control",
+      "description": "チャドクガの幼虫に注意。葉裏に群れていたら、触らずに枝ごと取り除く。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "3526d2c2-4274-5c07-8d09-3aabc7ebc6d9",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000014",
+      "month": 8,
+      "period": 3,
+      "task_type": "pest_control",
+      "description": "チャドクガの2回目の発生期。抜け殻や卵の毛でもかぶれるので、素手で触らない。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "ff07ff2d-dd14-5d81-9789-e306f64c8857",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000014",
+      "month": 9,
+      "period": 2,
+      "task_type": "fertilizing",
+      "description": "秋の置き肥。つぼみが多いときは、1枝に1つを目安に減らすと花が大きくなる。"
+    }
+  },
+  {
+    "model": "bonsai.speciesviewingseason",
+    "pk": "f2d55a56-83d4-5b63-8501-535cd6500cb5",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000014",
+      "kind": "flower",
+      "start_month": 12,
+      "start_period": 1,
+      "end_month": 3,
+      "end_period": 3,
+      "shift": "winter",
+      "description": "多くの品種が冬から春にかけて咲く。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "94546854-a773-5583-9401-2ea9b4914605",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000015",
+      "month": 2,
+      "period": 3,
+      "task_type": "pruning",
+      "description": "花後すぐに剪定。花がらを摘み、伸びすぎた枝を2〜3芽残して切る。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "1c4e5e36-6a69-5645-ab4b-189d507df549",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000015",
+      "month": 3,
+      "period": 1,
+      "task_type": "repotting",
+      "description": "花後の芽出し前に植え替え。1〜2年に一度が目安。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "bd8a33f0-1fa5-5f49-a73a-9690410eda57",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000015",
+      "month": 4,
+      "period": 2,
+      "task_type": "fertilizing",
+      "description": "花後のお礼肥。窒素が多いと枝ばかり伸びるので、控えめにする。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "44e0620e-0166-5e67-9032-6283b4382a77",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000015",
+      "month": 7,
+      "period": 1,
+      "task_type": "watering",
+      "description": "夏は花芽ができる時期。水切れさせず、枝も切らないようにする。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "b2b92dfb-7a3f-5c70-b0a8-5f878083f122",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000015",
+      "month": 11,
+      "period": 3,
+      "task_type": "pruning",
+      "description": "落葉後に不要な枝だけを整理。丸い花芽のついた枝は残す。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "4c236a33-fea4-5ad6-8234-2c60f88dfb45",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000015",
+      "month": 12,
+      "period": 3,
+      "task_type": "observation",
+      "description": "つぼみがほころぶ時期。大きな葉が残っていたら取り除くと、花が見やすい。"
+    }
+  },
+  {
+    "model": "bonsai.speciesviewingseason",
+    "pk": "02b1b3b5-a131-5234-bf63-784c87070715",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000015",
+      "kind": "flower",
+      "start_month": 12,
+      "start_period": 1,
+      "end_month": 2,
+      "end_period": 3,
+      "shift": "winter",
+      "description": "ろう細工のような黄色い花と香りを楽しむ。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "dbe6b383-b0bb-5876-ad23-afe81a8952ad",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000016",
+      "month": 3,
+      "period": 3,
+      "task_type": "repotting",
+      "description": "芽が動く前に植え替え。3年に一度を目安に、水はけのよい用土を使う。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "dabeee21-9d63-5fb5-b0d0-b3edfbbceda3",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000016",
+      "month": 4,
+      "period": 3,
+      "task_type": "bud_pinching",
+      "description": "伸びた新芽（みどり）の長さをそろえるように摘む。弱い芽は触らない。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "224933bc-f67f-5687-8647-0b3069316e5b",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000016",
+      "month": 6,
+      "period": 2,
+      "task_type": "bud_pinching",
+      "description": "芽切り。今年伸びた芽を付け根で切り、短い二番芽を出させる。弱った樹や植え替えた年は行わない。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "c5a926d9-bc0c-5402-8272-94352726b235",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000016",
+      "month": 8,
+      "period": 3,
+      "task_type": "bud_pinching",
+      "description": "二番芽の芽かき。1か所に2芽を残し、強すぎる芽や弱すぎる芽を取る。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "324feb0e-0018-5253-a6d8-9a9a6ccc8baa",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000016",
+      "month": 9,
+      "period": 3,
+      "task_type": "fertilizing",
+      "description": "秋の置き肥。冬に向けて樹に力をつける。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "e5968ac2-da84-5c15-873e-79ba7df2ab28",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000016",
+      "month": 11,
+      "period": 3,
+      "task_type": "defoliation",
+      "description": "古葉取り。昨年の葉を取り除き、枝の内側まで日を当てる。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "6f830045-154c-5d38-98cc-b34dcfdf681f",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000016",
+      "month": 12,
+      "period": 2,
+      "task_type": "wiring",
+      "description": "冬の針金かけ。樹皮がはがれやすいので、ていねいに巻く。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "d34b52f7-9022-5eda-80c9-33cd8683923f",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000017",
+      "month": 4,
+      "period": 3,
+      "task_type": "repotting",
+      "description": "十分に暖かくなってから植え替え。根は切りすぎず、外側を整理する程度にとどめる。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "80b0e064-6ad8-54c6-82d1-ce431bc6f544",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000017",
+      "month": 5,
+      "period": 2,
+      "task_type": "bud_pinching",
+      "description": "新芽が伸びて勢いがついたら、指先でつまんで引き抜くように摘む。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "f0c2b60c-55b8-5ed9-ae6f-728a0504f487",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000017",
+      "month": 6,
+      "period": 2,
+      "task_type": "fertilizing",
+      "description": "生育期の置き肥。芽摘みを続ける樹には、肥料を切らさない。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "edd64538-4721-54e8-85f2-9b81b4940208",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000017",
+      "month": 7,
+      "period": 1,
+      "task_type": "bud_pinching",
+      "description": "伸びた芽から順に、くり返し摘む。樹冠の輪郭をそろえる。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "8bd32af4-28a6-5d4d-8cbb-420d7f3e4ede",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000017",
+      "month": 8,
+      "period": 1,
+      "task_type": "leaf_misting",
+      "description": "乾燥するとハダニがつきやすい。朝夕に葉水をして、葉裏も洗う。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "ea3fc5d7-2a29-5051-ba78-9aa0f804794e",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000017",
+      "month": 9,
+      "period": 1,
+      "task_type": "bud_pinching",
+      "description": "今年最後の芽摘み。寒くなる前に終え、樹を休ませる。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "3fc3c97f-c8d3-5ff4-ad82-ac90a9546a40",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000017",
+      "month": 12,
+      "period": 1,
+      "task_type": "other",
+      "description": "寒風と霜を避けられる場所へ移す。冬の強い手入れは控える。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "eb3d31fa-8136-5718-9ab3-ea3cd5340716",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000018",
+      "month": 4,
+      "period": 2,
+      "task_type": "repotting",
+      "description": "冬に茶色くなった葉が緑に戻るころ植え替え。2〜3年に一度が目安。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "04dff207-0a97-5a8b-8272-cb99b2e06701",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000018",
+      "month": 5,
+      "period": 3,
+      "task_type": "bud_pinching",
+      "description": "房になった新芽を、指で半分ほどつまみ取る。はさみで葉を切ると茶色くなる。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "3695a84e-efcc-5af3-91a6-1354aae140bb",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000018",
+      "month": 6,
+      "period": 3,
+      "task_type": "fertilizing",
+      "description": "生育期の置き肥。葉色を見ながら控えめに与える。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "c46fb79b-4503-5bba-a70e-ac06575d24e5",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000018",
+      "month": 7,
+      "period": 3,
+      "task_type": "leaf_misting",
+      "description": "乾燥を嫌う。朝夕の水やりに加え、葉水で湿り気を保つ。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "59fbf77f-47eb-5948-9495-d957b051aa6b",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000018",
+      "month": 9,
+      "period": 3,
+      "task_type": "bud_pinching",
+      "description": "秋の芽摘み。伸びた芽をそろえ、冬に入る前の姿を整える。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "76aa9ae3-420e-5ac8-9338-d0c2171658bb",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000018",
+      "month": 12,
+      "period": 1,
+      "task_type": "other",
+      "description": "霜や寒風が当たると葉が傷む。軒下などへ移して保護する。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "58717a29-16ee-5bae-8ca5-4e1dc51c486b",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000019",
+      "month": 4,
+      "period": 1,
+      "task_type": "repotting",
+      "description": "新芽が動くころに植え替え。2〜3年に一度が目安。水切れに弱いので、作業後は半日陰で休ませる。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "69d1a1e1-2910-5a15-816e-081fd84cda75",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000019",
+      "month": 5,
+      "period": 2,
+      "task_type": "bud_pinching",
+      "description": "伸びた枝先を指で摘む。葉のない部分まで切ると、その枝は枯れやすい。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "dcb8d736-b919-51f0-a01a-142627156158",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000019",
+      "month": 6,
+      "period": 1,
+      "task_type": "pruning",
+      "description": "重なった枝葉を透かし、内側の芽に日を当てる。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "f37cb97f-f5e2-5eab-b4f1-852b5505c334",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000019",
+      "month": 7,
+      "period": 3,
+      "task_type": "watering",
+      "description": "乾かしすぎると葉が枯れ込む。夏は朝夕の水やりと葉水を欠かさない。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "227686d6-8250-546f-ba4d-296966e28acb",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000019",
+      "month": 9,
+      "period": 1,
+      "task_type": "bud_pinching",
+      "description": "今年最後の芽摘み。輪郭から飛び出した芽だけを摘む。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "f36b6f16-1d8f-5905-9a9c-ae7aa796b5ea",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000019",
+      "month": 10,
+      "period": 1,
+      "task_type": "fertilizing",
+      "description": "秋の置き肥。冬越しの力をつける。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "dc6b6ca2-0113-5d31-a82e-11d138c20a85",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000020",
+      "month": 3,
+      "period": 3,
+      "task_type": "repotting",
+      "description": "新芽が動き出す直前に植え替え。その年の芽摘みは控え、樹の回復を優先する。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "075301b0-b116-54e4-911e-faa2de0fbe78",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000020",
+      "month": 4,
+      "period": 3,
+      "task_type": "bud_pinching",
+      "description": "新芽が7割ほど伸びたら、はさみを使わず指で3分の2ほど摘む。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "e28425d1-9435-5d53-be1e-029c0c210887",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000020",
+      "month": 5,
+      "period": 3,
+      "task_type": "fertilizing",
+      "description": "新芽が落ち着いたら置き肥。薄めを心がける。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "e775bb6e-0836-5d3a-8a31-051da1e6b840",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000020",
+      "month": 7,
+      "period": 2,
+      "task_type": "other",
+      "description": "夏越しの準備。風通しのよい半日陰へ移し、蒸れと西日を防ぐ。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "a2af9a99-425a-5fca-be4f-cb0b1778c67f",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000020",
+      "month": 8,
+      "period": 1,
+      "task_type": "pest_control",
+      "description": "乾燥するとハダニがつきやすい。葉水をしながら、葉色のかすれがないか確認する。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "8b8e53d6-56b3-58f6-9ec4-0c4276c702cc",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000020",
+      "month": 10,
+      "period": 2,
+      "task_type": "fertilizing",
+      "description": "秋の置き肥。暑さで弱った樹に力をつける。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "e0acbda7-3dbc-5c5f-99d8-26e5169bccbc",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000020",
+      "month": 11,
+      "period": 3,
+      "task_type": "wiring",
+      "description": "休眠期の針金かけ。枝が戻りやすいので、効き具合を見ながら長めにかける。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "be26d536-7421-56ac-a807-40bfdd10ef23",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000021",
+      "month": 3,
+      "period": 1,
+      "task_type": "repotting",
+      "description": "芽出し前に植え替え。根がよく伸びるので、若い樹は毎年、古い樹は2〜3年に一度が目安。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "da64a243-6b13-5129-9f6e-30088045666b",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000021",
+      "month": 4,
+      "period": 2,
+      "task_type": "bud_pinching",
+      "description": "新芽が伸びたら、1〜2節残して先を摘む。伸びるたびにくり返す。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "67d458b8-cddd-5954-8877-7ca1b2cb5973",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000021",
+      "month": 5,
+      "period": 2,
+      "task_type": "fertilizing",
+      "description": "新葉が固まったら置き肥。葉刈りをする樹には、とくにしっかり与える。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "3a5eadd7-7973-55d1-9c03-8e71a048bee5",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000021",
+      "month": 6,
+      "period": 1,
+      "task_type": "defoliation",
+      "description": "元気な樹だけ葉刈りをする。葉柄を残して切ると、小さな葉と細かい枝が出る。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "70cb1b55-a576-5ee6-a851-20bedcc0ea1f",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000021",
+      "month": 7,
+      "period": 3,
+      "task_type": "watering",
+      "description": "夏の水切れは葉焼けのもと。朝夕の2回を目安に与え、西日を避ける。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "f3b3e52a-7a95-5d5e-9761-20226db8a362",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000021",
+      "month": 11,
+      "period": 3,
+      "task_type": "observation",
+      "description": "紅葉の鑑賞期。夏の間、葉を傷めずに保てたかが色に表れる。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "c690b042-a14a-5595-b69e-898750bbb63a",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000021",
+      "month": 12,
+      "period": 2,
+      "task_type": "pruning",
+      "description": "落葉後に枝の流れを確認し、徒長枝や重なった枝を整理する。"
+    }
+  },
+  {
+    "model": "bonsai.speciesviewingseason",
+    "pk": "37bb541d-1104-5c8e-9a37-8595138a440a",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000021",
+      "kind": "foliage",
+      "start_month": 11,
+      "start_period": 2,
+      "end_month": 12,
+      "end_period": 1,
+      "shift": "",
+      "description": "黄色から橙、赤へと色が移る。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "7219ae56-56f9-55ae-b58c-542724754565",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000022",
+      "month": 2,
+      "period": 3,
+      "task_type": "pruning",
+      "description": "残った枯れ葉を取り除き、芽が動く前に不要な枝を整理する。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "32848951-aacb-5959-b51d-0cc201041f06",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000022",
+      "month": 3,
+      "period": 2,
+      "task_type": "repotting",
+      "description": "芽出し前に植え替え。若い樹は毎年、古い樹は2〜3年に一度。細い根のない太根は切り詰めない。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "7bc718fb-db7d-5af0-ae95-712189aab8c9",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000022",
+      "month": 4,
+      "period": 2,
+      "task_type": "bud_pinching",
+      "description": "冬芽がほどけて伸び始めたら、葉が開ききる前に先を摘む。芽の動きは早いので毎日確認する。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "4d6df0e1-bd83-50d6-8ead-502c95ffcd45",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000022",
+      "month": 5,
+      "period": 3,
+      "task_type": "fertilizing",
+      "description": "新葉が固まってから控えめに置き肥。多すぎると枝が間延びする。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "59a17d33-6f17-57b8-8570-69c7008a7c1c",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000022",
+      "month": 7,
+      "period": 1,
+      "task_type": "defoliation",
+      "description": "込み合った上部の葉を切り、内側に日と風を通す。すべての葉は刈らない。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "2000ec3a-1eea-5432-ac3f-9526d275f5d3",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000022",
+      "month": 8,
+      "period": 1,
+      "task_type": "watering",
+      "description": "夏は乾きやすい。朝夕の水やりを欠かさず、西日を避けて葉焼けを防ぐ。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "7e51d551-4ea3-5f25-a2bb-1e14717ec643",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000022",
+      "month": 10,
+      "period": 2,
+      "task_type": "fertilizing",
+      "description": "秋の置き肥。来春の芽に力をつける。"
+    }
+  },
+  {
+    "model": "bonsai.speciesviewingseason",
+    "pk": "61b4d93c-aaf9-59cb-90da-83feb11cfe00",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000022",
+      "kind": "foliage",
+      "start_month": 11,
+      "start_period": 2,
+      "end_month": 11,
+      "end_period": 3,
+      "shift": "",
+      "description": "葉が黄色から茶褐色に変わる。枯れ葉は冬の間も枝に残る。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "f11d542f-e9aa-51b7-8850-5a1ed8a77e51",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000023",
+      "month": 2,
+      "period": 3,
+      "task_type": "pruning",
+      "description": "芽が動く前の剪定。太い枝の切り口には保護剤を塗る。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "ed1a69f1-efa4-54a8-8ba2-aa96933d166a",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000023",
+      "month": 3,
+      "period": 3,
+      "task_type": "repotting",
+      "description": "芽が少しふくらんだら植え替え。2〜3年に一度、長い根を切り詰める。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "d5dbef42-6bc6-561e-b471-b38e398cc261",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000023",
+      "month": 5,
+      "period": 1,
+      "task_type": "bud_pinching",
+      "description": "長く伸びる枝だけ、葉を1〜2枚残して先を摘む。短い枝はそのまま残す。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "a68ce4ed-75b7-5458-8ed0-fc9967e1bb06",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000023",
+      "month": 5,
+      "period": 3,
+      "task_type": "fertilizing",
+      "description": "新葉が固まったら置き肥。真夏は休む。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "0684fc87-ac33-5791-af15-6ee80d645b3d",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000023",
+      "month": 8,
+      "period": 1,
+      "task_type": "watering",
+      "description": "水切れすると葉の縁が茶色くなり、黄葉が楽しめない。朝夕の2回を目安に与える。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "ee4f9d48-0c0a-5269-83e6-0e31ac2c582e",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000023",
+      "month": 11,
+      "period": 3,
+      "task_type": "observation",
+      "description": "黄葉の鑑賞期。日によく当て、夜は冷える屋外に置くと色が冴える。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "5fb6eaca-f845-5534-bb83-01909cc7fa0d",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000023",
+      "month": 12,
+      "period": 2,
+      "task_type": "other",
+      "description": "落葉後は、鉢土が凍らない軒下などへ移す。"
+    }
+  },
+  {
+    "model": "bonsai.speciesviewingseason",
+    "pk": "741cddcb-8d17-535c-ade6-20c1db846c24",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000023",
+      "kind": "foliage",
+      "start_month": 11,
+      "start_period": 2,
+      "end_month": 12,
+      "end_period": 1,
+      "shift": "",
+      "description": "葉が鮮やかな黄色に染まる。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "5f2b25b1-1d6c-5e68-81d0-6aeb65082437",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000024",
+      "month": 3,
+      "period": 2,
+      "task_type": "repotting",
+      "description": "芽出し前に植え替え。若い樹は毎年、成木は2年に一度が目安。弱酸性の用土を好む。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "6dfc0967-f2a6-53fd-9cb6-63117cee7868",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000024",
+      "month": 4,
+      "period": 3,
+      "task_type": "bud_pinching",
+      "description": "新芽の先をこまめに摘み、細かい枝をつくる。夏まで伸びるたびに続ける。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "fa1d0d86-1040-5e7b-8f07-2c52b3ceb6b9",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000024",
+      "month": 5,
+      "period": 3,
+      "task_type": "fertilizing",
+      "description": "新葉が固まったら控えめに置き肥。多いと枝が太く間延びする。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "afb25747-707f-5886-a6de-427ff0d92ded",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000024",
+      "month": 7,
+      "period": 1,
+      "task_type": "other",
+      "description": "梅雨明け前に半日陰へ移す。強い日差しと乾燥で葉が焼けやすい。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "b7deedef-81be-536d-bb1f-04edbdf58fc9",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000024",
+      "month": 8,
+      "period": 1,
+      "task_type": "watering",
+      "description": "夏の水切れは枝枯れのもと。朝夕の2回を目安に与える。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "f933dd38-2b14-5135-9cb5-c3efc38f4530",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000024",
+      "month": 10,
+      "period": 1,
+      "task_type": "fertilizing",
+      "description": "秋の置き肥。紅葉の前に軽く与える。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "20a27b56-16ef-57f0-9eee-4dbb7349c751",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000024",
+      "month": 12,
+      "period": 1,
+      "task_type": "pruning",
+      "description": "落葉後に不要な枝を整理。樹皮に傷が残りやすいので、針金は最小限にする。"
+    }
+  },
+  {
+    "model": "bonsai.speciesviewingseason",
+    "pk": "f5d2304a-e3b5-505b-996a-091aabe29566",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000024",
+      "kind": "flower",
+      "start_month": 6,
+      "start_period": 2,
+      "end_month": 7,
+      "end_period": 1,
+      "shift": "",
+      "description": "椿に似た、小さな白い花が咲く。"
+    }
+  },
+  {
+    "model": "bonsai.speciesviewingseason",
+    "pk": "b1df511b-2c94-520d-b447-363436387d11",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000024",
+      "kind": "foliage",
+      "start_month": 11,
+      "start_period": 1,
+      "end_month": 11,
+      "end_period": 3,
+      "shift": "",
+      "description": "赤から橙色に紅葉する。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "dbb6d210-b2b5-5d50-bed9-47bb949baea2",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000025",
+      "month": 4,
+      "period": 3,
+      "task_type": "fertilizing",
+      "description": "春の花が一段落したら置き肥。真夏を除いて秋まで続ける。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "395b2cf6-ea5f-545a-8869-076ddfd574df",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000025",
+      "month": 5,
+      "period": 2,
+      "task_type": "pruning",
+      "description": "伸びた新しい枝を2〜3芽残して切る。株元から出るひこばえは、不要なら早めに取る。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "3b899cd0-4dcd-5187-876e-c1d572182a96",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000025",
+      "month": 6,
+      "period": 3,
+      "task_type": "pest_control",
+      "description": "アブラムシや、葉に橙色の斑点が出る赤星病に注意。傷んだ葉は取り除く。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "29d0ab81-5e1e-5b5d-98d6-ba92eee35d18",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000025",
+      "month": 8,
+      "period": 1,
+      "task_type": "watering",
+      "description": "小さな鉢は乾きやすい。真夏は朝夕の2回を目安に与え、西日を避ける。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "2eba7cd1-3564-5ac8-b494-1205f52d4153",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000025",
+      "month": 9,
+      "period": 3,
+      "task_type": "repotting",
+      "description": "秋の彼岸ごろに植え替え。根にこぶがあれば根頭がんしゅ病を疑い、道具を消毒して新しい用土を使う。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "fd8d4cd7-1642-5dfc-8d63-835b3409a6eb",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000025",
+      "month": 11,
+      "period": 3,
+      "task_type": "pruning",
+      "description": "落葉後に枝を整理。丸い花芽を残して切る。"
+    }
+  },
+  {
+    "model": "bonsai.speciesviewingseason",
+    "pk": "1f82ae52-6ae0-52f2-9586-205e4242b0f0",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000025",
+      "kind": "flower",
+      "start_month": 3,
+      "start_period": 1,
+      "end_month": 4,
+      "end_period": 3,
+      "shift": "",
+      "description": "朱赤色の花が次々に咲く。秋にも返り咲くことがある。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "2c8a3c25-862e-54c3-b97c-80e36f39971d",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000026",
+      "month": 4,
+      "period": 2,
+      "task_type": "pruning",
+      "description": "花が終わったら花がらを摘み、伸びた枝を2〜3芽残して切る。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "9b617d75-47cf-55b6-8c82-17cf56669f07",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000026",
+      "month": 4,
+      "period": 3,
+      "task_type": "fertilizing",
+      "description": "花後のお礼肥。夏の花芽づくりに備える。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "4a882905-6bbe-569f-b2b5-c9ee885271f7",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000026",
+      "month": 5,
+      "period": 2,
+      "task_type": "pest_control",
+      "description": "葉に橙色の斑点が出たら赤星病。葉を取り除き、真柏など近くのビャクシン類から離す。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "82ec4815-682d-5b8e-9661-f86fb43f320c",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000026",
+      "month": 7,
+      "period": 3,
+      "task_type": "watering",
+      "description": "夏は花芽ができる時期。水切れと肥料の与えすぎを避ける。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "97fed94e-e5a1-52f1-b75b-376e3927040a",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000026",
+      "month": 9,
+      "period": 3,
+      "task_type": "repotting",
+      "description": "涼しくなったら植え替え。春に行うと根頭がんしゅ病が出やすい。古い土は落とし、新しい用土を使う。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "5879a233-c00d-5569-872c-0ec06a50aa74",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000026",
+      "month": 11,
+      "period": 3,
+      "task_type": "pruning",
+      "description": "落葉後の剪定。丸い花芽のついた短い枝を残し、長い枝を切り戻す。"
+    }
+  },
+  {
+    "model": "bonsai.speciesviewingseason",
+    "pk": "e08b477c-5c55-54e7-913a-2ce0e895cc9e",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000026",
+      "kind": "flower",
+      "start_month": 3,
+      "start_period": 2,
+      "end_month": 4,
+      "end_period": 1,
+      "shift": "",
+      "description": "葉が開く前に咲く。寒木瓜と呼ばれる早咲きは冬から咲く。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "c5c1898d-ee42-5375-9ffc-0f81f008738e",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000027",
+      "month": 4,
+      "period": 3,
+      "task_type": "repotting",
+      "description": "十分に暖かくなってから植え替え。1〜2年に一度、水はけのよい酸性の用土を使う。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "17169d51-1791-57a8-9db6-6e102851bdcb",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000027",
+      "month": 5,
+      "period": 3,
+      "task_type": "fertilizing",
+      "description": "つぼみが見え始めるころに置き肥。葉が黄色いときは肥料切れや根詰まりを疑う。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "bb342467-9695-5164-968a-43a497b5daf4",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000027",
+      "month": 7,
+      "period": 1,
+      "task_type": "pruning",
+      "description": "花後すぐに剪定。秋までに来年の花芽ができるので、遅れないようにする。実を楽しむ枝は残す。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "5da123c2-887c-522f-8d67-802241d12110",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000027",
+      "month": 7,
+      "period": 3,
+      "task_type": "pest_control",
+      "description": "オオスカシバの幼虫が葉を食べ尽くす。葉が減っていたら枝を探して取り除く。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "ba16d0c5-38dd-513b-80de-546ef9993e21",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000027",
+      "month": 9,
+      "period": 1,
+      "task_type": "pest_control",
+      "description": "オオスカシバは秋まで発生する。葉やふんを見て、早めに見つける。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "5cbd45b3-7e99-5dce-883d-5c67c34a4a2f",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000027",
+      "month": 12,
+      "period": 1,
+      "task_type": "other",
+      "description": "寒さに弱い。霜と寒風を避けて、軒下や凍らない室内へ移す。"
+    }
+  },
+  {
+    "model": "bonsai.speciesviewingseason",
+    "pk": "ac658b17-26f2-5c1b-99e5-30290f0a653c",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000027",
+      "kind": "flower",
+      "start_month": 6,
+      "start_period": 2,
+      "end_month": 7,
+      "end_period": 1,
+      "shift": "",
+      "description": "甘い香りの白い花が咲く。"
+    }
+  },
+  {
+    "model": "bonsai.speciesviewingseason",
+    "pk": "833228b3-b8ca-5826-97ad-8d710dee057a",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000027",
+      "kind": "fruit",
+      "start_month": 11,
+      "start_period": 1,
+      "end_month": 12,
+      "end_period": 3,
+      "shift": "",
+      "description": "一重咲きは、橙色の実が色付く。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "887b0fd1-7030-5f1e-a47f-8ec129d5cbd9",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000028",
+      "month": 3,
+      "period": 1,
+      "task_type": "pruning",
+      "description": "芽が動く前に剪定。細かく枯れ込んだ枝や、込み合った枝を取り除く。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "45f0aa70-c6bd-5abe-bb25-2b41b998d588",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000028",
+      "month": 3,
+      "period": 2,
+      "task_type": "repotting",
+      "description": "芽出し前に植え替え。2〜3年に一度が目安。黒く長い根を整理する。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "9cf68e42-1bfa-5368-a388-5d8a54354e93",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000028",
+      "month": 4,
+      "period": 3,
+      "task_type": "observation",
+      "description": "開花期。雄木を近くに置くか、雄花の花粉を筆で雌花につける。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "0c93af6f-e1a9-545e-b275-f75e8756834a",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000028",
+      "month": 6,
+      "period": 2,
+      "task_type": "pruning",
+      "description": "勢いよく伸びた不要な枝を切る。実のついた枝は残す。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "8dfa47d8-bb9e-5387-9b55-f3cdf7738b38",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000028",
+      "month": 6,
+      "period": 3,
+      "task_type": "fertilizing",
+      "description": "実が落ち着いてから置き肥。開花前後に与えると、実が落ちやすくなる。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "27b23f76-4511-51fd-a3b1-6da8ff540c7c",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000028",
+      "month": 8,
+      "period": 1,
+      "task_type": "watering",
+      "description": "水切れは落果のもと。朝夕の2回を目安に与える。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "cd2323ba-9a6e-5e13-90e0-0d61e6c6ec74",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000028",
+      "month": 12,
+      "period": 3,
+      "task_type": "other",
+      "description": "実を長くつけたままにすると樹が疲れる。年内を目安に摘み取る。"
+    }
+  },
+  {
+    "model": "bonsai.speciesviewingseason",
+    "pk": "d2e92a54-b016-5dcc-baef-4c980164c306",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000028",
+      "kind": "fruit",
+      "start_month": 10,
+      "start_period": 2,
+      "end_month": 12,
+      "end_period": 2,
+      "shift": "",
+      "description": "実が橙色から朱色に色付く。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "3658ef77-e754-59da-8c8b-1bde0cb8d9dc",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000029",
+      "month": 1,
+      "period": 3,
+      "task_type": "pruning",
+      "description": "実を摘み取り、実のついた枝を2〜3芽残して切り戻す。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "0c64880f-b71e-55f0-ac09-4d7eb6479a2b",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000029",
+      "month": 3,
+      "period": 1,
+      "task_type": "repotting",
+      "description": "芽出し前に植え替え。根がよく伸びるので1〜2年に一度が目安。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "c5559a59-e322-503a-9bf8-685709317c43",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000029",
+      "month": 4,
+      "period": 3,
+      "task_type": "bud_pinching",
+      "description": "花がつく春の新しい枝は摘まず、花芽のない枝だけ2〜3節で摘む。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "5240cf56-0d06-50d0-bdae-ca70c3ef5a9f",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000029",
+      "month": 6,
+      "period": 1,
+      "task_type": "observation",
+      "description": "開花期。雄木を近くに置き、花に水をかけないようにして受粉を助ける。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "63fd45e3-de72-5520-8a54-f201492dff9a",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000029",
+      "month": 7,
+      "period": 1,
+      "task_type": "fertilizing",
+      "description": "実がついたのを確かめてから置き肥。開花前は控える。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "46c98033-c642-5785-906b-5371a78ff5c7",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000029",
+      "month": 8,
+      "period": 1,
+      "task_type": "watering",
+      "description": "水切れすると実が落ちる。真夏は朝夕の2回を目安に、たっぷり与える。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "ce1be151-436b-50e0-9fad-9a23cd1edcf6",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000029",
+      "month": 10,
+      "period": 3,
+      "task_type": "observation",
+      "description": "実の鑑賞期。鳥に食べられやすいので、ネットなどで守る。"
+    }
+  },
+  {
+    "model": "bonsai.speciesviewingseason",
+    "pk": "525af1e6-6bae-5b5b-97df-eba50cfb8b3b",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000029",
+      "kind": "fruit",
+      "start_month": 10,
+      "start_period": 1,
+      "end_month": 12,
+      "end_period": 3,
+      "shift": "",
+      "description": "赤い実が色付く。落葉後は実だけが枝に残る。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "7c384c7a-7c21-5893-a0b2-bd8e455c7872",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000030",
+      "month": 2,
+      "period": 3,
+      "task_type": "repotting",
+      "description": "芽の動きが早いので、寒さがゆるんだら早めに植え替え。小さな鉢は毎年、大きめの鉢は2年に一度が目安。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "316f3050-935c-527f-a8da-afa702056be9",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000030",
+      "month": 4,
+      "period": 2,
+      "task_type": "observation",
+      "description": "開花期。実を楽しむ場合は、筆で花粉をつけると実がつきやすい。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "28a28701-71c5-52dd-bb1f-ad03ef0a2daa",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000030",
+      "month": 4,
+      "period": 3,
+      "task_type": "pest_control",
+      "description": "葉に橙色の斑点が出たら赤星病。真柏など近くのビャクシン類から離し、傷んだ葉を取り除く。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "bcbcb2d8-5600-56d8-8333-cc5c7aa5ea8b",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000030",
+      "month": 6,
+      "period": 1,
+      "task_type": "pruning",
+      "description": "実は大きく樹が疲れやすい。小さな鉢なら1〜2個に絞って摘果する。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "89ad2756-84e5-5ea7-a124-f2b885da7bef",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000030",
+      "month": 7,
+      "period": 2,
+      "task_type": "pruning",
+      "description": "長く伸びた枝の先を切り詰める。花は短い枝につくので、短枝は残す。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "f12897dd-d0d2-54e0-adbc-c43b5015307e",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000030",
+      "month": 10,
+      "period": 2,
+      "task_type": "fertilizing",
+      "description": "秋の置き肥。実をつけた樹の回復を助ける。"
+    }
+  },
+  {
+    "model": "bonsai.speciestask",
+    "pk": "0f5a7698-d28a-5198-970b-2aae60b9d5b2",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000030",
+      "month": 12,
+      "period": 2,
+      "task_type": "pruning",
+      "description": "落葉後の剪定。短い枝を残し、長い枝を2〜3芽で切り戻す。"
+    }
+  },
+  {
+    "model": "bonsai.speciesviewingseason",
+    "pk": "e9e8dad4-9917-515c-94f1-20b489909cce",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000030",
+      "kind": "flower",
+      "start_month": 4,
+      "start_period": 1,
+      "end_month": 4,
+      "end_period": 2,
+      "shift": "",
+      "description": "薄紅色の花が、葉とともに開く。"
+    }
+  },
+  {
+    "model": "bonsai.speciesviewingseason",
+    "pk": "460e4777-699f-55a0-a611-78a508fda75a",
+    "fields": {
+      "species": "01900000-0000-7000-8000-000000000030",
+      "kind": "fruit",
+      "start_month": 10,
+      "start_period": 2,
+      "end_month": 11,
+      "end_period": 3,
+      "shift": "",
+      "description": "大きな実が黄色く熟し、よい香りがする。"
     }
   }
 ]

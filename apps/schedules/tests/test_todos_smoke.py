@@ -9,17 +9,18 @@ from __future__ import annotations
 
 from datetime import date
 
-from apps.bonsai.models import BonsaiPlant, BonsaiSpecies, SpeciesCategory
+from apps.bonsai.models import BonsaiPlant, SpeciesCategory
+from apps.bonsai.tests.factories import create_species
 from apps.schedules.models import CareSchedule, MonthlyAdvice, RepeatType, TaskType
 from apps.schedules.services.todos import compose_monthly_todos
 
 
 def test_compose_monthly_todos_includes_three_sources(user):
-    species = BonsaiSpecies.objects.create(
+    species = create_species(
         slug="kuromatsu-smoke",
         name="黒松（スモーク）",
         category=SpeciesCategory.CONIFER,
-        monthly_tasks=[
+        tasks=[
             {
                 "month": 5,
                 "period": "中旬",

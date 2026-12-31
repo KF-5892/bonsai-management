@@ -66,6 +66,7 @@ from .models import (
     BonsaiSpecies,
     HealthStatus,
     SpeciesCategory,
+    SpeciesTask,
     Tag,
     TaskType,
 )
@@ -542,37 +543,19 @@ class BonsaiSpeciesDetailView(DetailView):
         ctx = super().get_context_data(**kwargs)
         species: BonsaiSpecies = ctx["species"]
         # 月別タスクを月ごとに整理
-        tasks_by_month: dict[int, list[dict[str, Any]]] = {}
-        for task in species.monthly_tasks or []:
-            if not isinstance(task, dict):
-                continue
-            try:
-                m = int(task.get("month"))
-            except (TypeError, ValueError):
-                continue
-            # 生値（"bud_pinching" 等）ではなく表示ラベルを併せて渡す
-            task_type = str(task.get("task_type", "") or "")
-            try:
-                label = str(TaskType(task_type).label)
-            except ValueError:
-                label = task_type or "作業"
-            tasks_by_month.setdefault(m, []).append({**task, "label": label})
+        tasks_by_month: dict[int, list[SpeciesTask]] = {}
+        for task in species.tasks.all():
+            tasks_by_month.setdefault(task.month, []).append(task)
         ctx["tasks_by_month"] = sorted(tasks_by_month.items())
         # 見ごろ（基準値のまま。地域補正はホームの「見ごろ」で行う）
-        viewing = []
-        for entry in species.viewing_seasons or []:
-            base = shifted_viewing_range(entry)
-            if base is None:
-                continue
-            kind = str(entry.get("kind") or "")
-            viewing.append(
-                {
-                    "kind_label": VIEWING_KIND_LABELS.get(kind, DEFAULT_VIEWING_KIND_LABEL),
-                    "period_label": format_jun_range(*base),
-                    "description": entry.get("description", ""),
-                }
-            )
-        ctx["viewing_seasons"] = viewing
+        ctx["viewing_seasons"] = [
+            {
+                "kind_label": VIEWING_KIND_LABELS.get(season.kind, DEFAULT_VIEWING_KIND_LABEL),
+                "period_label": format_jun_range(*shifted_viewing_range(season)),
+                "description": season.description,
+            }
+            for season in species.viewings.all()
+        ]
         ctx["current_month"] = timezone.localdate().month
         # 関連記事
         from apps.articles.models import ArticleStatus, HelpArticle

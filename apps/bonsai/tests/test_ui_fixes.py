@@ -6,7 +6,8 @@ from datetime import date
 
 from django.urls import reverse
 
-from apps.bonsai.models import BonsaiPlant, BonsaiSpecies, SpeciesCategory
+from apps.bonsai.models import BonsaiPlant, SpeciesCategory
+from apps.bonsai.tests.factories import create_species
 from apps.schedules.models import CareSchedule, RepeatType
 
 
@@ -37,11 +38,11 @@ def test_home_collapses_long_todo_list(client, user, bonsai_species):
 
 
 def test_species_detail_shows_task_labels(client):
-    species = BonsaiSpecies.objects.create(
+    species = create_species(
         slug="shinpaku",
         name="真柏",
         category=SpeciesCategory.CONIFER,
-        monthly_tasks=[
+        tasks=[
             {"month": 5, "period": "中旬", "task_type": "bud_pinching", "description": "芽摘み"},
             {"month": 6, "task_type": "custom_work", "description": "独自作業"},
         ],

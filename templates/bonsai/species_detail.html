@@ -43,8 +43,8 @@
               <ul class="min-w-0 flex-1 space-y-1.5">
                 {% for task in tasks %}
                   <li class="text-body-medium text-on-surface">
-                    <span class="mr-1 font-medium">{{ task.label }}</span>
-                    {% if task.period %}<span class="text-body-small text-on-surface-variant">{{ task.period }}</span>{% endif %}
+                    <span class="mr-1 font-medium">{{ task.get_task_type_display }}</span>
+                    {% if task.period %}<span class="text-body-small text-on-surface-variant">{{ task.get_period_display }}</span>{% endif %}
                     <span class="block text-on-surface-variant">{{ task.description }}</span>
                   </li>
                 {% endfor %}
