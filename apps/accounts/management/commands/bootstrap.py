@@ -15,6 +15,8 @@ from django.contrib.sites.models import Site
 from django.core.management import call_command
 from django.core.management.base import BaseCommand
 
+from apps.articles.models import HelpArticle
+from apps.articles.seed import load_seed_articles
 from apps.bonsai.models import BonsaiSpecies
 from apps.schedules.models import MonthlyAdvice
 
@@ -33,6 +35,7 @@ class Command(BaseCommand):
         self._setup_site()
         self._load_seeds()
         self._create_admin()
+        self._load_articles()
 
     def _setup_site(self) -> None:
         """メールの件名などに出るサイト名を、Django の初期値（example.com）から直す。"""
@@ -61,3 +64,13 @@ class Command(BaseCommand):
             return
         users.create_superuser(email=email, password=password)
         self.stdout.write("管理者を作成しました")
+
+    def _load_articles(self) -> None:
+        """記事が 1 件も無いときだけ投入する。執筆者が必須なので、管理者ができてから行う。"""
+        if HelpArticle.objects.exists():
+            return
+        author = get_user_model().objects.filter(is_superuser=True).order_by("created_at").first()
+        if author is not None:
+            self.stdout.write(
+                f"初期データを登録しました: お役立ち記事 {load_seed_articles(author)} 件"
+            )

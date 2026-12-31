@@ -8,6 +8,7 @@ from django.contrib.sites.models import Site
 from django.core.management import call_command
 from django.urls import reverse
 
+from apps.articles.models import HelpArticle
 from apps.bonsai.models import BonsaiSpecies
 from apps.schedules.models import MonthlyAdvice
 
@@ -30,8 +31,10 @@ def test_first_run_prepares_everything(client, admin_env, settings):
     settings.ALLOWED_HOSTS = ["bonsai-management.onrender.com", "testserver"]
     run()
 
-    assert BonsaiSpecies.objects.count() == 15
+    assert BonsaiSpecies.objects.count() == 30
     assert MonthlyAdvice.objects.count() == 12
+    assert HelpArticle.objects.count() == 12
+    assert "はじめての一鉢の選び方" in client.get(reverse("articles:list")).content.decode()
     assert Site.objects.get(pk=settings.SITE_ID).domain == "bonsai-management.onrender.com"
 
     # 作られた管理者で、通常のログイン画面からも管理画面へ入れる
@@ -48,6 +51,7 @@ def test_rerun_keeps_edits_and_password(admin_env):
     run()
     BonsaiSpecies.objects.filter(slug="kuromatsu").update(name="黒松（変更済み）")
     MonthlyAdvice.objects.filter(month=1).delete()
+    HelpArticle.objects.filter(slug="watering-basics").delete()
     admin = User.objects.get(is_superuser=True)
     admin.set_password("Changed-2026-pass")
     admin.save()
@@ -56,6 +60,7 @@ def test_rerun_keeps_edits_and_password(admin_env):
 
     assert BonsaiSpecies.objects.get(slug="kuromatsu").name == "黒松（変更済み）"
     assert not MonthlyAdvice.objects.filter(month=1).exists()
+    assert not HelpArticle.objects.filter(slug="watering-basics").exists()
     assert User.objects.count() == 1
     admin.refresh_from_db()
     assert admin.check_password("Changed-2026-pass")
@@ -78,3 +83,4 @@ def test_no_admin_without_env(monkeypatch):
     monkeypatch.delenv("DJANGO_SUPERUSER_PASSWORD", raising=False)
     run()
     assert not User.objects.exists()
+    assert not HelpArticle.objects.exists()  # 執筆者がいないので、管理者ができるまで待つ

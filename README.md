@@ -21,6 +21,10 @@ uv run python manage.py loaddata bonsai_species_seed monthly_advices_seed
 uv run python manage.py runserver
 ```
 
+品種と月別作業の初期データは `apps/bonsai/fixtures/`、お役立ち記事は `apps/articles/seed_articles/`（Markdown）にある。
+どちらも、本番では DB が空のときだけ起動時に投入される。稼働中の本番へ品種を追加するときは、
+`0003_expand_species` のように、足りない分だけを補うマイグレーションを用意する。
+
 テンプレートや `apps/**/*.py` のクラス名を変えたら `npm run build`（開発中は `npm run watch:css`）で
 `static/css/tailwind.css` を更新してコミットする。CI が差分をチェックする。
 
