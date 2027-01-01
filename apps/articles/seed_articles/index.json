@@ -10,5 +10,17 @@
   {"slug": "deciduous-year-guide", "title": "雑木盆栽の一年：楓・ケヤキ・ブナ", "summary": "芽吹きから紅葉、寒樹まで。葉を傷めずに秋を迎える要点。", "category": "species_guide", "featured": false, "species": ["kaede", "toukaede", "keyaki", "buna", "himeshara", "ichou"]},
   {"slug": "flower-bud-timing", "title": "花が咲かない原因と、花芽を落とさない剪定", "summary": "樹種ごとの花芽ができる時期と、剪定してよい時期の一覧。", "category": "species_guide", "featured": false, "species": ["ume", "sakura", "satsuki", "tsubaki", "sazanka", "fuji", "roubai", "boke", "kuchinashi", "sarusuberi"]},
   {"slug": "fruiting-guide", "title": "実ものに実をつけるコツ", "summary": "雌雄の違いと受粉、水切れ、実を摘む時期まで。", "category": "species_guide", "featured": false, "species": ["rouyagaki", "umemodoki", "himeringo", "karin", "pyracantha"]},
-  {"slug": "pest-calendar", "title": "季節ごとの病害虫と冬の消毒", "summary": "出やすい時期と見つけ方、薬を使う前にできること。", "category": "pest", "featured": false, "species": ["tsubaki", "sazanka", "kuchinashi", "karin", "boke", "sarusuberi"]}
+  {"slug": "pest-calendar", "title": "季節ごとの病害虫と冬の消毒", "summary": "出やすい時期と見つけ方、薬を使う前にできること。", "category": "pest", "featured": false, "species": ["tsubaki", "sazanka", "kuchinashi", "karin", "boke", "sarusuberi"]},
+  {"slug": "cutting-propagation", "title": "挿し木のふやし方", "summary": "春と梅雨の 2 回の適期と、枝の切り方、根が出るまでの管理。", "category": "tips", "featured": false, "species": ["satsuki", "shinpaku", "umemodoki", "choujubai", "kaede"]},
+  {"slug": "seed-growing", "title": "実生：種から育てる", "summary": "種の集め方と保存、まく時期、芽が出てから一年目の育て方。", "category": "tips", "featured": false, "species": ["kuromatsu", "akamatsu", "kaede", "keyaki", "umemodoki"]},
+  {"slug": "air-layering", "title": "取り木の時期と手順", "summary": "太い枝や幹に根を出させて切り離す方法と、切り離す時期の見分け方。", "category": "tips", "featured": false, "species": ["kaede", "toukaede", "keyaki", "umemodoki", "himeringo", "karin", "shinpaku"]},
+  {"slug": "candle-cutting", "title": "黒松・赤松の芽切り", "summary": "切る日の決め方と 2 回に分ける手順、五葉松に行わない理由。", "category": "species_guide", "featured": false, "species": ["kuromatsu", "akamatsu", "goyomatsu"]},
+  {"slug": "soil-and-pots", "title": "用土と鉢の選び方", "summary": "土の性質と配合の目安、樹の姿に合う鉢の素材・大きさ・色。", "category": "tips", "featured": false, "species": ["kuromatsu", "goyomatsu", "shinpaku", "satsuki", "kaede", "keyaki"]},
+  {"slug": "tree-styles", "title": "樹形の種類と楽しみ方", "summary": "直幹や懸崖、寄せ植えなどの特徴と、自分の樹に合う形の見つけ方。", "category": "tips", "featured": false, "species": ["kuromatsu", "goyomatsu", "shinpaku", "keyaki", "sugi", "ezomatsu"]},
+  {"slug": "weak-tree-care", "title": "弱った樹の見分け方と立て直し方", "summary": "生きているかの確かめ方、水切れと根腐れの見分け方、回復するまでの過ごさせ方。", "category": "tips", "featured": false, "species": ["shinpaku", "goyomatsu", "kuromatsu"]},
+  {"slug": "travel-watering", "title": "旅行・留守中の水やり", "summary": "留守の日数に合わせた備え方と、帰ってきたあとの手当て。", "category": "tips", "featured": false, "species": []},
+  {"slug": "heat-and-typhoon", "title": "猛暑と台風への備え", "summary": "鉢の熱と乾きを和らげる工夫と、台風の前後にすることの順番。", "category": "tips", "featured": false, "species": ["ezomatsu", "kaede", "keyaki", "buna", "himeshara", "satsuki"]},
+  {"slug": "small-space-bonsai", "title": "ベランダや集合住宅で楽しむ盆栽", "summary": "日当たりの調べ方、置く前の確認、室内に置き続けない理由。", "category": "tips", "featured": false, "species": ["shinpaku", "choujubai"]},
+  {"slug": "tools-basics", "title": "はじめにそろえる道具と手入れ", "summary": "最初に必要な道具、作業に合わせた買い足し方、鋏を長く使う手入れ。", "category": "tips", "featured": false, "species": []},
+  {"slug": "moss-and-surface", "title": "苔と鉢の表面の手入れ", "summary": "苔のよい点と困る点、張り方、茶色くなったときの見分け方。", "category": "tips", "featured": false, "species": []}
 ]

@@ -18,12 +18,15 @@ from django.core.management.base import BaseCommand
 from apps.articles.models import HelpArticle
 from apps.articles.seed import load_seed_articles
 from apps.bonsai.models import BonsaiSpecies
+from apps.logs.models import Fertilizer
 from apps.schedules.models import MonthlyAdvice
 
 SITE_NAME = "盆栽管理"
 SEEDS = (
-    (BonsaiSpecies, "bonsai_species_seed", "樹種"),
-    (MonthlyAdvice, "monthly_advices_seed", "月ごとの助言"),
+    (BonsaiSpecies.objects.all, "bonsai_species_seed", "樹種"),
+    (MonthlyAdvice.objects.all, "monthly_advices_seed", "月ごとの助言"),
+    # 利用者が個別に登録した肥料は数えない
+    (Fertilizer.objects.common, "fertilizers_seed", "肥料"),
 )
 
 
@@ -47,10 +50,10 @@ class Command(BaseCommand):
 
     def _load_seeds(self) -> None:
         """空のときだけ投入する。管理画面で直した内容を上書きしないため。"""
-        for model, fixture, label in SEEDS:
-            if not model.objects.exists():
+        for rows, fixture, label in SEEDS:
+            if not rows().exists():
                 call_command("loaddata", fixture, verbosity=0)
-                self.stdout.write(f"初期データを登録しました: {label} {model.objects.count()} 件")
+                self.stdout.write(f"初期データを登録しました: {label} {rows().count()} 件")
 
     def _create_admin(self) -> None:
         email = os.environ.get("DJANGO_SUPERUSER_EMAIL", "").strip().lower()
