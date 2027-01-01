@@ -5,7 +5,7 @@
 {% block content %}
   <div class="space-y-6">
     <header class="flex items-center justify-between gap-2">
-      <h1 class="text-title-large text-on-surface">AI 相談<span class="badge ml-2">試作</span></h1>
+      <h1 class="text-title-large text-on-surface">AI 相談</h1>
       {% if entries %}
         <form method="post" action="{% url 'assistant:clear' %}">
           {% csrf_token %}
