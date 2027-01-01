@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     "apps.schedules",
     "apps.logs",
     "apps.articles",
+    "apps.assistant",
 ]
 
 MIDDLEWARE = [
@@ -63,6 +64,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "apps.accounts.context_processors.theme",
+                "apps.assistant.context_processors.assistant",
             ],
         },
     },
@@ -147,3 +149,21 @@ BONSAI_IMAGE_VARIANTS = {
     "medium": 1080,
     "thumbnail": 320,
 }
+
+# AI 相談（Cloudflare Workers AI）。アカウント ID とトークンの両方があるときだけ画面に出る
+_cloudflare_account_id = env("CLOUDFLARE_ACCOUNT_ID", default="")
+AI_CHAT_BASE_URL = env(
+    "AI_CHAT_BASE_URL",
+    default=(
+        f"https://api.cloudflare.com/client/v4/accounts/{_cloudflare_account_id}/ai/v1"
+        if _cloudflare_account_id
+        else ""
+    ),
+)
+AI_CHAT_API_TOKEN = env("CLOUDFLARE_AI_TOKEN", default="")
+AI_CHAT_MODEL = env("AI_CHAT_MODEL", default="@cf/zai-org/glm-4.7-flash")
+# 答える前に考えさせる。切ると速いが、調べずに答えたり、記録の依頼を取り違えたりしやすい
+AI_CHAT_THINKING = env.bool("AI_CHAT_THINKING", default=True)
+# 1 人が 1 日に質問できる回数と、アプリ全体で 1 日に使う量（Cloudflare の無料枠は 10,000）
+AI_CHAT_DAILY_QUESTIONS = env.int("AI_CHAT_DAILY_QUESTIONS", default=30)
+AI_CHAT_DAILY_NEURONS = env.int("AI_CHAT_DAILY_NEURONS", default=9_000)

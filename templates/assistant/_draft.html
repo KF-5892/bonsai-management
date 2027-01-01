@@ -1,0 +1,36 @@
+{# 作業ログの下書き。「記録する」を押すまで保存されない #}
+<section class="card space-y-4 p-4" aria-label="記録の下書き">
+  <h2 class="text-title-medium text-on-surface">{% if draft.state == "saved" %}記録しました{% elif draft.state == "discarded" %}取り消した下書き{% else %}記録の下書き（未保存）{% endif %}</h2>
+  <dl class="space-y-1 text-body-medium">
+    {% for label, value in draft.rows %}
+      <div class="flex gap-4">
+        <dt class="w-24 shrink-0 text-on-surface-variant">{{ label }}</dt>
+        <dd class="min-w-0 flex-1 whitespace-pre-line break-words text-on-surface">{{ value }}</dd>
+      </div>
+    {% endfor %}
+  </dl>
+  {% if draft.state == "open" %}
+    <form method="post" action="{% url 'assistant:draft' draft_id=draft.id %}" data-sending-label="保存中…" class="space-y-2">
+      {% csrf_token %}
+      {% if draft.todo_titles %}
+        <label class="check-row">
+          <input type="checkbox" name="complete_todos" checked class="checkbox">
+          <span>該当する「やること」{{ draft.todo_titles|length }} 件も完了にする</span>
+        </label>
+        <ul class="list-disc pl-14 text-body-small text-on-surface-variant">
+          {% for title in draft.todo_titles %}<li>{{ title }}</li>{% endfor %}
+        </ul>
+      {% endif %}
+      <button type="submit" class="btn btn-filled">記録する</button>
+    </form>
+    <form method="post" action="{% url 'assistant:draft' draft_id=draft.id %}">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="discard">
+      <button type="submit" class="btn btn-text">取り消す</button>
+    </form>
+  {% elif draft.state == "saved" %}
+    <ul class="text-body-medium">
+      {% for pk, name in draft.logs %}<li><a href="{% url 'logs:detail' pk=pk %}" class="link">{{ name }}の記録を見る</a></li>{% endfor %}
+    </ul>
+  {% endif %}
+</section>

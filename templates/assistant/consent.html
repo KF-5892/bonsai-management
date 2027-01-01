@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}AI 相談を使う前に | 盆栽管理{% endblock %}
+
+{# 送る内容や送り先を変えたら、services/access.py の CONSENT_VERSION も変える #}
+{% block content %}
+  <div class="space-y-6">
+    <header class="space-y-2">
+      <h1 class="text-title-large text-on-surface">{% if consented %}外部送信への同意{% else %}AI 相談を使う前に{% endif %}</h1>
+      <p class="text-body-large text-on-surface">AI 相談では、質問に答えるために、次の情報を社外のサービス（Cloudflare 社の Workers AI）へ送ります。</p>
+    </header>
+
+    <section class="space-y-2">
+      <h2 class="text-title-medium text-on-surface">送る情報</h2>
+      <ul class="list-disc space-y-1 pl-6 text-body-medium text-on-surface">
+        <li>入力した質問と、直前までの会話、記録の下書き</li>
+        <li>登録しているすべての盆栽の名前・品種・健康状態（質問のたびに送ります）</li>
+        <li>質問に関係する盆栽の入手日・タグ・メモ、作業の記録とメモ、やること</li>
+        <li>登録している肥料・薬剤の名前（記録の下書きを作るとき）</li>
+      </ul>
+    </section>
+
+    <section class="space-y-2">
+      <h2 class="text-title-medium text-on-surface">送らない情報</h2>
+      <p class="text-body-medium text-on-surface">写真、メールアドレス、表示名、パスワードは送りません。ただし、質問やメモに書いた文章はそのまま送られることがあります。名前や住所、電話番号などは書かないでください。</p>
+    </section>
+
+    <section class="space-y-2">
+      <h2 class="text-title-medium text-on-surface">送った後の扱い</h2>
+      <ul class="list-disc space-y-1 pl-6 text-body-medium text-on-surface">
+        <li>Cloudflare は、送られた内容を AI の学習に使わず、処理に必要な間を過ぎたら保持しないとしています。法令や安全のための例外があります。</li>
+        <li>処理は日本の外で行われることがあります。</li>
+        <li>会話はこのアプリにも残ります。「会話を消す」を押すか、ログアウトすると消えます。</li>
+        <li>アプリの管理者は、質問の回数と利用量を確認できます。</li>
+      </ul>
+      <p class="text-body-medium"><a href="https://developers.cloudflare.com/workers-ai/platform/data-usage/" class="link" target="_blank" rel="noopener noreferrer">Cloudflare の説明を読む（英語）</a></p>
+    </section>
+
+    <section class="space-y-2">
+      <h2 class="text-title-medium text-on-surface">答えについて</h2>
+      <p class="text-body-medium text-on-surface">育て方の質問には、アプリの品種情報と記事の原文をそのまま出します。どの部分を出すかは AI が選ぶため、質問に合わないことがあります。記録や予定の説明は AI が書くので、間違うことがあります。薬剤の使い方は製品ラベルで確かめてください。</p>
+    </section>
+
+    <form method="post" action="{% url 'assistant:consent' %}" class="flex flex-wrap items-center gap-2">
+      {% csrf_token %}
+      {% if consented %}
+        <input type="hidden" name="action" value="withdraw">
+        <a href="{% url 'assistant:chat' %}" class="btn btn-filled">AI 相談へ戻る</a>
+        <button type="submit" class="btn btn-text">同意を取り消す</button>
+      {% else %}
+        <input type="hidden" name="action" value="agree">
+        <button type="submit" class="btn btn-filled">同意して始める</button>
+        <a href="{% url 'bonsai:home' %}" class="btn btn-text">使わない</a>
+      {% endif %}
+    </form>
+  </div>
+{% endblock %}

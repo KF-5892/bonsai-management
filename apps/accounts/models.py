@@ -114,6 +114,15 @@ class User(AbstractUser):
         default=DEFAULT_THEME,
     )
 
+    # AI 相談（apps/assistant）。どの画面でも入口を出すか判断するため、別の表にせずここに置く
+    ai_chat_allowed = models.BooleanField(
+        _("AI 相談を許可"),
+        default=False,
+        help_text=_("オンにした人だけが AI 相談を使えます。スーパーユーザーは常に使えます。"),
+    )
+    ai_consent_version = models.CharField(_("同意した説明の版"), max_length=16, blank=True)
+    ai_consented_at = models.DateTimeField(_("外部送信に同意した日時"), null=True, blank=True)
+
     # 通知設定（Phase 3 で利用）
     notification_enabled = models.BooleanField(_("通知を有効化"), default=True)
     notify_start_time = models.TimeField(_("通知開始時刻"), null=True, blank=True)
