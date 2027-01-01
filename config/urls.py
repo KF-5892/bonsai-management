@@ -17,6 +17,7 @@ urlpatterns = [
     path("schedules/", include("apps.schedules.urls")),
     path("logs/", include("apps.logs.urls")),
     path("articles/", include("apps.articles.urls")),
+    path("assistant/", include("apps.assistant.urls")),
 ]
 
 if settings.DEBUG:

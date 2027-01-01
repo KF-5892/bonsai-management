@@ -55,7 +55,8 @@ def test_home_week_range_filters_todos(client, user, bonsai_species):
     monday = today - timedelta(days=today.weekday())
     in_week = monday + timedelta(days=1)
     # 同月内で今週から外れる日を選ぶ
-    out_of_week = date(today.year, today.month, 28 if monday.day < 15 else 1)
+    around = (monday - timedelta(days=1), monday + timedelta(days=7))
+    out_of_week = next(day for day in around if day.month == today.month)
 
     CareSchedule.objects.create(
         user=user,

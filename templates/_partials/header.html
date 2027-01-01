@@ -4,6 +4,11 @@
 
   <div class="flex items-center">
     {% if user.is_authenticated %}
+      {% if assistant_enabled %}
+        <a href="{% url 'assistant:chat' %}" class="icon-btn" aria-label="AI 相談" title="AI 相談">
+          <span class="material-symbols-outlined" aria-hidden="true">forum</span>
+        </a>
+      {% endif %}
       <a href="{% url 'search' %}" class="icon-btn" aria-label="検索">
         <span class="material-symbols-outlined" aria-hidden="true">search</span>
       </a>

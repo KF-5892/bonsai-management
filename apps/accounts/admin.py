@@ -27,6 +27,10 @@ class UserAdmin(DjangoUserAdmin):
             {"fields": ("notification_enabled", "notify_start_time", "notify_end_time")},
         ),
         (
+            _("AI 相談"),
+            {"fields": ("ai_chat_allowed", "ai_consented_at", "ai_consent_version")},
+        ),
+        (
             _("権限"),
             {"fields": ("is_active", "is_staff", "is_superuser", "groups", "user_permissions")},
         ),
@@ -41,8 +45,14 @@ class UserAdmin(DjangoUserAdmin):
             },
         ),
     )
-    list_display = ("email", "display_name", "role", "is_staff", "is_active")
-    list_filter = ("role", "is_staff", "is_active")
+    list_display = ("email", "display_name", "role", "ai_chat_allowed", "is_staff", "is_active")
+    list_filter = ("role", "ai_chat_allowed", "is_staff", "is_active")
     search_fields = ("email", "display_name")
     ordering = ("email",)
-    readonly_fields = ("created_at", "updated_at", "last_login")
+    readonly_fields = (
+        "created_at",
+        "updated_at",
+        "last_login",
+        "ai_consented_at",
+        "ai_consent_version",
+    )
