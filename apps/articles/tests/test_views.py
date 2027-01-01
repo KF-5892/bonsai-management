@@ -87,3 +87,22 @@ def test_detail_shows_my_related_plants(client, user, bonsai_species):
     client.force_login(user)
     res = client.get(reverse("articles:detail", kwargs={"slug": article.slug}))
     assert list(res.context["my_related_plants"]) == [plant]
+
+
+def test_empty_categories_are_hidden(client, user):
+    HelpArticle.objects.create(
+        title="剪定のコツ",
+        slug="pruning",
+        body="本文",
+        author=user,
+        category="tips",
+        status=ArticleStatus.PUBLISHED,
+        published_at=timezone.now(),
+    )
+    res = client.get(reverse("articles:list"))
+    assert [value for value, _label in res.context["categories"]] == ["tips"]
+
+    # 記事の無いカテゴリを直接開いたときは、選択中のチップを残し、そのカテゴリが空だと伝える
+    res = client.get(reverse("articles:list"), {"category": "gallery"})
+    assert [value for value, _label in res.context["categories"]] == ["tips", "gallery"]
+    assert "このカテゴリの記事はまだありません。" in res.content.decode()

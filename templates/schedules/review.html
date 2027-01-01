@@ -64,6 +64,7 @@
                 <input type="hidden" name="month" value="{{ year_month|date:'n' }}">
                 {% if todo.bonsai_id %}<input type="hidden" name="bonsai" value="{{ todo.bonsai_id }}">{% endif %}
                 <input type="hidden" name="task_type" value="{{ todo.task_type }}">
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
                 <button type="submit" class="btn btn-outlined h-8 px-4">記録する</button>
               </form>
             </li>

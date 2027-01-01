@@ -9,6 +9,9 @@
       <p class="text-body-medium text-on-surface">
         「{{ object.bonsai.name }}」の {{ object.performed_at|date:"Y/m/d" }} の{{ object.task_label }}の記録を削除します。この操作は取り消せません。
       </p>
+      {% if reopens_todo %}
+        <p class="mt-2 text-body-medium text-on-surface">元の「やること」も未対応に戻ります。</p>
+      {% endif %}
       <form method="post" class="mt-4 flex gap-2">
         {% csrf_token %}
         <button type="submit" class="btn btn-danger">削除する</button>

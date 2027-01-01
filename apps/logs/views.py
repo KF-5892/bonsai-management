@@ -15,6 +15,7 @@ from urllib.parse import quote
 
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db import transaction
 from django.db.models import Q, QuerySet
 from django.http import HttpRequest, HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect
@@ -34,6 +35,8 @@ from django.views.generic import (
 )
 
 from apps.bonsai.models import BonsaiPlant, TaskType
+from apps.common.mixins import PostLoginRequiredMixin
+from apps.schedules.models import CareScheduleCompletion, CompletionStatus
 from apps.schedules.services.todos import mark_todo_done
 
 from .forms import BulkCareLogForm, CareLogForm, FertilizerMasterForm, PesticideMasterForm
@@ -176,7 +179,7 @@ QUICK_LOG_TASK_TYPES: tuple[str, ...] = (
 )
 
 
-class QuickCareLogCreateView(LoginRequiredMixin, View):
+class QuickCareLogCreateView(PostLoginRequiredMixin, View):
     """潅水などの高頻度作業を、フォームを開かずに「今」の日時で 1 タップ記録する。
 
     POST: ``bonsai``（自分の盆栽 ID）と ``task_type``（``QUICK_LOG_TASK_TYPES``）。
@@ -224,9 +227,24 @@ def _parse_year_month(value: str | None) -> date | None:
 
 
 class CareLogCreateView(LoginRequiredMixin, CreateView):
+    """作業ログの作成。
+
+    ``next``（同一サイト内の URL のみ）があれば、保存後・戻る・キャンセルの行き先にする。
+    """
+
     model = CareLog
     form_class = CareLogForm
     template_name = "logs/form.html"
+
+    def _next_url(self) -> str:
+        next_url = self.request.POST.get("next") or self.request.GET.get("next", "")
+        if url_has_allowed_host_and_scheme(
+            next_url,
+            allowed_hosts={self.request.get_host()},
+            require_https=self.request.is_secure(),
+        ):
+            return next_url
+        return ""
 
     def get_form_kwargs(self) -> dict[str, Any]:
         kwargs = super().get_form_kwargs()
@@ -265,13 +283,15 @@ class CareLogCreateView(LoginRequiredMixin, CreateView):
         return response
 
     def get_success_url(self) -> str:
-        return reverse_lazy("logs:detail", kwargs={"pk": self.object.pk})
+        return self._next_url() or reverse("logs:detail", kwargs={"pk": self.object.pk})
 
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         ctx = super().get_context_data(**kwargs)
         ctx["source_type"] = self.request.GET.get("source_type", "")
         ctx["source_ref"] = self.request.GET.get("source_ref", "")
         ctx["year_month"] = self.request.GET.get("year_month", "")
+        ctx["next_url"] = self._next_url()
+        ctx["no_plants"] = not BonsaiPlant.objects.filter(user=self.request.user).exists()
         return ctx
 
 
@@ -311,6 +331,8 @@ class CareLogUpdateView(LoginRequiredMixin, UpdateView):
 
 
 class CareLogDeleteView(LoginRequiredMixin, DeleteView):
+    """作業ログの削除。このログで完了にした「やること」は未対応に戻す。"""
+
     model = CareLog
     template_name = "logs/confirm_delete.html"
     success_url = reverse_lazy("logs:list")
@@ -318,9 +340,23 @@ class CareLogDeleteView(LoginRequiredMixin, DeleteView):
     def get_queryset(self) -> QuerySet[CareLog]:
         return CareLog.objects.filter(user=self.request.user)
 
+    def _done_completions(self) -> QuerySet[CareScheduleCompletion]:
+        return self.object.completions.filter(status=CompletionStatus.DONE)
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        ctx = super().get_context_data(**kwargs)
+        ctx["reopens_todo"] = self._done_completions().exists()
+        return ctx
+
     def form_valid(self, form: Any) -> HttpResponse:
-        response = super().form_valid(form)
-        messages.success(self.request, "作業ログを削除しました。")
+        with transaction.atomic():
+            # 削除するとログとの紐づけが失われるので、先に戻す
+            reopened = self._done_completions().update(status=CompletionStatus.PENDING)
+            response = super().form_valid(form)
+        message = "作業ログを削除しました。"
+        if reopened:
+            message += "元の「やること」も未対応に戻しました。"
+        messages.success(self.request, message)
         return response
 
 

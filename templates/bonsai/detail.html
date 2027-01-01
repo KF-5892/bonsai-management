@@ -32,7 +32,7 @@
     {# ----- クイック記録（潅水など高頻度作業をフォームなしで 1 タップ） ----- #}
     <section aria-label="クイック記録" class="chip-row">
       {% for value, label, icon in quick_tasks %}
-        <form method="post" action="{% url 'logs:quick_create' %}" class="flex-none">
+        <form method="post" action="{% url 'logs:quick_create' %}" data-submit-once class="flex-none">
           {% csrf_token %}
           <input type="hidden" name="bonsai" value="{{ plant.pk }}">
           <input type="hidden" name="task_type" value="{{ value }}">
@@ -74,7 +74,7 @@
                 {% if todo.is_done %}
                   <span class="badge">完了</span>
                 {% else %}
-                  <a href="{% url 'logs:create' %}?bonsai={{ plant.pk }}&amp;task_type={{ todo.task_type }}&amp;source_type={{ todo.source_type }}&amp;source_ref={{ todo.source_ref|urlencode }}&amp;year_month={{ year_month|date:'Y-m' }}"
+                  <a href="{% url 'logs:create' %}?bonsai={{ plant.pk }}&amp;task_type={{ todo.task_type }}&amp;source_type={{ todo.source_type }}&amp;source_ref={{ todo.source_ref|urlencode }}&amp;year_month={{ year_month|date:'Y-m' }}&amp;next={{ request.get_full_path|urlencode:'' }}"
                      class="btn btn-outlined h-8 px-4">記録する</a>
                 {% endif %}
               </li>
@@ -158,12 +158,12 @@
         </header>
         {% if schedules %}
           <ul class="list">
-            {% for sched in schedules %}
+            {% for sched, next_date in schedules %}
               <li class="flex items-center justify-between py-2">
                 <span>
                   <span class="font-medium text-on-surface">{{ sched.title|default:sched.get_task_type_display }}</span>
                   <span class="text-body-medium text-on-surface-variant">
-                    ・{{ sched.get_repeat_type_display }}{% if sched.next_run_at %}・次回 {{ sched.next_run_at|date:"Y/m/d" }}{% endif %}
+                    ・{{ sched.get_repeat_type_display }}・次回 {{ next_date|date:"Y/m/d" }}
                   </span>
                 </span>
                 <a href="{% url 'schedules:edit' pk=sched.pk %}" class="btn btn-text -mr-3">編集</a>

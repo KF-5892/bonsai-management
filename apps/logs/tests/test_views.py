@@ -3,13 +3,16 @@
 from __future__ import annotations
 
 import re
-from datetime import date
+from datetime import date, datetime
+from urllib.parse import urlencode
 
+import pytest
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.bonsai.models import BonsaiPlant
 from apps.logs.models import CareLog
-from apps.schedules.models import CareScheduleCompletion
+from apps.schedules.models import CareScheduleCompletion, CompletionStatus
 
 
 def test_logs_list_requires_login(client):
@@ -153,3 +156,122 @@ def test_csv_export_joins_task_types(client, user, bonsai_species):
     _post_log(client, plant, ["watering", "fertilizing"])
     body = client.get(reverse("logs:export")).content.decode("utf-8-sig")
     assert "潅水・施肥" in body
+
+
+PERFORMED_AT = timezone.make_aware(datetime(2026, 1, 10, 9, 0))
+
+
+def _create_log(user, plant, **extra):
+    return CareLog.objects.create(
+        user=user, bonsai=plant, task_type="pruning", performed_at=PERFORMED_AT, **extra
+    )
+
+
+def test_log_detail_shows_zero_degrees(client, user, bonsai_species):
+    """0℃ は「未入力」ではないので表示する。"""
+    plant = BonsaiPlant.objects.create(user=user, species=bonsai_species, name="一郎")
+    zero = _create_log(user, plant, temperature_c=0)
+    unset = _create_log(user, plant)
+    client.force_login(user)
+
+    html = client.get(reverse("logs:detail", kwargs={"pk": zero.pk})).content.decode()
+    assert "気温" in html
+    assert "0.0℃" in html
+    html = client.get(reverse("logs:detail", kwargs={"pk": unset.pk})).content.decode()
+    assert "気温" not in html
+
+
+def _complete(user, ref, **extra):
+    return CareScheduleCompletion.objects.create(
+        user=user,
+        source_type="advice",
+        source_ref=f"advice:{ref}",
+        year_month=date(2026, 1, 1),
+        **extra,
+    )
+
+
+def test_deleting_log_reopens_its_todo_only(client, user, bonsai_species):
+    """ログで完了にした「やること」は、ログを消すと未対応に戻る。ほかの完了は変えない。"""
+    plant = BonsaiPlant.objects.create(user=user, species=bonsai_species, name="一郎")
+    log, other_log = _create_log(user, plant), _create_log(user, plant)
+    target = _complete(user, 1, log=log)
+    in_progress = _complete(user, 2, log=log, status=CompletionStatus.IN_PROGRESS)
+    without_log = _complete(user, 3)
+    others = _complete(user, 4, log=other_log)
+    client.force_login(user)
+    url = reverse("logs:delete", kwargs={"pk": log.pk})
+
+    assert "未対応に戻ります" in client.get(url).content.decode()
+    res = client.post(url, follow=True)
+    assert "未対応に戻しました" in res.content.decode()
+    for completion in (target, in_progress, without_log, others):
+        completion.refresh_from_db()
+    assert target.status == CompletionStatus.PENDING
+    assert in_progress.status == CompletionStatus.IN_PROGRESS
+    assert without_log.status == CompletionStatus.DONE
+    assert others.status == CompletionStatus.DONE
+
+
+def test_deleting_log_without_todo_does_not_mention_it(client, user, bonsai_species):
+    plant = BonsaiPlant.objects.create(user=user, species=bonsai_species, name="一郎")
+    log = _create_log(user, plant)
+    client.force_login(user)
+    url = reverse("logs:delete", kwargs={"pk": log.pk})
+    assert "未対応" not in client.get(url).content.decode()
+    assert "未対応" not in client.post(url, follow=True).content.decode()
+
+
+NEXT_URL = "/schedules/?month=2026-01&group=plant"
+
+
+def test_log_create_returns_to_next(client, user, bonsai_species):
+    """やること一覧から来たときは、保存後も戻る・キャンセルも元の画面へ。"""
+    plant = BonsaiPlant.objects.create(user=user, species=bonsai_species, name="一郎")
+    client.force_login(user)
+    url = f"{reverse('logs:create')}?{urlencode({'next': NEXT_URL})}"
+    escaped = NEXT_URL.replace("&", "&amp;")
+
+    html = client.get(url).content.decode()
+    assert html.count(f'href="{escaped}"') == 2  # 戻る・キャンセル
+    assert f'name="next" value="{escaped}"' in html
+
+    # 入力エラーのあとも行き先を保つ（POST の値だけでも）
+    html = _post_log(client, plant, [], next=NEXT_URL).content.decode()
+    assert html.count(f'href="{escaped}"') == 2
+    assert f'name="next" value="{escaped}"' in html
+
+    res = _post_log(client, plant, ["watering"], next=NEXT_URL)
+    assert res.status_code == 302
+    assert res.url == NEXT_URL
+
+
+@pytest.mark.parametrize(
+    "bad_url", ["https://evil.example/", "//evil.example/", "javascript:alert(1)"]
+)
+def test_log_create_rejects_external_next(client, user, bonsai_species, bad_url):
+    plant = BonsaiPlant.objects.create(user=user, species=bonsai_species, name="一郎")
+    client.force_login(user)
+
+    res = client.get(reverse("logs:create"), {"next": bad_url})
+    assert res.context["next_url"] == ""
+    assert bad_url not in res.content.decode()
+    res = _post_log(client, plant, ["watering"], next=bad_url)
+    log = CareLog.objects.get(user=user)
+    assert res.url == reverse("logs:detail", kwargs={"pk": log.pk})
+
+
+@pytest.mark.parametrize("name", ["logs:create", "logs:bulk_create", "logs:list"])
+def test_user_without_plants_is_guided_to_register_one(
+    client, user, other_user, bonsai_species, name
+):
+    """盆栽が無いと記録できないので、フォームではなく登録へ案内する。"""
+    BonsaiPlant.objects.create(user=other_user, species=bonsai_species, name="他人の松")
+    client.force_login(user)
+    html = client.get(reverse(name)).content.decode()
+    assert f'href="{reverse("bonsai:create")}"' in html
+    assert "先に盆栽を登録してください" in html
+    assert 'name="performed_at"' not in html
+
+    BonsaiPlant.objects.create(user=user, species=bonsai_species, name="一郎")
+    assert "先に盆栽を登録してください" not in client.get(reverse(name)).content.decode()

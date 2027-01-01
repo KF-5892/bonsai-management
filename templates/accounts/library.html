@@ -34,7 +34,8 @@
 
     <section>
       <h2 class="mb-2 text-title-medium text-on-surface">品種マスタ</h2>
-      {% if species_list %}
+      {% for label, species_list in species_groups %}
+        <h3 class="mb-2 mt-4 text-title-small text-on-surface-variant">{{ label }}</h3>
         <div class="flex flex-wrap gap-2">
           {% for species in species_list %}
             <a href="{% url 'bonsai:species_detail' slug=species.slug %}"
@@ -43,11 +44,11 @@
             </a>
           {% endfor %}
         </div>
-      {% else %}
+      {% empty %}
         <p class="empty">
           品種マスタが未登録です。
         </p>
-      {% endif %}
+      {% endfor %}
     </section>
   </div>
 {% endblock %}

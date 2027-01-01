@@ -52,11 +52,16 @@ class ArticleListView(ListView):
             published_at__lte=now,
         )
         ctx["category"] = self.get_category()
-        ctx["categories"] = ArticleCategory.choices
         ctx["category_counts"] = {
             row["category"]: row["count"]
             for row in published.values("category").annotate(count=Count("id"))
         }
+        # 記事の無いカテゴリは出さない（選択中のものは残す）
+        ctx["categories"] = [
+            (value, label)
+            for value, label in ArticleCategory.choices
+            if value in ctx["category_counts"] or value == ctx["category"]
+        ]
         # 特集は絞り込みに関わらずトップに出す
         ctx["featured"] = published.filter(is_featured=True).order_by("-published_at")[:3]
         return ctx

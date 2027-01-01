@@ -12,7 +12,10 @@
       <p class="mt-1 text-body-medium text-on-surface-variant">選んだ盆栽すべてに同じ作業を記録します。</p>
     </header>
 
-    <form method="post" class="space-y-6 pt-2"
+    {% if not plant_groups %}
+      {% include "logs/_no_plants.html" %}
+    {% else %}
+    <form method="post" data-sending-label="保存中…" class="space-y-6 pt-2"
           x-data="{
             count: 0,
             refresh() { this.count = this.$root.querySelectorAll('input[name=bonsai]:checked').length },
@@ -43,40 +46,36 @@
         </div>
         {% for error in form.bonsai.errors %}<p class="mb-2 text-body-small text-error">{{ error }}</p>{% endfor %}
 
-        {% if plant_groups %}
-          <div class="space-y-3">
-            {% for species_name, group in plant_groups %}
-              <div x-ref="group{{ forloop.counter }}">
-                <div class="mb-1 flex items-center justify-between">
-                  <p class="text-title-small text-on-surface">{{ species_name }}（{{ group|length }}）</p>
-                  <button type="button" class="btn btn-text -mr-3"
-                          @click="setAll(true, $refs.group{{ forloop.counter }})">この品種を選択</button>
-                </div>
-                <div class="grid sm:grid-cols-2">
-                  {% for plant in group %}
-                    <label for="bonsai_{{ plant.pk }}"
-                           class="check-row">
-                      <input type="checkbox" name="bonsai" value="{{ plant.pk }}" id="bonsai_{{ plant.pk }}"
-                             @change="refresh()"
-                             {% if plant.pk|stringformat:"s" in selected_ids %}checked{% endif %}
-                             class="checkbox">
-                      <span class="min-w-0">
-                        <span class="block truncate">{{ plant.name }}</span>
-                        {% if plant.tags.all %}
-                          <span class="block truncate text-body-medium text-on-surface-variant">
-                            {% for tag in plant.tags.all %}{{ tag.name }}{% if not forloop.last %}・{% endif %}{% endfor %}
-                          </span>
-                        {% endif %}
-                      </span>
-                    </label>
-                  {% endfor %}
-                </div>
+        <div class="space-y-3">
+          {% for species_name, group in plant_groups %}
+            <div x-ref="group{{ forloop.counter }}">
+              <div class="mb-1 flex items-center justify-between">
+                <p class="text-title-small text-on-surface">{{ species_name }}（{{ group|length }}）</p>
+                <button type="button" class="btn btn-text -mr-3"
+                        @click="setAll(true, $refs.group{{ forloop.counter }})">この品種を選択</button>
               </div>
-            {% endfor %}
-          </div>
-        {% else %}
-          <p class="text-body-medium text-on-surface-variant">盆栽が登録されていません。</p>
-        {% endif %}
+              <div class="grid sm:grid-cols-2">
+                {% for plant in group %}
+                  <label for="bonsai_{{ plant.pk }}"
+                         class="check-row">
+                    <input type="checkbox" name="bonsai" value="{{ plant.pk }}" id="bonsai_{{ plant.pk }}"
+                           @change="refresh()"
+                           {% if plant.pk|stringformat:"s" in selected_ids %}checked{% endif %}
+                           class="checkbox">
+                    <span class="min-w-0">
+                      <span class="block truncate">{{ plant.name }}</span>
+                      {% if plant.tags.all %}
+                        <span class="block truncate text-body-medium text-on-surface-variant">
+                          {% for tag in plant.tags.all %}{{ tag.name }}{% if not forloop.last %}・{% endif %}{% endfor %}
+                        </span>
+                      {% endif %}
+                    </span>
+                  </label>
+                {% endfor %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
       </fieldset>
 
       {# ----- 共通項目 ----- #}
@@ -91,5 +90,6 @@
         <a href="{% url 'logs:list' %}" class="btn btn-text">キャンセル</a>
       </div>
     </form>
+    {% endif %}
   </div>
 {% endblock %}

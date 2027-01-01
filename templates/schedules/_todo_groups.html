@@ -41,22 +41,28 @@
                     {{ todo.species_name|default:"" }}{% if todo.species_name and todo.period %}・{% endif %}{{ todo.period|default:"" }}
                   </p>
                 {% endif %}
+                {% if todo.is_advice %}<p class="mt-1 text-body-medium text-on-surface">{{ todo.title }}</p>{% endif %}
                 {% if todo.description %}
                   <p class="mt-1 text-body-medium text-on-surface-variant">{{ todo.description }}</p>
-                {% elif todo.title != group.label %}
+                {% elif todo.title != group.label and not todo.is_advice %}
                   <p class="mt-1 text-body-medium text-on-surface-variant">{{ todo.title }}</p>
                 {% endif %}
               {% else %}
-                {# 盆栽ごと: 何の作業かを主役にする #}
+                {# 盆栽ごと: 何の作業かを主役にする（助言は題名を主役にし、分類を添える） #}
                 <p class="text-body-large text-on-surface">
-                  {{ todo.task_type_label }}
+                  {% if todo.is_advice %}
+                    {{ todo.title }}
+                    <span class="ml-1 text-body-small text-on-surface-variant">{{ todo.task_type_label }}</span>
+                  {% else %}
+                    {{ todo.task_type_label }}
+                  {% endif %}
                   {% if todo.period %}
                     <span class="ml-1 text-body-small text-on-surface-variant">{{ todo.period }}</span>
                   {% endif %}
                 </p>
                 {% if todo.description %}
                   <p class="mt-1 text-body-medium text-on-surface-variant">{{ todo.description }}</p>
-                {% elif todo.title != todo.task_type_label %}
+                {% elif todo.title != todo.task_type_label and not todo.is_advice %}
                   <p class="mt-1 text-body-medium text-on-surface-variant">{{ todo.title }}</p>
                 {% endif %}
               {% endif %}
@@ -65,7 +71,7 @@
               {# ステータス（未対応 / 処理中 / 完了）。選ぶとすぐ保存する #}
               {% with ym=todo.period_start|default:year_month %}
                 <form method="post" data-todo-status="{{ todo.status }}" data-month="{{ ym|date:'Y-n' }}" data-bonsai="{{ todo.bonsai_id|default:'' }}"
-                      data-name="{% if todo.bonsai_name %}{{ todo.bonsai_name }}の{% endif %}{{ todo.task_type_label }}"
+                      data-name="{{ todo.name }}"
                       action="{% url 'schedules:todo_status' source_type=todo.source_type source_ref=todo.source_ref %}">
                   {% csrf_token %}
                   <input type="hidden" name="year" value="{{ ym|date:'Y' }}">
@@ -75,7 +81,7 @@
                   {% endif %}
                   <input type="hidden" name="next" value="{{ request.get_full_path }}">
                   <select name="status" onchange="this.form.requestSubmit()"
-                          aria-label="{% if todo.bonsai_name %}{{ todo.bonsai_name }}の{% endif %}{{ todo.task_type_label }}のステータス"
+                          aria-label="{{ todo.name }}のステータス"
                           class="h-8 cursor-pointer rounded-sm py-0 pl-3 pr-8 text-label-large focus:border-primary focus:ring-1 focus:ring-primary {% if todo.status == 'done' %}border-transparent bg-surface-container-high text-on-surface-variant{% elif todo.status == 'in_progress' %}border-warning bg-transparent text-warning{% else %}border-outline-variant bg-transparent text-on-surface-variant{% endif %}">
                     {% for value, label in todo_statuses %}
                       <option value="{{ value }}" {% if todo.status == value %}selected{% endif %}>{{ label }}</option>
@@ -93,6 +99,7 @@
                       <input type="hidden" name="bonsai" value="{{ todo.bonsai_id }}">
                     {% endif %}
                     <input type="hidden" name="task_type" value="{{ todo.task_type }}">
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
                     <button type="submit"
                             class="btn btn-outlined h-8 px-4">記録する</button>
                   </form>

@@ -30,6 +30,8 @@ PROD_ENV = {
     "USE_S3_STORAGE": "True",
     "SENTRY_DSN": "",
     "EMAIL_HOST": "",
+    "GOOGLE_OAUTH_CLIENT_ID": "",
+    "GOOGLE_OAUTH_CLIENT_SECRET": "",
 }
 
 
@@ -70,6 +72,24 @@ def test_custom_domain_and_smtp():
     )
     assert hosts == ["bonsai.example.com", "bonsai-test.onrender.com"]
     assert backend.endswith("smtp.EmailBackend")
+
+
+def test_password_reset_is_offered_only_when_mail_can_be_sent():
+    code = "from django.conf import settings as s\nprint(json.dumps(s.PASSWORD_RESET_ENABLED))"
+    assert prod_values(code) is False
+    assert prod_values(code, EMAIL_HOST="smtp.example.com") is True
+
+
+def test_google_login_needs_both_values():
+    code = """
+from django.conf import settings as s
+print(json.dumps(s.SOCIALACCOUNT_PROVIDERS["google"].get("APP")))
+"""
+    assert prod_values(code) is None
+    assert prod_values(code, GOOGLE_OAUTH_CLIENT_ID="id") is None
+    assert prod_values(code, GOOGLE_OAUTH_CLIENT_SECRET="secret") is None
+    app = prod_values(code, GOOGLE_OAUTH_CLIENT_ID="id", GOOGLE_OAUTH_CLIENT_SECRET="secret")
+    assert app == {"client_id": "id", "secret": "secret", "key": ""}
 
 
 def test_refuses_to_start_without_any_host():

@@ -1,4 +1,4 @@
-{# allauth のフォームをアプリ共通の見た目で描画する（login / signup 共用） #}
+{# allauth のフォームをアプリ共通の見た目で描画する（ログイン・新規登録・パスワードの各画面で共用） #}
 {% if form.non_field_errors %}
   <div class="rounded-xs bg-error-container px-4 py-3 text-body-medium text-on-error-container" role="alert">
     {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
@@ -18,7 +18,7 @@
       <div class="field">
       <label for="{{ field.id_for_label }}" class="field-label">{{ field.label }}</label>
       <input type="{{ field.field.widget.input_type }}" name="{{ field.html_name }}" id="{{ field.id_for_label }}"
-             value="{{ field.value|default_if_none:'' }}"
+             {% if field.field.widget.input_type != "password" %}value="{{ field.value|default_if_none:'' }}"{% endif %}
              {% if field.field.widget.attrs.autocomplete %}autocomplete="{{ field.field.widget.attrs.autocomplete }}"{% endif %}
              {% if field.field.required %}required{% endif %}
              class="text-field">

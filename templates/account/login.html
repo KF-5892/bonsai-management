@@ -14,7 +14,11 @@
         <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">
       {% endif %}
       <button type="submit" class="btn btn-filled w-full">ログイン</button>
-      <a href="{% url 'account_reset_password' %}" class="btn btn-text w-full">パスワードをお忘れですか？</a>
+      {% if password_reset_enabled %}
+        <a href="{% url 'account_reset_password' %}" class="btn btn-text w-full">パスワードをお忘れですか？</a>
+      {% else %}
+        <p class="text-body-medium text-on-surface-variant">パスワードを忘れたときは管理者に連絡してください</p>
+      {% endif %}
     </form>
 
     {% get_providers as socialaccount_providers %}
