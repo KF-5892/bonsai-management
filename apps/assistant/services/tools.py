@@ -14,14 +14,14 @@ from functools import cached_property
 from typing import Any
 
 from django.contrib.auth.models import AbstractBaseUser
-from django.db.models import Q
 from django.utils import timezone
 from django.utils.dateparse import parse_date, parse_datetime
 
 from apps.articles.models import ArticleStatus, HelpArticle
 from apps.bonsai.models import BonsaiPlant, BonsaiSpecies, TaskType
+from apps.bonsai.readings import find_species
 from apps.logs.models import CareLog, Fertilizer, Pesticide, Weather, with_task_type
-from apps.schedules.services.todos import compose_monthly_todos
+from apps.schedules.services.todos import Todo, compose_monthly_todos
 
 from .drafts import DraftError, build_draft
 from .passages import Passage, article_passages, species_passages
@@ -334,9 +334,16 @@ class Toolbox:
         if plant:
             plant_id = self._plant(plant).id
             todos = [todo for todo in todos if todo.bonsai_id == plant_id]
+        shown = todos[:MAX_TODOS]
+        omitted = len(todos) - len(shown)
         return {
             "月": f"{target:%Y-%m}",
             "件数": len(todos),
+            **(
+                {"省略": f"{omitted}件は載せていません。盆栽を指定して調べ直してください。"}
+                if omitted
+                else {}
+            ),
             "やること": [
                 {
                     "盆栽": f"{self._codes.get(todo.bonsai_id or '', '')} {todo.bonsai_name}".strip()
@@ -345,21 +352,23 @@ class Toolbox:
                     "作業": todo.task_type_label,
                     "時期": f"{target.month}月{todo.period or '中'}",
                     "状況": todo.status_label,
-                    "内容": (todo.description or todo.title)[:100],
+                    "内容": _todo_text(todo)[:100],
                 }
-                for todo in todos[:MAX_TODOS]
+                for todo in shown
             ],
         }
 
     # -- 育て方 ---------------------------------------------------------------
     def get_species(self, name: str) -> dict[str, Any]:
-        species = (
-            BonsaiSpecies.objects.filter(name=name).first()
-            or BonsaiSpecies.objects.filter(
-                Q(name__icontains=name) | Q(scientific_name__icontains=name)
-            ).first()
-        )
+        species, near = find_species(name)
         if species is None:
+            if near:
+                raise ToolError(
+                    f"「{name}」だけでは品種が決まりません。"
+                    f"近い品種: {'、'.join(item.name for item in near)}。"
+                    "利用者の言う木に当たるものがあれば、その名前で調べ直してください。"
+                    "どれか分からなければ利用者に聞いてください。"
+                )
             names = "、".join(BonsaiSpecies.objects.values_list("name", flat=True))
             raise ToolError(f"「{name}」は品種の一覧にありません。ある品種: {names}")
         return {"品種": species.name, "段落": self._number(species_passages(species))}
@@ -469,6 +478,13 @@ def _choice(value: str, labels: dict[str, str], what: str) -> str:
     if value in labels.values():
         return value
     raise ToolError(f"{what}「{value}」は選べません。選べるもの: {'、'.join(labels)}")
+
+
+def _todo_text(todo: Todo) -> str:
+    """やることの内容。同じ月の助言を見分けられるよう、助言には題名を付ける。"""
+    if todo.is_advice:
+        return f"{todo.title}：{todo.description}"
+    return todo.description or todo.title
 
 
 def _by_name(queryset: Any, name: str, what: str) -> str | None:

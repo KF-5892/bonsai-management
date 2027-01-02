@@ -214,6 +214,7 @@ class CareScheduleCompletion(models.Model):
     - ``species_task:{species_task_id}:{bonsai_id}``
       （同じ品種を複数鉢持っていても、鉢ごとに完了を記録する）
     - ``schedule:{schedule_id}``
+      （毎週の予定の 2 回目以降は ``schedule:{schedule_id}:{YYYY-MM-DD}`` で回ごとに記録する）
     - ``advice:{advice_id}``
     """
 

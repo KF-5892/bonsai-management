@@ -17,6 +17,8 @@
     <ul class="list list-bleed">
       <li><a href="{% url 'accounts:profile' %}" class="list-link"><span class="material-symbols-outlined text-on-surface-variant" aria-hidden="true">person</span>プロフィール</a></li>
       <li><a href="{% url 'accounts:notifications' %}" class="list-link"><span class="material-symbols-outlined text-on-surface-variant" aria-hidden="true">notifications</span>通知設定</a></li>
+      {# Google だけで登録した人にはパスワードが無いので、設定する画面へ #}
+      <li><a href="{% if user.has_usable_password %}{% url 'account_change_password' %}{% else %}{% url 'account_set_password' %}{% endif %}" class="list-link"><span class="material-symbols-outlined text-on-surface-variant" aria-hidden="true">lock</span>{% if user.has_usable_password %}パスワードを変更{% else %}パスワードを設定{% endif %}</a></li>
       <li><a href="{% url 'accounts:library' %}" class="list-link"><span class="material-symbols-outlined text-on-surface-variant" aria-hidden="true">inventory_2</span>ライブラリ</a></li>
     </ul>
 

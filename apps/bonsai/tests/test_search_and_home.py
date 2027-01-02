@@ -12,6 +12,7 @@ from apps.bonsai.models import BonsaiPlant, BonsaiSpecies, SpeciesCategory, Tag
 from apps.bonsai.tests.factories import create_species
 from apps.logs.models import CareLog
 from apps.schedules.models import CareSchedule, RepeatType
+from apps.schedules.services import compose_monthly_todos, mark_todo_done
 
 
 def test_search_requires_login(client):
@@ -331,3 +332,26 @@ def test_home_links_to_bulk_status_screen_for_the_current_range(client, user):
     assert res.url == bulk.context["next_url"]
     res = client.get(reverse("bonsai:home"), {"range": "week", "todo_status": "done"})
     assert [t.title for t in res.context["todos"]] == ["今週の作業"]
+
+
+def test_home_next_task_is_the_earliest_undone_one(client, user, monkeypatch):
+    """「次の作業」は時期の早い順。旬を過ぎた未対応の作業も、やり残しとして先に出す。"""
+    monkeypatch.setattr(timezone, "localdate", lambda *args: date(2026, 4, 20))
+    species = create_species(
+        slug="boke",
+        name="ボケ",
+        tasks=[
+            {"month": 4, "period": "下旬", "task_type": "fertilizing", "description": "施す。"},
+            {"month": 4, "period": "上旬", "task_type": "pruning", "description": "切る。"},
+        ],
+    )
+    BonsaiPlant.objects.create(user=user, species=species, name="一号")
+    client.force_login(user)
+
+    def next_task() -> str:
+        return client.get(reverse("bonsai:home")).context["plants"][0].next_task["label"]
+
+    assert next_task() == "剪定（上旬）"
+    todo = compose_monthly_todos(user, date(2026, 4, 1))[0]
+    mark_todo_done(user, todo.source_type, todo.source_ref, date(2026, 4, 1))
+    assert next_task() == "施肥（下旬）"

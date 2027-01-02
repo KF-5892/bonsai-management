@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import io
 import json
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from urllib.error import HTTPError
 
 import pytest
@@ -16,7 +16,7 @@ from apps.assistant.models import AssistantUsage
 from apps.assistant.services import limits, llm
 from apps.assistant.services.access import give_consent, has_consented
 from apps.assistant.services.chat import MAX_ROUNDS, ask, calendar_note, drop_unsourced_dilution
-from apps.assistant.services.drafts import DraftError, build_draft
+from apps.assistant.services.drafts import DraftError, build_draft, save_draft
 from apps.assistant.services.grounding import (
     CARE_NOT_FOUND,
     NOT_FOUND,
@@ -30,7 +30,8 @@ from apps.assistant.views import SESSION_KEY
 from apps.bonsai.models import BonsaiPlant
 from apps.bonsai.tests.factories import create_species
 from apps.logs.models import CareLog, Pesticide
-from apps.schedules.models import CareScheduleCompletion
+from apps.schedules.models import CareSchedule, CareScheduleCompletion, MonthlyAdvice
+from apps.schedules.services import compose_monthly_todos
 
 URL = "/assistant/"
 
@@ -143,6 +144,37 @@ def test_todos_and_species(user, plant):
     assert todo["盆栽"] == "P1 太郎"
     assert todo["状況"] == "未対応"
     assert "乾いたら水をやる。" in run(toolbox, "get_species", name="黒松")["段落"][-1]
+
+
+def test_species_is_found_only_by_exact_names(user):
+    create_species(slug="umemodoki", name="ウメモドキ", description="実物。")
+    create_species(slug="ume", name="梅", scientific_name="Prunus mume", description="花物。")
+    create_species(slug="kaede", name="楓", description="葉物。")
+    toolbox = Toolbox(user)
+    for name in ("ウメ", "うめ", "梅", "ume", "prunus mume"):
+        assert run(toolbox, "get_species", name=name)["品種"] == "梅", name
+    assert run(toolbox, "get_species", name="もみじ")["品種"] == "楓"
+
+
+def test_ambiguous_species_returns_candidates(user):
+    create_species(slug="goyomatsu", name="五葉松", description="松。")
+    create_species(slug="kuromatsu", name="黒松", description="松。")
+    create_species(slug="umemodoki", name="ウメモドキ", description="実物。")
+    toolbox = Toolbox(user)
+    result = run(toolbox, "get_species", name="松")
+    assert "近い品種: 五葉松、黒松。" in result["error"]
+    # 候補が 1 つだけでも、黙って別の木の説明を返さない
+    assert "近い品種: ウメモドキ。" in run(toolbox, "get_species", name="ウメ")["error"]
+    assert "一覧にありません" in run(toolbox, "get_species", name="バオバブ")["error"]
+
+
+def test_advice_in_todos_has_its_title(user):
+    for title in ("寒風よけ", "霜よけ"):
+        MonthlyAdvice.objects.create(
+            month=1, category="防寒", title=title, advice_text="本文。", is_published=True
+        )
+    todos = run(Toolbox(user), "list_todos", month="2027-01")["やること"]
+    assert {todo["内容"] for todo in todos} == {"寒風よけ：本文。", "霜よけ：本文。"}
 
 
 @pytest.mark.parametrize(
@@ -434,6 +466,28 @@ def test_todo_stays_open_when_unchecked(client, user, plant, enabled, fake):
     client.post(reverse("assistant:draft", args=[_draft(client)["id"]]))
     assert CareLog.objects.count() == 1
     assert CareScheduleCompletion.objects.count() == 0
+
+
+def test_weekly_schedule_completes_only_the_nearest_day(user, plant):
+    """毎週の予定は、実施日に近い 1 回だけが完了になる。済んだ回の隣までは完了にしない。"""
+    sched = CareSchedule.objects.create(
+        user=user,
+        bonsai=plant,
+        task_type="watering",
+        title="水やり",
+        repeat_type="weekly",
+        start_date=date(2026, 4, 1),
+    )
+    CareSchedule.objects.filter(pk=sched.pk).update(
+        created_at=timezone.make_aware(datetime(2026, 3, 1))
+    )
+    fields = {"task_type": ["watering"], "performed_at": "2026-04-09T09:00"}
+    for titles in (["太郎: 水やり（8日）"], []):
+        draft = build_draft(user, [plant], fields)
+        assert draft["todo_titles"] == titles
+        save_draft(user, draft, complete_todos=True)
+        todos = compose_monthly_todos(user, date(2026, 4, 1))
+        assert [t.period_start.day for t in todos if t.is_done] == [8]
 
 
 def test_several_plants_and_discard(client, user, plant, enabled, fake):

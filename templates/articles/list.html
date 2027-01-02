@@ -77,7 +77,7 @@
         {% endif %}
       {% else %}
         <p class="empty">
-          まだ公開された記事はありません。
+          {% if category %}このカテゴリの記事はまだありません。{% else %}まだ公開された記事はありません。{% endif %}
         </p>
       {% endif %}
     </section>

@@ -43,7 +43,7 @@ def test_home_filters_by_query_and_status(client, user, bonsai_species):
     )
     client.force_login(user)
 
-    res = client.get(reverse("bonsai:home"), {"q": "黒松"})
+    res = client.get(reverse("bonsai:home"), {"q": "太郎"})
     assert [p.name for p in res.context["plants"]] == ["黒松 太郎"]
 
     res = client.get(reverse("bonsai:home"), {"status": "watch"})
