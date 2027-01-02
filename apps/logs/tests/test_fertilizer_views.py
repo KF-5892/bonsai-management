@@ -44,3 +44,11 @@ def test_common_fertilizer_is_listed_but_not_editable(client, user):
 
     res = client.get(reverse("logs:fertilizer_edit", kwargs={"pk": common.pk}))
     assert res.status_code == 404
+
+
+def test_fertilizer_list_shows_zero_and_unset_differently(client, user):
+    """成分 0 は「未入力（—）」と区別して表示する。"""
+    Fertilizer.objects.create(user=user, name="リン酸肥料", n=0, p=5)
+    client.force_login(user)
+    html = client.get(reverse("logs:fertilizer_list")).content.decode()
+    assert "N-P-K: 0.00 - 5.00 - —" in html

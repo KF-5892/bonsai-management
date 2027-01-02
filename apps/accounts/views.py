@@ -18,6 +18,7 @@ from django.views import View
 from django.views.generic import TemplateView, UpdateView
 
 from apps.bonsai.models import BonsaiPlant, BonsaiSpecies, Tag
+from apps.bonsai.readings import group_by_category
 from apps.common.themes import THEME_COOKIE, THEME_COOKIE_MAX_AGE, THEMES, resolve_theme
 from apps.logs.models import Fertilizer, Pesticide
 
@@ -76,7 +77,7 @@ class LibraryView(LoginRequiredMixin, TemplateView):
         ctx["tag_count"] = Tag.objects.filter(user=user).count()
         ctx["fertilizer_count"] = Fertilizer.objects.visible_to(user).count()
         ctx["pesticide_count"] = Pesticide.objects.visible_to(user).count()
-        ctx["species_list"] = BonsaiSpecies.objects.all()[:50]
+        ctx["species_groups"] = group_by_category(BonsaiSpecies.objects.all())
         ctx["plants"] = BonsaiPlant.objects.filter(user=user).select_related("species")
         return ctx
 

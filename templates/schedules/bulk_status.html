@@ -62,7 +62,7 @@
                 <tr class="align-top">
                   <td class="py-3 pl-4 pr-2">
                     <input type="checkbox" name="todo" value="{{ todo.key }}" id="todo-{{ forloop.counter }}"
-                           aria-label="{{ todo.bonsai_name|default:'全体' }}の{{ todo.task_type_label }}を選択"
+                           aria-label="{{ todo.name }}を選択"
                            class="checkbox">
                   </td>
                   <th scope="row" class="px-2 py-3 font-medium text-on-surface">
@@ -79,7 +79,7 @@
                       <span class="block text-body-small text-on-surface-variant">{{ todo.period }}</span>
                     {% endif %}
                   </td>
-                  <td class="px-2 py-3 text-on-surface-variant">{{ todo.description|default:todo.title }}</td>
+                  <td class="px-2 py-3 text-on-surface-variant">{% if todo.is_advice %}{{ todo.title }}：{{ todo.description }}{% else %}{{ todo.description|default:todo.title }}{% endif %}</td>
                   <td class="sticky right-0 bg-surface py-3 pl-2 pr-4">
                     <span class="badge {% if todo.status == 'in_progress' %}badge-warning{% endif %}">{{ todo.status_label }}</span>
                   </td>

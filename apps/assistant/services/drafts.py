@@ -16,7 +16,13 @@ from django.utils import timezone
 from apps.bonsai.models import BonsaiPlant, TaskType
 from apps.logs.forms import CareLogForm
 from apps.logs.models import CareLog, HealthEvaluation, Weather
-from apps.schedules.services.todos import Todo, compose_monthly_todos, mark_todo_done
+from apps.schedules.models import CompletionSourceType
+from apps.schedules.services.todos import (
+    Todo,
+    compose_monthly_todos,
+    mark_todo_done,
+    nearest_occurrences,
+)
 
 
 class DraftError(Exception):
@@ -78,20 +84,32 @@ def build_draft(
     return {
         **draft,
         "rows": [[label, value] for label, value in rows if value],
-        "todo_titles": [f"{todo.bonsai_name}: {todo.title}" for todo in todos],
+        "todo_titles": [
+            f"{todo.bonsai_name}: {todo.title}"
+            + (
+                f"（{todo.period}）"
+                if todo.source_type == CompletionSourceType.SCHEDULE and todo.period
+                else ""
+            )
+            for todo in todos
+        ],
     }
 
 
 def matching_todos(
     user: AbstractBaseUser, plant_ids: list[str], task_types: list[str], performed_at: datetime
 ) -> list[Todo]:
-    """同じ盆栽・同じ作業で、実施した月にまだ終わっていない「やること」。"""
-    month = timezone.localtime(performed_at).date().replace(day=1)
-    return [
+    """同じ盆栽・同じ作業で、実施した月にまだ終わっていない「やること」。
+
+    毎週の予定は、実施日にいちばん近い回だけを対象にする（ほかの回まで完了にしない）。
+    """
+    day = timezone.localtime(performed_at).date()
+    todos = [
         todo
-        for todo in compose_monthly_todos(user, month)
-        if not todo.is_done and todo.bonsai_id in plant_ids and todo.task_type in task_types
+        for todo in compose_monthly_todos(user, day.replace(day=1))
+        if todo.bonsai_id in plant_ids and todo.task_type in task_types
     ]
+    return [todo for todo in nearest_occurrences(todos, day) if not todo.is_done]
 
 
 @transaction.atomic

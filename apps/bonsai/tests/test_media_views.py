@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import date, timedelta
 from io import BytesIO
 
+import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 from django.utils import timezone
@@ -12,6 +13,11 @@ from PIL import Image
 
 from apps.bonsai.models import BonsaiMedia, BonsaiPlant
 from apps.logs.models import CareLog
+
+
+@pytest.fixture(autouse=True)
+def _media_root(settings, tmp_path):
+    settings.MEDIA_ROOT = tmp_path
 
 
 def _image_file(name: str = "test.jpg") -> SimpleUploadedFile:
@@ -140,3 +146,60 @@ def test_compare_tab_defaults_to_oldest_and_newest(client, user):
     res = client.get(reverse("bonsai:detail", kwargs={"pk": plant.pk}), {"tab": "compare"})
     assert res.context["compare_before"].pk == oldest.pk
     assert res.context["compare_after"].pk == newest.pk
+
+
+def test_compare_tab_orders_by_taken_date(client, user):
+    """古い写真を後から登録しても、撮影日の古い方を Before にする。"""
+    plant = _plant(user)
+    days = [date(2026, 4, 1), date(2020, 4, 1), date(2023, 4, 1)]
+    new, old, middle = [
+        BonsaiMedia.objects.create(bonsai=plant, image_original=_image_file(), taken_at=day)
+        for day in days
+    ]
+    client.force_login(user)
+    url = reverse("bonsai:detail", kwargs={"pk": plant.pk})
+
+    res = client.get(url, {"tab": "compare"})
+    assert (res.context["compare_before"], res.context["compare_after"]) == (old, new)
+    assert res.context["compare_candidates"] == [new, middle, old]
+
+    res = client.get(url, {"tab": "compare", "before": middle.pk})
+    assert (res.context["compare_before"], res.context["compare_after"]) == (middle, new)
+
+
+def test_gallery_orders_by_taken_date_within_month(client, user):
+    plant = _plant(user)
+    late, early = [
+        BonsaiMedia.objects.create(
+            bonsai=plant, image_original=_image_file(), taken_at=date(2026, 4, day)
+        )
+        for day in (20, 5)
+    ]
+    client.force_login(user)
+    res = client.get(reverse("bonsai:media_gallery", kwargs={"pk": plant.pk}))
+    assert res.context["media_by_month"] == [(4, [late, early])]
+
+
+@pytest.mark.parametrize("name", ["bonsai:media_set_cover", "bonsai:media_delete"])
+def test_expired_login_returns_to_the_gallery(client, user, name):
+    """ログインが切れた状態で押しても、ログイン後に 405 にならず、元の画面へ戻る。"""
+    plant = _plant(user)
+    media = BonsaiMedia.objects.create(bonsai=plant, image_original=_image_file())
+    gallery = reverse("bonsai:media_gallery", kwargs={"pk": plant.pk})
+    client.force_login(user)
+    assert f'name="next" value="{gallery}"' in client.get(gallery).content.decode()
+    client.logout()
+
+    res = client.post(
+        reverse(name, kwargs={"pk": plant.pk, "media_pk": media.pk}), {"next": gallery}
+    )
+    assert res.status_code == 302
+    assert res.url.endswith(f"?next={gallery}")
+    assert BonsaiMedia.objects.filter(pk=media.pk).exists()
+
+
+def test_quick_log_forms_block_double_submit(client, user):
+    plant = _plant(user)
+    client.force_login(user)
+    html = client.get(reverse("bonsai:detail", kwargs={"pk": plant.pk})).content.decode()
+    assert html.count("data-submit-once") == 3

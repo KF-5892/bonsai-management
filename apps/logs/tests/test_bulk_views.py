@@ -87,3 +87,11 @@ def test_bulk_create_accepts_multiple_task_types(client, user, bonsai_species):
     logs = list(CareLog.objects.filter(user=user))
     assert len(logs) == 2
     assert {log.task_label for log in logs} == {"潅水・消毒"}
+
+
+def test_bulk_form_prevents_double_submit(client, user, bonsai_species):
+    """二重送信を防ぐ static/js/submit_feedback.js の対象になっている。"""
+    BonsaiPlant.objects.create(user=user, species=bonsai_species, name="一郎")
+    client.force_login(user)
+    html = client.get(reverse("logs:bulk_create")).content.decode()
+    assert '<form method="post" data-sending-label="保存中…"' in html

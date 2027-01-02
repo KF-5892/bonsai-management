@@ -23,7 +23,7 @@
                   {% if fertilizer.is_common %}・共通マスタ{% endif %}
                 </p>
                 <p class="text-body-medium text-on-surface-variant">
-                  N-P-K: {{ fertilizer.n|default:"—" }} - {{ fertilizer.p|default:"—" }} - {{ fertilizer.k|default:"—" }}
+                  N-P-K: {{ fertilizer.n|default_if_none:"—" }} - {{ fertilizer.p|default_if_none:"—" }} - {{ fertilizer.k|default_if_none:"—" }}
                 </p>
               </div>
               {% if not fertilizer.is_common %}

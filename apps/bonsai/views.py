@@ -7,12 +7,13 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from datetime import date
 from typing import Any
 
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db.models import Count, QuerySet
+from django.db.models import Count, Q, QuerySet
 from django.http import HttpRequest, HttpResponse, QueryDict
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
@@ -28,6 +29,7 @@ from django.views.generic import (
     UpdateView,
 )
 
+from apps.common.mixins import PostLoginRequiredMixin
 from apps.common.regions import is_viewing_supported, zone_for_region
 from apps.logs.models import with_task_type
 from apps.schedules.services.todos import (
@@ -41,6 +43,7 @@ from apps.schedules.services.todos import (
     current_week_range,
     format_jun_range,
     group_todos,
+    next_schedule_date,
     shifted_viewing_range,
     user_viewing_bars,
 )
@@ -70,6 +73,7 @@ from .models import (
     Tag,
     TaskType,
 )
+from .readings import species_q
 
 # 盆栽カードの「次の作業」行に出す Material Symbols アイコン（Stitch _2 準拠）
 TASK_TYPE_ICONS: dict[str, str] = {
@@ -143,6 +147,16 @@ def estimate_next_repotting(plant: BonsaiPlant, last_repot: Any) -> date | None:
         return base.replace(year=base.year + years, day=28)
 
 
+def media_date(item: BonsaiMedia) -> date:
+    """写真の日付。撮影日を使い、未設定なら登録日にする。"""
+    return item.taken_at or timezone.localtime(item.created_at).date()
+
+
+def sort_media(media: Iterable[BonsaiMedia]) -> list[BonsaiMedia]:
+    """写真を新しい順に並べる（同じ日の写真は登録の新しい順）。"""
+    return sorted(media, key=lambda item: (media_date(item), item.created_at), reverse=True)
+
+
 def group_plants(plants: list[BonsaiPlant], view_mode: str) -> list[tuple[str, list[BonsaiPlant]]]:
     """マイ盆栽の表示切替（カード / 品種別 / タグ別）に応じてグルーピングする。
 
@@ -178,7 +192,7 @@ class HomeView(LoginRequiredMixin, TemplateView):
     - 「見ごろ」: ``compose_viewing_seasons`` の結果（``?viewing=owned|all`` で
       保有品種のみ / すべての品種を切替。既定は保有品種のみ）
     - 「マイ盆栽」: ``BonsaiPlant.objects.filter(user=request.user)``
-      に名前検索（``?q=``）と健康状態絞り込み（``?status=``）を適用し、
+      に名前・品種の検索（``?q=``）と健康状態絞り込み（``?status=``）を適用し、
       ``?view=card|species|tag`` で表示をグルーピングする
     """
 
@@ -206,7 +220,7 @@ class HomeView(LoginRequiredMixin, TemplateView):
         if status not in HealthStatus.values:
             status = ""
         if q:
-            base_qs = base_qs.filter(name__icontains=q)
+            base_qs = base_qs.filter(Q(name__icontains=q) | species_q(q, "species__"))
         if status:
             base_qs = base_qs.filter(health_status=status)
         plants = list(base_qs)
@@ -460,7 +474,10 @@ class BonsaiPlantDetailView(LoginRequiredMixin, DetailView):
         )
         ctx["log_count"] = plant.logs.count()
         ctx["quick_tasks"] = QUICK_TASKS
-        ctx["schedules"] = plant.schedules.filter(is_active=True)
+        ctx["schedules"] = [
+            (sched, next_schedule_date(sched, timezone.localdate()))
+            for sched in plant.schedules.filter(is_active=True)
+        ]
         ctx["media"] = plant.media.all()[:12]
         ctx["media_count"] = plant.media.count()
 
@@ -472,24 +489,21 @@ class BonsaiPlantDetailView(LoginRequiredMixin, DetailView):
         ctx["next_repot_estimate"] = estimate_next_repotting(plant, last_repot)
 
         # 成長比較タブ: 既定は「最古 × 最新」、?before=&after= で上書き
-        ctx["compare_before"], ctx["compare_after"] = self._resolve_compare_pair(plant)
-        ctx["compare_candidates"] = plant.media.all()[:60]
+        media = sort_media(plant.media.all())
+        ctx["compare_before"], ctx["compare_after"] = self._resolve_compare_pair(media)
+        ctx["compare_candidates"] = media[:60]
         return ctx
 
     def _resolve_compare_pair(
-        self, plant: BonsaiPlant
+        self, media: list[BonsaiMedia]
     ) -> tuple[BonsaiMedia | None, BonsaiMedia | None]:
-        """成長比較タブで並べる Before / After の 2 枚を決める。"""
-        media_qs = plant.media.all()
-        before_id = self.request.GET.get("before")
-        after_id = self.request.GET.get("after")
-        before = media_qs.filter(pk=before_id).first() if before_id else None
-        after = media_qs.filter(pk=after_id).first() if after_id else None
-        if before is None or after is None:
-            ordered = list(media_qs.order_by("created_at"))
-            if len(ordered) >= 2:
-                before = before or ordered[0]
-                after = after or ordered[-1]
+        """成長比較タブで並べる Before / After の 2 枚を決める。``media`` は新しい順。"""
+        by_id = {item.pk: item for item in media}
+        before = by_id.get(self.request.GET.get("before"))
+        after = by_id.get(self.request.GET.get("after"))
+        if len(media) >= 2:
+            before = before or media[-1]
+            after = after or media[0]
         return before, after
 
 
@@ -588,13 +602,10 @@ class BonsaiMediaGalleryView(LoginRequiredMixin, DetailView):
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         ctx = super().get_context_data(**kwargs)
         plant: BonsaiPlant = ctx["plant"]
-        media = list(plant.media.all())
-
         # 撮影日（未設定なら登録日）を基準に年・月でまとめる
-        def sort_key(item: BonsaiMedia) -> date:
-            return item.taken_at or timezone.localtime(item.created_at).date()
+        media = sort_media(plant.media.all())
 
-        years = sorted({sort_key(m).year for m in media}, reverse=True)
+        years = sorted({media_date(m).year for m in media}, reverse=True)
         selected = self.request.GET.get("year")
         selected_year = int(selected) if selected and selected.isdigit() else None
         if selected_year not in years:
@@ -602,7 +613,7 @@ class BonsaiMediaGalleryView(LoginRequiredMixin, DetailView):
 
         by_month: dict[int, list[BonsaiMedia]] = {}
         for item in media:
-            key = sort_key(item)
+            key = media_date(item)
             if selected_year is not None and key.year != selected_year:
                 continue
             by_month.setdefault(key.month, []).append(item)
@@ -643,7 +654,7 @@ class BonsaiMediaCreateView(LoginRequiredMixin, CreateView):
         return reverse_lazy("bonsai:media_gallery", kwargs={"pk": self.kwargs["pk"]})
 
 
-class BonsaiMediaSetCoverView(LoginRequiredMixin, View):
+class BonsaiMediaSetCoverView(PostLoginRequiredMixin, View):
     """指定した写真をカバー画像に設定する（POST のみ）。"""
 
     def post(self, request: HttpRequest, pk: str, media_pk: str) -> HttpResponse:
@@ -655,7 +666,7 @@ class BonsaiMediaSetCoverView(LoginRequiredMixin, View):
         return redirect("bonsai:media_gallery", pk=plant.pk)
 
 
-class BonsaiMediaDeleteView(LoginRequiredMixin, View):
+class BonsaiMediaDeleteView(PostLoginRequiredMixin, View):
     """写真を削除する（POST のみ）。カバーだった場合は別の写真へ付け替える。"""
 
     def post(self, request: HttpRequest, pk: str, media_pk: str) -> HttpResponse:

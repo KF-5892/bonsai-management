@@ -64,6 +64,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "apps.accounts.context_processors.theme",
+                "apps.accounts.context_processors.password_reset",
                 "apps.assistant.context_processors.assistant",
             ],
         },
@@ -124,20 +125,29 @@ ACCOUNT_USER_MODEL_USERNAME_FIELD = None
 ACCOUNT_USER_MODEL_EMAIL_FIELD = "email"
 ACCOUNT_EMAIL_VERIFICATION = "optional"
 ACCOUNT_UNIQUE_EMAIL = True
+# ユーザー ID が UUID なので、そのままでは再設定のリンクが必ず無効になる。両方で対応する
+ACCOUNT_ADAPTER = "apps.accounts.adapter.AccountAdapter"
+ACCOUNT_FORMS = {"user_token": "apps.accounts.forms.PasswordResetTokenForm"}
 LOGIN_REDIRECT_URL = "/"
 LOGOUT_REDIRECT_URL = "/accounts/login/"
+# 再設定のメールを送れるか。False の間は、画面に再設定の入口を出さず管理者への連絡を案内する
+PASSWORD_RESET_ENABLED = True
 
 SOCIALACCOUNT_PROVIDERS = {
     "google": {
         "SCOPE": ["profile", "email"],
         "AUTH_PARAMS": {"access_type": "online"},
-        "APP": {
-            "client_id": env("GOOGLE_OAUTH_CLIENT_ID", default=""),
-            "secret": env("GOOGLE_OAUTH_CLIENT_SECRET", default=""),
-            "key": "",
-        },
     },
 }
+# 両方そろったときだけ登録する。登録しなければ、ログイン画面に Google のボタンは出ない
+_google_client_id = env("GOOGLE_OAUTH_CLIENT_ID", default="")
+_google_client_secret = env("GOOGLE_OAUTH_CLIENT_SECRET", default="")
+if _google_client_id and _google_client_secret:
+    SOCIALACCOUNT_PROVIDERS["google"]["APP"] = {
+        "client_id": _google_client_id,
+        "secret": _google_client_secret,
+        "key": "",
+    }
 
 # 画像アップロード上限（10MB）
 DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024

@@ -49,12 +49,14 @@
                     {% else %}
                       <form method="post" action="{% url 'bonsai:media_set_cover' pk=plant.pk media_pk=item.pk %}">
                         {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
                         <button type="submit" class="icon-btn -ml-2 h-10 w-10" aria-label="カバーに設定" title="カバーに設定"><span class="material-symbols-outlined text-xl" aria-hidden="true">add_photo_alternate</span></button>
                       </form>
                     {% endif %}
                     <form method="post" action="{% url 'bonsai:media_delete' pk=plant.pk media_pk=item.pk %}"
                           onsubmit="return confirm('この写真を削除しますか？');">
                       {% csrf_token %}
+                      <input type="hidden" name="next" value="{{ request.get_full_path }}">
                       <button type="submit" class="icon-btn -mr-2 h-10 w-10" aria-label="削除" title="削除"><span class="material-symbols-outlined text-xl" aria-hidden="true">delete</span></button>
                     </form>
                   </div>

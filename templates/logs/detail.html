@@ -21,12 +21,12 @@
       <img src="{{ log.photo.url }}" alt="" class="w-full rounded-md">
     {% endif %}
 
-    {% if log.weather or log.temperature_c or log.fertilizer or log.fertilizer_amount or log.health_evaluation %}
+    {% if log.weather or log.temperature_c is not None or log.fertilizer or log.fertilizer_amount or log.health_evaluation %}
       <dl class="list border-y border-outline-variant text-body-medium">
         {% if log.weather %}
           <div class="flex justify-between gap-4 py-3"><dt class="text-on-surface-variant">天候</dt><dd class="text-on-surface">{{ log.get_weather_display }}</dd></div>
         {% endif %}
-        {% if log.temperature_c %}
+        {% if log.temperature_c is not None %}
           <div class="flex justify-between gap-4 py-3"><dt class="text-on-surface-variant">気温</dt><dd class="text-on-surface">{{ log.temperature_c }}℃</dd></div>
         {% endif %}
         {% if log.fertilizer %}

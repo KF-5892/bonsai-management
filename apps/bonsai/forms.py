@@ -5,10 +5,13 @@ from __future__ import annotations
 from typing import Any
 
 from django import forms
+from django.urls import reverse
+from django.utils.html import format_html
 
 from apps.common.forms import TailwindFormMixin
 
 from .models import BonsaiMedia, BonsaiPlant, Tag
+from .readings import group_by_category
 
 
 class BonsaiPlantForm(TailwindFormMixin, forms.ModelForm):
@@ -36,6 +39,20 @@ class BonsaiPlantForm(TailwindFormMixin, forms.ModelForm):
             # タグは自分が作成したものだけを選択肢にする
             self.fields["tags"].queryset = Tag.objects.filter(user=user)
         self.fields["tags"].required = False
+        if not self.fields["tags"].queryset.exists():
+            self.fields["tags"].help_text = format_html(
+                '任意の項目です。タグは<a href="{}" class="link">タグ管理</a>で作れます。',
+                reverse("bonsai:tag_list"),
+            )
+        # 品種はカテゴリごとに区切り、読み順に並べる
+        species = self.fields["species"]
+        species.choices = [
+            ("", "選択してください"),
+            *(
+                (label, [(item.pk, item.name) for item in items])
+                for label, items in group_by_category(species.queryset)
+            ),
+        ]
 
 
 class TagForm(TailwindFormMixin, forms.ModelForm):

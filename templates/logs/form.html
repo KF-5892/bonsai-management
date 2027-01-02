@@ -6,11 +6,14 @@
   <div class="space-y-4">
     <header>
       <div class="-ml-3 flex items-center">
-        <a href="{% if object %}{% url 'logs:detail' pk=object.pk %}{% else %}{% url 'logs:list' %}{% endif %}" class="icon-btn" aria-label="戻る"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span></a>
+        <a href="{% if next_url %}{{ next_url }}{% elif object %}{% url 'logs:detail' pk=object.pk %}{% else %}{% url 'logs:list' %}{% endif %}" class="icon-btn" aria-label="戻る"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span></a>
         <h1 class="text-title-large text-on-surface">{% if object %}ログを編集{% else %}ログを記録{% endif %}</h1>
       </div>
     </header>
 
+    {% if no_plants %}
+      {% include "logs/_no_plants.html" %}
+    {% else %}
     <form method="post" enctype="multipart/form-data" data-sending-label="保存中…"
           x-data="{ tasks: [] }"
           x-init="tasks = Array.from($root.querySelectorAll('input[name=task_type]:checked')).map(el => el.value)"
@@ -27,6 +30,7 @@
       {% if source_type %}<input type="hidden" name="source_type" value="{{ source_type }}">{% endif %}
       {% if source_ref %}<input type="hidden" name="source_ref" value="{{ source_ref }}">{% endif %}
       {% if year_month %}<input type="hidden" name="year_month" value="{{ year_month }}">{% endif %}
+      {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
 
       {% for field in form %}
         {# 作業種別は複数選択。選択の変化を Alpine.js (x-model) で拾い、依存フィールドは template x-if で描画する #}
@@ -79,9 +83,10 @@
 
       <div class="flex gap-2 pt-2">
         <button type="submit" class="btn btn-filled">保存</button>
-        <a href="{% if object %}{% url 'logs:detail' pk=object.pk %}{% else %}{% url 'logs:list' %}{% endif %}"
+        <a href="{% if next_url %}{{ next_url }}{% elif object %}{% url 'logs:detail' pk=object.pk %}{% else %}{% url 'logs:list' %}{% endif %}"
            class="btn btn-text">キャンセル</a>
       </div>
     </form>
+    {% endif %}
   </div>
 {% endblock %}

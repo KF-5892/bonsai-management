@@ -15,10 +15,11 @@ from __future__ import annotations
 import csv
 from datetime import date, datetime, time
 from typing import Any
-from urllib.parse import quote
+from urllib.parse import quote, urlencode
 
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db import transaction
 from django.db.models import QuerySet
 from django.http import HttpRequest, HttpResponse, HttpResponseRedirect, QueryDict
 from django.shortcuts import redirect
@@ -30,6 +31,7 @@ from django.views import View
 from django.views.generic import CreateView, DeleteView, UpdateView
 
 from apps.bonsai.models import BonsaiPlant, BonsaiSpecies, Tag, TaskType
+from apps.common.mixins import PostLoginRequiredMixin
 from apps.common.regions import is_viewing_supported, zone_for_region
 from apps.logs.models import CareLog
 
@@ -45,6 +47,7 @@ from .services.todos import (
     compose_viewing_calendar,
     compose_yearly_summaries,
     group_todos,
+    move_schedule_origin,
     set_todo_status,
     summarize_monthly_todos,
     task_type_label,
@@ -580,7 +583,10 @@ class CareScheduleUpdateView(LoginRequiredMixin, UpdateView):
         return kwargs
 
     def form_valid(self, form: CareScheduleForm) -> HttpResponse:
-        response = super().form_valid(form)
+        old = CareSchedule.objects.get(pk=self.object.pk)
+        with transaction.atomic():
+            response = super().form_valid(form)
+            move_schedule_origin(self.object, old.next_run_at or old.start_date)
         messages.success(self.request, "スケジュールを更新しました。")
         return response
 
@@ -599,11 +605,12 @@ class CareScheduleDeleteView(LoginRequiredMixin, DeleteView):
         return response
 
 
-class TodoCompleteRedirectView(LoginRequiredMixin, View):
+class TodoCompleteRedirectView(PostLoginRequiredMixin, View):
     """ToDo の「完了として記録」アクション。
 
     POST されるとログ作成画面へ source_type / source_ref / year_month /
     bonsai / task_type をクエリパラメータでプリフィルしてリダイレクトする。
+    保存後に元の画面へ戻れるよう ``next``（同一サイト内のみ）も渡す。
     実際の ``mark_todo_done`` 呼び出しはログ保存時に行う（重複防止）。
     """
 
@@ -620,20 +627,26 @@ class TodoCompleteRedirectView(LoginRequiredMixin, View):
         except (TypeError, ValueError):
             today = timezone.localdate()
             year, month = today.year, today.month
-        bonsai_id = request.POST.get("bonsai", "")
+        # 助言の分類（防寒など）は作業種別に無いので、記録画面には渡さない
         task_type = request.POST.get("task_type", "")
-        url = reverse("logs:create")
-        params = (
-            f"?source_type={source_type}&source_ref={source_ref}&year_month={year:04d}-{month:02d}"
-        )
-        if bonsai_id:
-            params += f"&bonsai={bonsai_id}"
-        if task_type:
-            params += f"&task_type={task_type}"
-        return redirect(url + params)
+        if task_type not in TaskType.values:
+            task_type = ""
+        next_url = request.POST.get("next", "")
+        if not url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
+            next_url = ""
+        params = {
+            "source_type": source_type,
+            "source_ref": source_ref,
+            "year_month": f"{year:04d}-{month:02d}",
+            "bonsai": request.POST.get("bonsai", ""),
+            "task_type": task_type,
+            "next": next_url,
+        }
+        query = urlencode({key: value for key, value in params.items() if value})
+        return redirect(f"{reverse('logs:create')}?{query}")
 
 
-class TodoStatusView(LoginRequiredMixin, View):
+class TodoStatusView(PostLoginRequiredMixin, View):
     """ToDo の作業ステータス（未対応 / 処理中 / 完了）を変える。
 
     POST: ``status``・``year``・``month``（任意で ``bonsai``・``next``）。

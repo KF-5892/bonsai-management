@@ -88,6 +88,7 @@ EMAIL_BACKEND = (
     if EMAIL_HOST
     else "django.core.mail.backends.console.EmailBackend"
 )
+PASSWORD_RESET_ENABLED = bool(EMAIL_HOST)
 EMAIL_TIMEOUT = 10  # ポートが塞がれている環境で、画面が固まったままにならないようにする
 EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")

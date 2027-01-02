@@ -46,3 +46,19 @@ def test_library_renders(client, user):
     res = client.get(reverse("accounts:library"))
     assert res.status_code == 200
     assert res.context["tag_count"] == 0
+
+
+def test_library_groups_species_by_category(client, user):
+    from apps.bonsai.tests.factories import create_species
+
+    for slug, name, category in (
+        ("ume", "梅", "flowering"),
+        ("kuromatsu", "黒松", "conifer"),
+        ("akamatsu", "赤松", "conifer"),
+    ):
+        create_species(slug=slug, name=name, category=category)
+    client.force_login(user)
+    res = client.get(reverse("accounts:library"))
+    groups = [(label, [s.name for s in items]) for label, items in res.context["species_groups"]]
+    assert groups == [("針葉樹", ["赤松", "黒松"]), ("花物", ["梅"])]
+    assert "針葉樹</h3>" in res.content.decode()

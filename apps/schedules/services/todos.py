@@ -23,6 +23,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import date, timedelta
 from typing import TYPE_CHECKING, Any
 
+from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 
@@ -48,6 +49,7 @@ from ..models import (
     CompletionSourceType,
     CompletionStatus,
     MonthlyAdvice,
+    RepeatType,
     TaskType,
 )
 
@@ -92,6 +94,23 @@ class Todo:
     @property
     def is_done(self) -> bool:
         return _is_done(self)
+
+    @property
+    def is_advice(self) -> bool:
+        return self.source_type == CompletionSourceType.ADVICE
+
+    @property
+    def name(self) -> str:
+        """1 件を言い表す名前（読み上げや通知用）。
+
+        助言は題名、繰り返しの予定は同じ月の別の回と区別できるよう日付も付ける。
+        """
+        if self.is_advice:
+            return self.title
+        name = f"{self.bonsai_name}の{self.task_type_label}" if self.bonsai_name else self.title
+        if self.source_type == CompletionSourceType.SCHEDULE and self.period:
+            name += f"（{self.period}）"
+        return name
 
     @property
     def status(self) -> str:
@@ -219,6 +238,23 @@ def _is_done(todo: Todo) -> bool:
 
 
 SPECIES_TASK_REF_PREFIX = "species_task:"
+SCHEDULE_REF_PREFIX = "schedule:"
+
+# 助言の分類のうち、作業種別に当たるもの（記録画面の選択や、作業ごとの表示を揃えるため）
+_ADVICE_TASK_TYPES = {
+    "灌水": TaskType.WATERING.value,
+    "潅水": TaskType.WATERING.value,
+    "植え替え": TaskType.REPOTTING.value,
+    "施肥": TaskType.FERTILIZING.value,
+}
+
+# 予定日を先の月まで展開する繰り返し種別（「カスタム」はルールを入力できないので 1 回だけ）
+_EXPANDED_REPEAT_TYPES = (
+    RepeatType.DAILY,
+    RepeatType.WEEKLY,
+    RepeatType.MONTHLY,
+    RepeatType.YEARLY,
+)
 
 
 # 並び順: 着手済み（処理中）→ 未対応 → 完了
@@ -266,8 +302,10 @@ def _species_task_plant_id(source_ref: str) -> str | None:
     return parts[-1] if len(parts) in (2, 4) else None
 
 
-def _schedule_ref(schedule_id: str) -> str:
-    return f"schedule:{schedule_id}"
+def _schedule_ref(schedule_id: str, due: date | None = None) -> str:
+    """個別スケジュールの参照キー。同じ月に何度もある「毎週」は、日付で回を区別する。"""
+    ref = f"{SCHEDULE_REF_PREFIX}{schedule_id}"
+    return f"{ref}:{due.isoformat()}" if due else ref
 
 
 def _advice_ref(advice_id: str) -> str:
@@ -297,6 +335,126 @@ def _period_range(year_month: date, period: str | None) -> tuple[date, date]:
     if period and "下旬" in period:
         return first.replace(day=21), last
     return first, last
+
+
+def _repeat_dates(origin: date, repeat_type: str, first: date, last: date) -> list[date]:
+    """``origin`` から繰り返す予定日のうち、その月（``first``〜``last``）のものを返す。
+
+    毎月は同じ日（無い月は月末）、毎年は同じ月日（2/29 は平年なら 2/28）。
+    毎日は件数が増えすぎるので、月 1 件（月初か ``origin`` の遅いほう）にまとめる。
+    """
+    if origin > last:
+        return []
+    if repeat_type == RepeatType.DAILY:
+        return [max(origin, first)]
+    if repeat_type == RepeatType.WEEKLY:
+        # 月初以降で最初の、origin と同じ曜日
+        start = max(origin, first + timedelta(days=(origin - first).days % 7))
+        return [start + timedelta(days=days) for days in range(0, (last - start).days + 1, 7)]
+    if repeat_type == RepeatType.MONTHLY or (
+        repeat_type == RepeatType.YEARLY and origin.month == first.month
+    ):
+        return [first.replace(day=min(origin.day, last.day))]
+    return [origin] if origin >= first else []
+
+
+def next_schedule_date(sched: CareSchedule, today: date) -> date:
+    """個別スケジュールの次の予定日。繰り返しは、``today`` 以降で最初の回を返す。"""
+    origin = sched.next_run_at or sched.start_date
+    if sched.repeat_type not in _EXPANDED_REPEAT_TYPES or origin >= today:
+        return origin
+    if sched.repeat_type == RepeatType.DAILY:
+        return today
+    month = today.replace(day=1)
+    while True:  # 毎年でも 13 か月以内に見つかる
+        for due in _repeat_dates(origin, sched.repeat_type, *_month_bounds(month)):
+            if due >= today:
+                return due
+        month = _next_month(month)
+
+
+@transaction.atomic
+def move_schedule_origin(sched: CareSchedule, old: date) -> None:
+    """「毎週」の起点が ``old`` から変わったとき、完了の記録を元の回に付けたままにする。
+
+    起点の回だけは日付の無いキーで記録するため、起点が動くと別の回を指してしまう。
+    """
+    new = sched.next_run_at or sched.start_date
+    if sched.repeat_type != RepeatType.WEEKLY or new == old:
+        return
+    plain = _schedule_ref(sched.id)
+    for day, before, after in (
+        (old, plain, _schedule_ref(sched.id, old)),
+        (new, _schedule_ref(sched.id, new), plain),
+    ):
+        records = CareScheduleCompletion.objects.filter(
+            user=sched.user,
+            source_type=CompletionSourceType.SCHEDULE,
+            year_month=day.replace(day=1),
+        )
+        if not records.filter(source_ref=after).exists():
+            records.filter(source_ref=before).update(source_ref=after)
+
+
+def nearest_occurrences(todos: list[Todo], day: date) -> list[Todo]:
+    """同じ予定の回が複数あるとき、``day`` にいちばん近い 1 件だけを残す。"""
+    nearest: dict[str, Todo] = {}
+    for todo in todos:
+        ref = todo.source_ref
+        if todo.source_type == CompletionSourceType.SCHEDULE:
+            ref = ref.removeprefix(SCHEDULE_REF_PREFIX).split(":")[0]
+        key = f"{todo.source_type}:{ref}"
+        known = nearest.get(key)
+        if known is None or _distance(todo, day) < _distance(known, day):
+            nearest[key] = todo
+    return list(nearest.values())
+
+
+def _distance(todo: Todo, day: date) -> int:
+    return abs(((todo.period_start or day) - day).days)
+
+
+def _schedule_todos(sched: CareSchedule, first: date, last: date) -> list[Todo]:
+    """個別スケジュール 1 件の、その月（``first``〜``last``）の ToDo。
+
+    起点（次回予定日、無ければ開始日）より前と、登録した日より前の回は出さない。
+    過去の日付で登録した繰り返しが、過去の月の「やり残し」として並ぶのを防ぐため。
+    起点の回だけは、登録より前でもその月に出す。
+    """
+    origin = sched.next_run_at or sched.start_date
+    created = timezone.localdate(sched.created_at)
+    repeat_type = sched.repeat_type
+    plant = sched.bonsai
+    species = plant.species if plant else None
+
+    todos = []
+    for due in _repeat_dates(origin, repeat_type, first, last):
+        end = due
+        period = f"{due.day}日" if repeat_type in _EXPANDED_REPEAT_TYPES else None
+        if repeat_type == RepeatType.DAILY:
+            end, period = last, "毎日"
+            if due != origin:
+                due = max(due, created)
+        if due != origin and not created <= due <= last:
+            continue
+        # 起点の回は、繰り返しに対応する前の完了記録と同じキーのままにする
+        by_date = repeat_type == RepeatType.WEEKLY and due != origin
+        todos.append(
+            Todo(
+                source_type=CompletionSourceType.SCHEDULE,
+                source_ref=_schedule_ref(sched.id, due if by_date else None),
+                bonsai_id=plant.id if plant else None,
+                bonsai_name=plant.name if plant else None,
+                species_name=species.name if species else None,
+                task_type=sched.task_type,
+                period=period,
+                title=sched.title or sched.get_task_type_display(),
+                description=sched.notes,
+                period_start=due,
+                period_end=end,
+            )
+        )
+    return todos
 
 
 # ---------------------------------------------------------------------------
@@ -332,6 +490,13 @@ def _load_todo_sources(user: AbstractBaseUser, first: date, last: date) -> _Todo
             .filter(
                 Q(next_run_at__gte=first, next_run_at__lt=end)
                 | Q(next_run_at__isnull=True, start_date__gte=first, start_date__lt=end)
+                # 繰り返しは、起点が期間より前でも期間内に回がある
+                | Q(repeat_type__in=_EXPANDED_REPEAT_TYPES, next_run_at__lt=end)
+                | Q(
+                    repeat_type__in=_EXPANDED_REPEAT_TYPES,
+                    next_run_at__isnull=True,
+                    start_date__lt=end,
+                )
             )
             .select_related("bonsai", "bonsai__species")
         ),
@@ -354,7 +519,7 @@ def compose_monthly_todos(
         日付を 1 日に正規化して渡す前提だが、本関数内でも防御的に当月の 1 日へ
         丸める。
     :param sources: 読み込み済みのデータ。省略時は対象月の分を読み込む。
-    :return: ``Todo`` のリスト（処理中 → 未対応 → 完了 の順、関連盆栽名・作業種別で副ソート）。
+    :return: ``Todo`` のリスト（処理中 → 未対応 → 完了 の順、その中は時期の早い順）。
     """
 
     # 日付が 1 日でなくても当月の 1 日に揃えて以降の処理を一貫させる
@@ -395,32 +560,11 @@ def compose_monthly_todos(
             )
 
     # ------------------------------------------------------------------
-    # ② ユーザー個別スケジュール（next_run_at が当月）
+    # ② ユーザー個別スケジュール（繰り返しは当月の回に展開する）
     # ------------------------------------------------------------------
-    month_start = year_month  # 既に 1 日に丸められている
-    next_month_start = _next_month(month_start)
     month_first, month_last = _month_bounds(year_month)
     for sched in sources.schedules:
-        due = sched.next_run_at or sched.start_date
-        if not month_start <= due < next_month_start:
-            continue
-        plant = sched.bonsai
-        species = plant.species if plant else None
-        todos.append(
-            Todo(
-                source_type=CompletionSourceType.SCHEDULE,
-                source_ref=_schedule_ref(sched.id),
-                bonsai_id=plant.id if plant else None,
-                bonsai_name=plant.name if plant else None,
-                species_name=species.name if species else None,
-                task_type=sched.task_type,
-                period=None,
-                title=sched.title or sched.get_task_type_display(),
-                description=sched.notes,
-                period_start=due,
-                period_end=due,
-            )
-        )
+        todos.extend(_schedule_todos(sched, month_first, month_last))
 
     # ------------------------------------------------------------------
     # ③ 月次共通アドバイス
@@ -435,7 +579,7 @@ def compose_monthly_todos(
                 bonsai_id=None,
                 bonsai_name=None,
                 species_name=None,
-                task_type=advice.category or "other",
+                task_type=_ADVICE_TASK_TYPES.get(advice.category, advice.category) or "other",
                 period=None,
                 title=advice.title,
                 description=advice.advice_text,
@@ -448,7 +592,7 @@ def compose_monthly_todos(
     # 完了状態を ToDo に結び付ける
     # ------------------------------------------------------------------
     completion_map: dict[tuple[str, str], CareScheduleCompletion] = {
-        (c.source_type, c.source_ref): c for c in sources.completions if c.year_month == month_start
+        (c.source_type, c.source_ref): c for c in sources.completions if c.year_month == year_month
     }
     for todo in todos:
         completion = completion_map.get((todo.source_type, todo.source_ref))
@@ -456,11 +600,13 @@ def compose_monthly_todos(
             todo.completion = _completion_to_dict(completion)
 
     # ------------------------------------------------------------------
-    # ソート: 処理中 → 未対応 → 完了、関連盆栽名、作業種別
+    # ソート: 処理中 → 未対応 → 完了、時期の早い順（終わりの日で比べる）、盆栽ありが先
     # ------------------------------------------------------------------
     todos.sort(
         key=lambda t: (
             _status_rank(t),
+            t.period_end or date.max,
+            t.bonsai_id is None,
             (t.bonsai_name or ""),
             t.task_type,
             t.title,
@@ -494,18 +640,18 @@ def _resolve_completion_target(
 ) -> tuple[str, BonsaiPlant | None]:
     """完了レコードの参照キーと対象盆栽を確定する。"""
     # bonsai が未指定で source_type=schedule のときは、schedule.bonsai を埋める
-    if bonsai is None and source_type == CompletionSourceType.SCHEDULE:
-        # source_ref は "schedule:{schedule_id}" 形式
-        prefix = "schedule:"
-        if source_ref.startswith(prefix):
-            schedule_id = source_ref[len(prefix) :]
-            sched = (
-                CareSchedule.objects.filter(id=schedule_id, user=user)
-                .select_related("bonsai")
-                .first()
-            )
-            if sched is not None:
-                bonsai = sched.bonsai
+    # source_ref は "schedule:{schedule_id}" か "schedule:{schedule_id}:{日付}" 形式
+    if (
+        bonsai is None
+        and source_type == CompletionSourceType.SCHEDULE
+        and source_ref.startswith(SCHEDULE_REF_PREFIX)
+    ):
+        schedule_id = source_ref.removeprefix(SCHEDULE_REF_PREFIX).split(":")[0]
+        sched = (
+            CareSchedule.objects.filter(id=schedule_id, user=user).select_related("bonsai").first()
+        )
+        if sched is not None:
+            bonsai = sched.bonsai
 
     if source_type == CompletionSourceType.SPECIES_TASK and source_ref.startswith(
         SPECIES_TASK_REF_PREFIX
@@ -766,6 +912,13 @@ def compose_todos_for_range(
         return todo_start <= end and todo_end >= start
 
     filtered = [todo for todo in todos if overlaps(todo)]
+    if start.replace(day=1) != last_month:
+        # 月をまたぐ期間では、日だけではどの月の回か分からない
+        for todo in filtered:
+            if todo.source_type == CompletionSourceType.SCHEDULE and todo.period:
+                assert todo.period_start is not None
+                separator = "・" if todo.period == "毎日" else ""
+                todo.period = f"{todo.period_start.month}月{separator}{todo.period}"
     filtered.sort(
         key=lambda t: (
             _status_rank(t),

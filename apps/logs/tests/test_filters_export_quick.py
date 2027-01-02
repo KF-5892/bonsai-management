@@ -111,3 +111,18 @@ def test_bulk_form_groups_plants_by_species_and_preselects(client, user, bonsai_
     html = res.content.decode()
     assert "すべて選択" in html
     assert f'value="{pine.pk}" id="bonsai_{pine.pk}"' in html
+
+
+def test_quick_log_after_session_expiry_returns_to_the_page(client, user, bonsai_species):
+    """ログインが切れていたら、ログイン後に元の画面へ戻す（POST 専用の URL を開いて 405 にしない）。"""
+    plant = BonsaiPlant.objects.create(user=user, species=bonsai_species, name="一郎")
+    detail_url = reverse("bonsai:detail", kwargs={"pk": plant.pk})
+    res = client.post(
+        reverse("logs:quick_create"),
+        {"bonsai": plant.pk, "task_type": "watering", "next": detail_url},
+    )
+    assert res.status_code == 302
+    res = client.post(res.url, {"login": user.email, "password": "testpass1234"}, follow=True)
+    assert res.status_code == 200
+    assert res.request["PATH_INFO"] == detail_url
+    assert not CareLog.objects.exists()

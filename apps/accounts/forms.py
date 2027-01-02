@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from uuid import UUID
+
+from allauth.account.forms import UserTokenForm
 from django import forms
 
 from apps.common.forms import TailwindFormMixin
@@ -44,3 +47,14 @@ class NotificationSettingForm(TailwindFormMixin, forms.ModelForm):
             "notify_start_time": forms.TimeInput(attrs={"type": "time"}),
             "notify_end_time": forms.TimeInput(attrs={"type": "time"}),
         }
+
+
+class PasswordResetTokenForm(UserTokenForm):
+    """パスワード再設定リンクの検証。リンクで抜いたユーザー ID の ``-`` を戻す。"""
+
+    def clean_uidb36(self) -> str:
+        value = self.cleaned_data["uidb36"]
+        try:
+            return str(UUID(value))
+        except ValueError:
+            return value

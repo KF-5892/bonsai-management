@@ -107,6 +107,8 @@
           {% endif %}
         </nav>
       {% endif %}
+    {% elif not plants %}
+      {% include "logs/_no_plants.html" %}
     {% else %}
       <div class="empty">
         <p class="text-body-medium text-on-surface-variant">
