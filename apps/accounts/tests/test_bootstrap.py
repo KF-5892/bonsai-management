@@ -10,6 +10,7 @@ from django.urls import reverse
 
 from apps.articles.models import HelpArticle
 from apps.bonsai.models import BonsaiSpecies
+from apps.logs.models import Fertilizer
 from apps.schedules.models import MonthlyAdvice
 
 User = get_user_model()
@@ -31,9 +32,10 @@ def test_first_run_prepares_everything(client, admin_env, settings):
     settings.ALLOWED_HOSTS = ["bonsai-management.onrender.com", "testserver"]
     run()
 
-    assert BonsaiSpecies.objects.count() == 30
-    assert MonthlyAdvice.objects.count() == 12
-    assert HelpArticle.objects.count() == 12
+    assert BonsaiSpecies.objects.count() == 42
+    assert MonthlyAdvice.objects.count() == 24
+    assert HelpArticle.objects.count() == 24
+    assert Fertilizer.objects.common().count() == 7
     assert "はじめての一鉢の選び方" in client.get(reverse("articles:list")).content.decode()
     assert Site.objects.get(pk=settings.SITE_ID).domain == "bonsai-management.onrender.com"
 
@@ -84,3 +86,15 @@ def test_no_admin_without_env(monkeypatch):
     run()
     assert not User.objects.exists()
     assert not HelpArticle.objects.exists()  # 執筆者がいないので、管理者ができるまで待つ
+
+
+@pytest.mark.django_db
+def test_shared_fertilizers_are_added_once_beside_personal_ones():
+    """利用者が先に自分の肥料を登録していても共通分は入り、管理者の変更は元に戻らない。"""
+    member = User.objects.create_user("member@example.com", "member-password")
+    Fertilizer.objects.create(user=member, name="自分の肥料")
+    run()
+    assert Fertilizer.objects.count() == 8
+    Fertilizer.objects.common().filter(name="骨粉").delete()
+    run()
+    assert Fertilizer.objects.count() == 7

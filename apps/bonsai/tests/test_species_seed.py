@@ -22,14 +22,18 @@ def seeded(db):
 
 
 def test_every_seed_species_is_complete(seeded):
-    assert BonsaiSpecies.objects.count() == 30
-    for species in BonsaiSpecies.objects.prefetch_related("tasks"):
+    assert BonsaiSpecies.objects.count() == 42
+    for species in BonsaiSpecies.objects.prefetch_related("tasks", "viewings"):
         assert species.description
         assert species.tasks.count() >= 5, species.name
         for task in species.tasks.all():
             task.full_clean()
             assert task.period
             assert task.description.endswith("。")
+        # 同じ月に同じ種別の作業が並ばない
+        assert len({(t.month, t.task_type) for t in species.tasks.all()}) == species.tasks.count()
+        for viewing in species.viewings.all():
+            viewing.full_clean()
 
 
 @pytest.fixture

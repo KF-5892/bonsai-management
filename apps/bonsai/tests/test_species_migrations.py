@@ -9,8 +9,10 @@ from __future__ import annotations
 import json
 from datetime import date
 from importlib import import_module
+from types import SimpleNamespace
 
 import pytest
+from django.apps import apps as django_apps
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.db import connection
@@ -49,6 +51,12 @@ def frozen():
     return {e["fields"]["slug"]: e for e in json.loads(seed.read_text(encoding="utf-8"))}
 
 
+@pytest.fixture
+def expansion():
+    seed = import_module("apps.bonsai.migrations.0007_expand_tasks").SEED
+    return json.loads(seed.read_text(encoding="utf-8"))
+
+
 def rows(slugs):
     return [
         list(model.objects.filter(species__slug__in=slugs).order_by("id").values())
@@ -62,7 +70,7 @@ def test_new_database_is_left_to_the_seed(old_apps):
     assert not SpeciesTask.objects.exists()
 
 
-def test_running_database_keeps_its_data(old_apps, frozen):
+def test_running_database_keeps_its_data(old_apps, frozen, expansion):
     Species = old_apps.get_model("bonsai", "BonsaiSpecies")
 
     def add(slug, **changes):
@@ -105,15 +113,16 @@ def test_running_database_keeps_its_data(old_apps, frozen):
     migrate_to_latest()
 
     # 足りない品種だけが増え、編集済みの内容は変わらない。同じ名前の品種は二重に作らない
+    added = {e["fields"]["slug"] for e in expansion["species"]}
+    assert len(added) == 12
     slugs = set(BonsaiSpecies.objects.values_list("slug", flat=True))
-    assert slugs == set(frozen) - {"akamatsu"} | {"my-red-pine"}
+    assert slugs == set(frozen) - {"akamatsu"} | {"my-red-pine"} | added
     assert BonsaiSpecies.objects.get(slug="fuji").description == "編集した解説"
     assert BonsaiSpecies.objects.get(slug="fuji").tasks.count() >= 5
 
     # 読めない要素は飛ばすが、番号は詰めない（完了の番号と対応するため）
-    task = SpeciesTask.objects.get(species_id=tsubaki.pk)
+    task = SpeciesTask.objects.get(species_id=tsubaki.pk, task_type="custom_work")
     assert (task.id, task.month, task.period) == (species_task_id(tsubaki.pk, 2), 4, None)
-    assert task.task_type == "custom_work"
     assert not SpeciesViewingSeason.objects.filter(species_id=tsubaki.pk).exists()
 
     # 完了は、番号で指していた作業に付く
@@ -127,3 +136,40 @@ def test_running_database_keeps_its_data(old_apps, frozen):
     assert rows(shared) == migrated
     assert migrated[0]
     assert migrated[1]
+
+
+def test_expansion_respects_admin_changes(db, expansion):
+    """作業の追加と修正は、管理画面で編集・削除・追加した内容を変えない。"""
+    migration = import_module("apps.bonsai.migrations.0007_expand_tasks")
+    edited, deleted, plain = expansion["fixes"][:3]
+    new_species = {e["pk"] for e in expansion["species"]}
+    own, moved = [e for e in expansion["tasks"] if e["fields"]["species"] not in new_species][:2]
+
+    # 追加前の状態を、初期データから巻き戻して作る
+    call_command("loaddata", "bonsai_species_seed", verbosity=0)
+    BonsaiSpecies.objects.filter(pk__in=new_species).delete()
+    SpeciesTask.objects.filter(pk__in=[e["pk"] for e in expansion["tasks"]]).delete()
+    SpeciesViewingSeason.objects.filter(pk__in=[e["pk"] for e in expansion["viewings"]]).delete()
+    for fix in expansion["fixes"]:
+        old = {("species_id" if k == "species" else k): v for k, v in fix["old"].items()}
+        SpeciesTask.objects.filter(pk=fix["pk"]).update(**old)
+    SpeciesTask.objects.filter(pk=edited["pk"]).update(description="管理者の文")
+    SpeciesTask.objects.filter(pk=deleted["pk"]).delete()
+    SpeciesTask.objects.create(
+        species_id=own["fields"]["species"],
+        month=own["fields"]["month"],
+        task_type=own["fields"]["task_type"],
+        description="管理者が足した作業",
+    )
+
+    for _ in range(2):  # もう一度動いても増えない
+        migration.expand_tasks(django_apps, SimpleNamespace(connection=connection))
+
+    assert SpeciesTask.objects.get(pk=edited["pk"]).description == "管理者の文"
+    assert SpeciesTask.objects.get(pk=edited["pk"]).month == edited["old"]["month"]
+    assert not SpeciesTask.objects.filter(pk=deleted["pk"]).exists()
+    assert SpeciesTask.objects.get(pk=plain["pk"]).description == plain["new"]["description"]
+    assert not SpeciesTask.objects.filter(pk=own["pk"]).exists()
+    assert SpeciesTask.objects.filter(pk=moved["pk"]).exists()
+    assert BonsaiSpecies.objects.count() == 42
+    assert SpeciesTask.objects.count() == 416 - 1  # 削除した 1 件は戻らない
